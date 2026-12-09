@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Methodology &amp; Sources · Due Diligence Dash</title>
+<meta name="description" content="How Due Diligence Dash was built: what is modelled, the facts and sources behind each scenario, real trade data, and the game's limitations.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+  :root{--bg:#0D0A30;--panel:rgba(18,14,58,.82);--cyan:#2EF2FF;--pink:#FF2E9A;--lime:#7CFF6B;--amber:#FFC23D;--violet:#A15CFF;--text:#E6F6FF;--muted:#B9C3E8}
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  body{margin:0;color:var(--text);font-family:'Rajdhani',system-ui,sans-serif;font-size:19px;font-weight:500;line-height:1.5;
+    background:radial-gradient(1200px 600px at 80% -10%,rgba(161,92,255,.25),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(46,242,255,.12),transparent 60%),var(--bg);min-height:100vh}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(46,242,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(46,242,255,.04) 1px,transparent 1px);background-size:40px 40px}
+  main{position:relative;max-width:900px;margin:0 auto;padding:28px 24px 64px}
+  a{color:#8FF6FF}
+  a:hover{color:#fff}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .back{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-decoration:none;color:var(--cyan);border:1px solid rgba(46,242,255,.6);padding:8px 14px;background:rgba(18,14,58,.7)}
+  .back:hover{background:rgba(46,242,255,.15);box-shadow:0 0 14px rgba(46,242,255,.5)}
+  .stamp{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1.5px;color:var(--amber)}
+  h1{font-family:'Orbitron',sans-serif;font-weight:900;font-size:40px;line-height:1.1;margin:26px 0 6px;color:var(--cyan);text-shadow:0 0 14px rgba(46,242,255,.7)}
+  h1 span{color:var(--pink);text-shadow:0 0 14px rgba(255,46,154,.7)}
+  .lede{font-size:21px;color:#D6DEFF;margin:0 0 18px}
+  nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+  nav.toc a{font-family:'Orbitron',sans-serif;font-size:10.5px;letter-spacing:1px;text-decoration:none;padding:5px 9px;border:1px solid rgba(161,92,255,.6);color:#D9C4FF}
+  nav.toc a:hover{background:rgba(161,92,255,.2)}
+  section{margin-top:34px;padding:20px 22px;background:var(--panel);border:1px solid rgba(46,242,255,.35);box-shadow:0 0 24px rgba(46,242,255,.08)}
+  h2{font-family:'Orbitron',sans-serif;font-size:18px;letter-spacing:1.5px;margin:0 0 12px;color:var(--lime)}
+  h3{font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:1.2px;margin:18px 0 6px;color:var(--amber)}
+  p{margin:0 0 10px}
+  ul,ol{margin:0 0 10px;padding-left:22px}
+  li{margin-bottom:5px}
+  b,strong{color:#fff}
+  .muted{color:var(--muted)}
+  .small{font-size:16px}
+  table{width:100%;border-collapse:collapse;font-size:17px;line-height:1.35;margin:8px 0 6px}
+  th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid rgba(46,242,255,.18)}
+  th{font-family:'Orbitron',sans-serif;font-size:10.5px;letter-spacing:1.2px;color:var(--cyan);font-weight:700;border-bottom-color:rgba(46,242,255,.5)}
+  td:first-child{white-space:nowrap;font-weight:700}
+  .tag{display:inline-block;font-family:'Orbitron',sans-serif;font-size:9.5px;letter-spacing:1px;padding:2px 6px;border:1px solid currentColor;margin-right:4px}
+  .real{color:var(--lime)} .made{color:var(--pink)} .simp{color:var(--amber)}
+  .note{border-left:3px solid var(--amber);padding:8px 12px;background:rgba(255,194,61,.07);margin:10px 0}
+  .bars{display:grid;grid-template-columns:120px 1fr 64px;gap:4px 10px;align-items:center;font-size:16px;margin:6px 0 12px}
+  .bar{height:12px;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 6px rgba(46,242,255,.5)}
+  .refs li{margin-bottom:8px}
+  footer{margin-top:30px;font-size:15px;color:var(--muted);text-align:center}
+  @media (max-width:640px){h1{font-size:30px} td:first-child{white-space:normal} .bars{grid-template-columns:90px 1fr 54px}}
+  @media print{body{background:#fff;color:#000} body::before{display:none} section{background:none;border:1px solid #999;box-shadow:none} h1,h2,h3,th,b,strong{color:#000;text-shadow:none} a{color:#004} .back,nav.toc{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="back" href="index.html">◂ BACK TO THE GAME</a>
+    <span class="stamp">FACTS CHECKED · 9 DEC 2026</span>
+  </div>
+
+  <h1>METHODOLOGY <span>&amp;</span> SOURCES</h1>
+  <p class="lede">How <b>Due Diligence Dash</b> turns real supply-chain due diligence into a 4–5 minute arcade game: what it models, what it simplifies, where its facts come from, and where it falls short.</p>
+  <nav class="toc" aria-label="On this page">
+    <a href="#purpose">PURPOSE</a><a href="#model">WHAT IS MODELLED</a><a href="#scoring">SCORING</a><a href="#real">REAL VS INVENTED</a><a href="#facts">FACT SHEET</a><a href="#data">TRADE DATA</a><a href="#limits">LIMITATIONS</a><a href="#refs">REFERENCES</a>
+  </nav>
+
+  <section id="purpose">
+    <h2>1 · PURPOSE</h2>
+    <p>Made for the NYU course <i>Beyond the Brand: Harnessing Emerging Technology in Ethical Sourcing</i>. The game is a discussion starter, not a compliance tool. It aims to let players:</p>
+    <ul>
+      <li>see the main technologies used to check sourcing claims: satellite imagery, connected (IoT) sensors, photo provenance and AI detection, digital credentials and trade data;</li>
+      <li>practise telling <b>missing evidence</b> apart from <b>evidence of wrongdoing</b>;</li>
+      <li>feel the trade-off between catching bad actors and <b>harming honest producers</b> through false flags;</li>
+      <li>link each scenario to the real law that makes the evidence matter.</li>
+    </ul>
+    <p class="muted small">Play time: Arcade mode is designed for about 4–5 minutes (5 plots, a 40-second transit stage, 5 audit photos, 4 shipments and 3 boss questions). Analyst mode adds one more item to stages 1, 3 and 4, gives 25% more time on every timer, and adds a written memo.</p>
+  </section>
+
+  <section id="model">
+    <h2>2 · WHAT EACH STAGE MODELS</h2>
+    <table>
+      <thead><tr><th>Stage</th><th>Real-world method</th><th>What the game simplifies</th></tr></thead>
+      <tbody>
+        <tr><td>1 · Farm</td><td>Comparing satellite images from before and after a cut-off date to spot forest loss, new fields, mining pits or ships. Free Sentinel-2 imagery is 10 m per pixel; commercial imagery can be about 50 cm. Radar (SAR) sees through cloud.</td><td>Plots are drawn by the game, not real imagery. A change is one clear patch; in reality analysts check dates, degradation, seasonal change and legal permits.</td></tr>
+        <tr><td>2 · Transit</td><td>GPS trackers, weight sensors, tamper seals, vessel signals (AIS) and digital IDs that follow a shipment.</td><td>Each reading is labelled clean, tampered or missing. Real data is noisy, and "impossible" readings need context (time zones, sensor drift).</td></tr>
+        <tr><td>3 · Audit</td><td>Checking supplier photos: content credentials (C2PA), photo metadata, signs of editing or AI generation, and who issued the photo.</td><td>Fakes contain visible clone or sign errors. Real AI-image detection is unreliable; missing credentials alone prove nothing, which the game also says.</td></tr>
+        <tr><td>4 · Border</td><td>Digital credentials (W3C Verifiable Credentials) and their revocation status, zero-knowledge proofs, tracking gaps, and extra evidence, all used to decide whether to release or detain goods.</td><td>Each case has one "best" answer. Real customs and buyer decisions involve legal review, appeals and more evidence over weeks, not seconds.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="scoring">
+    <h2>3 · SCORING MODEL</h2>
+    <ul>
+      <li><b>Score</b>: points for correct calls and speed, with combos in Stage 2.</li>
+      <li><b>Trust</b> (starts at 70%): goes up with correct calls and down with misses and false flags. It stands in for how far buyers, regulators and the public trust your programme.</li>
+      <li><b>Harm</b>: counts honest parties hurt by your calls, for example a clean plot flagged or missing data treated as guilt. It is tracked separately on purpose, so a high score can still carry harm.</li>
+      <li><b>Verification budget</b> ($6,000 in Arcade, $5,000 in Analyst): better evidence costs money (radar pass $200, sharper image $500, field auditor $2,000, opening a container $800). It models the real cost of diligence, not actual prices.</li>
+      <li><b>Grade</b> (A+ to D): 45% accuracy, 35% final trust and 20% avoided harm, so careless flagging lowers the grade even when the score is high.</li>
+    </ul>
+    <p class="muted small">All weights are design choices made for pacing and discussion. They are not drawn from data.</p>
+  </section>
+
+  <section id="real">
+    <h2>4 · WHAT IS REAL, WHAT IS INVENTED</h2>
+    <p><span class="tag real">REAL</span> Laws and regulations, their dates and scope; place names on routes (for example Soubré → San-Pédro, Kolwezi → Kasumbalesa → Dar es Salaam, Santos); the technologies and their general abilities; the research figures in the Case Files; the trade figures in section 6.</p>
+    <p><span class="tag made">INVENTED</span> Every company, co-op, farm, mill, vessel, credential issuer (all <code>did:web:*.example</code>), person and photo. Any resemblance to a real business is accidental. No real company is accused of anything.</p>
+    <p><span class="tag simp">SIMPLIFIED</span> Sensor values, satellite scenes, timings and costs are made up to teach a pattern, not to show how a real case looks.</p>
+  </section>
+
+  <section id="facts">
+    <h2>5 · FACT SHEET BY SCENARIO</h2>
+    <p class="muted small">Every factual claim in the game's Case Files and boss questions, with its source. Checked against official sources on 9 December 2026.</p>
+    <table>
+      <thead><tr><th>Pack</th><th>Claim used in the game</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Cocoa · Palm · Cattle</td><td>The EU Deforestation Regulation (EUDR) covers cattle, cocoa, coffee, oil palm, rubber, soya and wood. Products must not come from land deforested after <b>31 December 2020</b>, and plots must be geolocated.</td><td><a href="https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng">Reg. (EU) 2023/1115</a></td></tr>
+        <tr><td>Cocoa · Palm · Cattle</td><td>After two delays, the EUDR applies to large and medium operators from <b>30 December 2026</b>, and to micro and small enterprises from <b>30 June 2027</b>. The Commission's May 2026 simplification review kept these dates.</td><td><a href="https://eur-lex.europa.eu/eli/reg/2025/2650/oj/eng">Reg. (EU) 2025/2650</a>; <a href="https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation">EU Access2Markets</a></td></tr>
+        <tr><td>Cotton</td><td>The US Uyghur Forced Labor Prevention Act (UFLPA), in force since <b>21 June 2022</b>, presumes that goods made wholly or partly in Xinjiang, or by entities on the UFLPA Entity List, involve forced labour. The <b>importer</b> must rebut that presumption.</td><td><a href="https://www.dhs.gov/uflpa">US DHS: UFLPA</a>; <a href="https://www.cbp.gov/newsroom/stats/trade/uyghur-forced-labor-prevention-act-statistics">CBP statistics</a></td></tr>
+        <tr><td>Battery</td><td>The EU Battery Regulation adds due diligence for cobalt, natural graphite, lithium and nickel, plus a digital battery passport. The passport is mandatory for EV, light-transport and industrial (&gt;2 kWh) batteries from <b>18 February 2027</b>. Due diligence duties were postponed to <b>18 August 2027</b>.</td><td><a href="https://eur-lex.europa.eu/eli/reg/2023/1542/oj/eng">Reg. (EU) 2023/1542</a>; <a href="https://eur-lex.europa.eu/eli/reg/2025/1561/oj/eng">Reg. (EU) 2025/1561</a></td></tr>
+        <tr><td>Seafood</td><td>Analysis of 2017–2019 vessel data found more than <b>55,000</b> suspected deliberate AIS shut-offs, hiding almost <b>5 million hours</b> of fishing-vessel activity.</td><td><a href="https://doi.org/10.1126/sciadv.abq2109">Welch et al. 2022, <i>Science Advances</i></a>; <a href="https://globalfishingwatch.org/research-project-disabled-signals">Global Fishing Watch</a></td></tr>
+        <tr><td>Seafood</td><td>Since <b>10 January 2026</b>, EU imports of fishery products need a digital catch certificate submitted through the CATCH IT system.</td><td><a href="https://eur-lex.europa.eu/eli/reg/2023/2842/oj/eng">Reg. (EU) 2023/2842</a>; <a href="https://oceans-and-fisheries.ec.europa.eu/fisheries/rules/illegal-fishing_en">European Commission</a></td></tr>
+        <tr><td>Seafood</td><td>US Customs can block goods suspected of forced labour, including seafood, with Withhold Release Orders.</td><td><a href="https://www.cbp.gov/trade/forced-labor/withhold-release-orders-and-findings">US CBP</a></td></tr>
+        <tr><td>Stage 1</td><td>Sentinel-2 offers free imagery at 10 m per pixel; radar (Sentinel-1 SAR) sees through cloud and at night.</td><td><a href="https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2">ESA Sentinel-2</a></td></tr>
+        <tr><td>Stage 3</td><td>Content Credentials (C2PA) attach signed provenance to images, but many phones and apps do not add them yet, so a missing credential is not proof of a fake.</td><td><a href="https://c2pa.org/">C2PA</a></td></tr>
+        <tr><td>Stage 4</td><td>Verifiable credentials can be checked for issuer and revocation status without calling the issuer.</td><td><a href="https://www.w3.org/TR/vc-data-model-2.0/">W3C VC Data Model 2.0</a></td></tr>
+      </tbody>
+    </table>
+    <div class="note small"><b>Corrected in this version:</b> the cocoa Case File now says the 30 December 2026 date covers large <i>and medium</i> operators, and the battery Case File names the 2025 regulation that postponed the due diligence duties.</div>
+  </section>
+
+  <section id="data">
+    <h2>6 · REAL TRADE DATA (SAYARI)</h2>
+    <p>To check that the game's routes and products match real trade, we queried the <a href="https://sayari.com/">Sayari</a> trade database on 9 December 2026. We filtered shipment records by product code (HS code) and departure country, from January 2025 onwards. The figures below are counts of shipment records, <b>not tonnes or dollar values</b>.</p>
+
+    <h3>COCOA BEANS (HS 1801) FROM CÔTE D'IVOIRE · ~16,300 RECORDS</h3>
+    <div class="bars" role="img" aria-label="Top destinations by shipment records: Belgium 2,889; Netherlands 2,826; Türkiye 1,699; Malaysia 1,443; United Kingdom 1,249">
+      <span>Belgium</span><span class="bar" style="width:100%"></span><span>2,889</span>
+      <span>Netherlands</span><span class="bar" style="width:98%"></span><span>2,826</span>
+      <span>Türkiye</span><span class="bar" style="width:59%"></span><span>1,699</span>
+      <span>Malaysia</span><span class="bar" style="width:50%"></span><span>1,443</span>
+      <span>UK</span><span class="bar" style="width:43%"></span><span>1,249</span>
+    </div>
+    <p class="small">The two biggest destinations are EU grinding hubs, which is why the EUDR matters so much for cocoa.</p>
+
+    <h3>COBALT HYDROXIDE (HS 2822) FROM DR CONGO · ~3,200 RECORDS</h3>
+    <div class="bars" role="img" aria-label="Top destinations by shipment records: China 2,300; Hong Kong 470; United Arab Emirates 367">
+      <span>China</span><span class="bar" style="width:100%"></span><span>2,300</span>
+      <span>Hong Kong</span><span class="bar" style="width:20%"></span><span>470</span>
+      <span>UAE</span><span class="bar" style="width:16%"></span><span>367</span>
+    </div>
+    <p class="small">About 7 in 10 records go to China for refining. That is why the game's battery route runs from mine to an Asian cell plant before reaching the EU, and why an EU battery passport has to trace cobalt through other countries. The most recent record in this set is from November 2024, a reminder that trade data often lags.</p>
+
+    <h3>PALM OIL (HS 1511) FROM INDONESIA · ~279,000 RECORDS</h3>
+    <div class="bars" role="img" aria-label="Top destinations by shipment records: Pakistan 76,932; India 39,174; China 15,993; Singapore 14,584; Philippines 11,607">
+      <span>Pakistan</span><span class="bar" style="width:100%"></span><span>76,932</span>
+      <span>India</span><span class="bar" style="width:51%"></span><span>39,174</span>
+      <span>China</span><span class="bar" style="width:21%"></span><span>15,993</span>
+      <span>Singapore</span><span class="bar" style="width:19%"></span><span>14,584</span>
+      <span>Philippines</span><span class="bar" style="width:15%"></span><span>11,607</span>
+    </div>
+    <p class="small">None of the top five destinations is in the EU. One EU law reaches only part of the trade: a "leakage" risk worth discussing.</p>
+
+    <h3>FROZEN BEEF (HS 0202) FROM BRAZIL · ~122,000 RECORDS</h3>
+    <div class="bars" role="img" aria-label="Top destinations by shipment records: China 50,204; Indonesia 16,028; Philippines 14,736; Spain 12,840; United States 7,036">
+      <span>China</span><span class="bar" style="width:100%"></span><span>50,204</span>
+      <span>Indonesia</span><span class="bar" style="width:32%"></span><span>16,028</span>
+      <span>Philippines</span><span class="bar" style="width:29%"></span><span>14,736</span>
+      <span>Spain</span><span class="bar" style="width:26%"></span><span>12,840</span>
+      <span>USA</span><span class="bar" style="width:14%"></span><span>7,036</span>
+    </div>
+
+    <h3>HOW SAYARI FLAGS RISK</h3>
+    <p class="small">Sayari tags exporters in these sets with risk factors such as "exports goods on the US Department of Labor's child-labour or forced-labour list" or "exports a commodity covered by the EUDR". Those tags describe the <b>product and country</b>, not proof about any one company. The game makes the same point: a red flag is a reason to look closer, not a verdict. We do not name any company from these results.</p>
+    <p class="muted small">Cotton and seafood were not queried. Fibre origin and catch location are not visible in customs records, which is the gap those two scenarios explore.</p>
+  </section>
+
+  <section id="limits">
+    <h2>7 · LIMITATIONS</h2>
+    <ol>
+      <li><b>Fiction and simplification.</b> All companies and cases are invented, and each case has a designed "right" answer. Real due diligence is rarely that clear.</li>
+      <li><b>Speed is not the goal.</b> Timers make the game exciting, but real investigations take days or weeks. Treat a fast correct answer as recognising a pattern, not as real diligence.</li>
+      <li><b>Technology looks more reliable than it is.</b> Satellite scenes are clearer than real imagery, sensors are never wrongly calibrated, and fake photos always contain a visible clue. Real AI-image detectors give false positives and false negatives.</li>
+      <li><b>Harm is under-counted.</b> The harm counter counts wrong flags. It does not model wider effects such as buyers leaving a whole region, the cost of compliance for smallholders, or workers losing income when a site is shut.</li>
+      <li><b>Narrow legal frame.</b> Each pack centres on one or two EU or US laws. Other relevant rules, such as the EU Forced Labour Regulation, the CSDDD, the German Supply Chain Act, and national laws in producing countries, are not covered. Laws and dates change, so check the sources above before relying on any date.</li>
+      <li><b>Trade-data limits.</b> Sayari figures count shipment records, which differ in size. Coverage depends on which countries publish customs data, recent months may be incomplete, and HS codes can be mis-declared. The figures show patterns, not market shares.</li>
+      <li><b>Western buyer's view.</b> The player acts as a buyer or regulator in the importing country. The views of producers, workers and communities appear only through the harm counter and the debrief questions.</li>
+      <li><b>Scores are not assessments.</b> Points, trust and grades are game mechanics, not measures of anyone's real compliance knowledge.</li>
+    </ol>
+  </section>
+
+  <section id="refs">
+    <h2>8 · REFERENCES</h2>
+    <ol class="refs small">
+      <li>Regulation (EU) 2023/1115 on deforestation-free products (EUDR). <a href="https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng">EUR-Lex</a>.</li>
+      <li>Regulation (EU) 2025/2650 amending Regulation (EU) 2023/1115 (second postponement and simplification). <a href="https://eur-lex.europa.eu/eli/reg/2025/2650/oj/eng">EUR-Lex</a>.</li>
+      <li>European Commission, EU Access2Markets: EUDR implementation news. <a href="https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation">trade.ec.europa.eu</a>.</li>
+      <li>Regulation (EU) 2023/1542 concerning batteries and waste batteries. <a href="https://eur-lex.europa.eu/eli/reg/2023/1542/oj/eng">EUR-Lex</a>.</li>
+      <li>Regulation (EU) 2025/1561 postponing battery due diligence obligations. <a href="https://eur-lex.europa.eu/eli/reg/2025/1561/oj/eng">EUR-Lex</a>.</li>
+      <li>US Department of Homeland Security: Uyghur Forced Labor Prevention Act. <a href="https://www.dhs.gov/uflpa">dhs.gov/uflpa</a>.</li>
+      <li>US Customs and Border Protection: UFLPA enforcement statistics. <a href="https://www.cbp.gov/newsroom/stats/trade/uyghur-forced-labor-prevention-act-statistics">cbp.gov</a>.</li>
+      <li>US Customs and Border Protection: Withhold Release Orders and Findings. <a href="https://www.cbp.gov/trade/forced-labor/withhold-release-orders-and-findings">cbp.gov</a>.</li>
+      <li>US Department of Labor, ILAB: List of Goods Produced by Child Labor or Forced Labor. <a href="https://www.dol.gov/agencies/ilab/reports/child-labor/list-of-goods">dol.gov</a>.</li>
+      <li>Regulation (EU) 2023/2842 (fisheries control, including digital catch certificates). <a href="https://eur-lex.europa.eu/eli/reg/2023/2842/oj/eng">EUR-Lex</a>.</li>
+      <li>European Commission: illegal, unreported and unregulated fishing. <a href="https://oceans-and-fisheries.ec.europa.eu/fisheries/rules/illegal-fishing_en">oceans-and-fisheries.ec.europa.eu</a>.</li>
+      <li>Welch, H. et al. (2022). Hot spots of unseen fishing vessels. <i>Science Advances</i> 8(44), eabq2109. <a href="https://doi.org/10.1126/sciadv.abq2109">doi:10.1126/sciadv.abq2109</a>.</li>
+      <li>Global Fishing Watch: Disabled Signals research project. <a href="https://globalfishingwatch.org/research-project-disabled-signals">globalfishingwatch.org</a>.</li>
+      <li>Global Forest Watch: forest-change maps. <a href="https://www.globalforestwatch.org/">globalforestwatch.org</a>.</li>
+      <li>European Space Agency: Sentinel-2. <a href="https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2">esa.int</a>.</li>
+      <li>Coalition for Content Provenance and Authenticity (C2PA). <a href="https://c2pa.org/">c2pa.org</a>.</li>
+      <li>W3C: Verifiable Credentials Data Model 2.0. <a href="https://www.w3.org/TR/vc-data-model-2.0/">w3.org</a>.</li>
+      <li>OECD Due Diligence Guidance for Responsible Supply Chains of Minerals from Conflict-Affected and High-Risk Areas. 3rd ed., 2016. <a href="https://doi.org/10.1787/9789264252479-en">doi:10.1787/9789264252479-en</a>.</li>
+      <li>Sayari: global corporate and trade data (shipment records queried 9 December 2026). <a href="https://sayari.com/">sayari.com</a>.</li>
+    </ol>
+  </section>
+
+  <footer>
+    Due Diligence Dash · made for <i>Beyond the Brand</i>, NYU · code under the MIT licence, fonts under the SIL Open Font License ·
+    <a href="https://github.com/isislcn/due-diligence-dash">source on GitHub</a>
+  </footer>
+</main>
+</body>
+</html>

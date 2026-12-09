@@ -4,7 +4,7 @@ DD.screens.stage3 = {
   async mount(root) {
     this.stop = null;
     const pack = DD.pack(); const S = pack.s3; const C = '#FFC23D';
-    const cards = DD.shuffle(S.cards); const BASE_T = 8;
+    const cards = DD.shuffle(S.cards).slice(0, DD.state.mode === 'analyst' ? 6 : 5); const BASE_T = 8;
     let idx = 0, t = 0, T = BASE_T, done = false, answered = false, detectorUsedThisCard = false;
     const role = DD.ROLES[DD.player.role].name;
     root.innerHTML = `${DD.hudHTML({ num: 3, title: 'AUDIT · REAL OR AI?', sub: pack.name.toLowerCase().replace(/^./, (c) => c.toUpperCase()) + ' pack · supplier evidence', color: C })}

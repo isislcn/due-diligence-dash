@@ -40,7 +40,7 @@ DD.screens.menu = {
           </div>
           <button class="btn go" data-start style="font-size:30px">START ▷<span class="kbd">ENTER</span></button>
           <div role="radiogroup" aria-label="Game mode" style="display:grid;grid-template-columns:1fr 1fr;border:1px solid rgba(46,242,255,.45)">
-            ${['arcade', 'analyst'].map((m) => { const on = DD.state.mode === m; return `<button role="radio" aria-checked="${on}" data-mode="${m}" style="padding:7px 4px;background:${on ? 'rgba(46,242,255,.2)' : 'transparent'};display:flex;flex-direction:column;align-items:center;line-height:1.1"><span class="orb" style="font-size:10px;font-weight:700;color:${m === 'arcade' ? '#2EF2FF' : '#A15CFF'}">${m.toUpperCase()} MODE</span><span style="font-size:12px;color:#C9D4FF">${m === 'arcade' ? 'quick calls<br>8 min' : 'budget &amp; trade-offs<br>15 min'}</span></button>`; }).join('')}
+            ${['arcade', 'analyst'].map((m) => { const on = DD.state.mode === m; return `<button role="radio" aria-checked="${on}" data-mode="${m}" style="padding:7px 4px;background:${on ? 'rgba(46,242,255,.2)' : 'transparent'};display:flex;flex-direction:column;align-items:center;line-height:1.1"><span class="orb" style="font-size:10px;font-weight:700;color:${m === 'arcade' ? '#2EF2FF' : '#A15CFF'}">${m.toUpperCase()} MODE</span><span style="font-size:12px;color:#C9D4FF">${m === 'arcade' ? 'quick calls<br>4–5 min' : 'budget &amp; trade-offs<br>8 min'}</span></button>`; }).join('')}
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
             <button class="btn" data-lb style="display:flex;align-items:center;gap:8px">${DD.icon(DD.ICON.trophy, '#FFC23D', 18)}LEADERBOARD</button>
@@ -63,9 +63,9 @@ DD.screens.menu = {
         <div aria-hidden="true" style="position:absolute;left:40px;right:40px;top:50%;height:2px;background:linear-gradient(90deg,#7CFF6B,#2EF2FF,#FFC23D,#FF2E9A);box-shadow:0 0 10px #2EF2FF"></div>
         ${stages.map(([n, step, name, c, ic], k) => `<div style="position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(18,14,58,.85);border:1px solid ${c};box-shadow:0 0 12px ${c}44,inset 0 0 18px ${c}1A">
           <svg width="44" height="38" viewBox="0 0 120 104" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(0 0 6px ${c})"><polygon points="${DD.HEX}" fill="${c}1A" stroke="${c}" stroke-width="5"/><g transform="translate(33,25) scale(2.3)"><path d="${ic}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
-          <div style="display:flex;flex-direction:column;gap:1px;line-height:1.05;min-width:0"><span class="orb" style="font-size:8px;letter-spacing:1px;color:${c}">STAGE ${n} · ${step}</span><span class="tilt" style="font-size:15px;white-space:nowrap;text-shadow:0 0 8px ${c}">${name}</span><span style="font-size:12px" class="muted">${['6 plots', '60-second wave', '6 photos', '5 shipments + boss'][k]}</span></div>
+          <div style="display:flex;flex-direction:column;gap:1px;line-height:1.05;min-width:0"><span class="orb" style="font-size:8px;letter-spacing:1px;color:${c}">STAGE ${n} · ${step}</span><span class="tilt" style="font-size:15px;white-space:nowrap;text-shadow:0 0 8px ${c}">${name}</span><span style="font-size:12px" class="muted">${(DD.state.mode === 'analyst' ? ['6 plots', '50-second wave', '6 photos', '5 shipments + boss'] : ['5 plots', '40-second wave', '5 photos', '4 shipments + boss'])[k]}</span></div>
           <span class="orb" style="position:absolute;right:6px;top:-8px;font-size:7px;font-weight:700;color:#0D0A30;background:${cleared ? '#7CFF6B' : c};padding:2px 5px">${cleared ? 'CLEARED' : 'READY'}</span></div>`).join('')}
-      </div>`;
+      </div>${DD.methodLink()}`;
       bind();
     };
     const bind = () => {
@@ -116,12 +116,16 @@ DD.tileFlair = (btn) => {
   if (!document.getElementById('dd-flair-style')) {
     const st = document.createElement('style'); st.id = 'dd-flair-style';
     st.textContent = '@keyframes hexspin{from{transform:rotate(0)}to{transform:rotate(720deg)}}'
-      + '.hexring.spin{animation:hexspin 1.2s cubic-bezier(.25,.8,.3,1) 1;transform-origin:60px 52px}'
+      + '.hexring.spin{animation:hexspin 2.6s cubic-bezier(.45,.05,.35,1) 1;transform-origin:60px 52px}'
       + '@keyframes spark{0%{transform:translate(-50%,-50%) scale(.3) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--r));opacity:0}}'
       + '.spark{position:absolute;left:50%;top:50%;pointer-events:none;z-index:3;opacity:0;animation:spark var(--t) ease-out forwards}';
     document.head.appendChild(st);
   }
   const pack = DD.PACKS.find((p) => p.id === btn.dataset.pack); if (!pack) return;
+  // one spin (two turns) per hover; clicking re-draws the menu, so wait a moment before the same tile can spin again
+  DD.flairAt = DD.flairAt || {}; const now = performance.now();
+  if (now - (DD.flairAt[pack.id] || -1e9) < 4000) return;
+  DD.flairAt[pack.id] = now;
   btn.dataset.spinning = '1';
   const ring = btn.querySelector('.hexring');
   if (ring) { ring.classList.remove('spin'); void ring.getBoundingClientRect(); ring.classList.add('spin'); }
@@ -131,9 +135,9 @@ DD.tileFlair = (btn) => {
     const c = i % 3 === 0 ? pack.c2 : pack.c1;
     const s = document.createElement('span');
     s.className = 'spark';
-    s.style.cssText = `--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist}px;--r:${DD.rand(-200, 200)}deg;--t:${DD.rand(0.8, 1.15)}s;animation-delay:${DD.rand(0, 0.25)}s;filter:drop-shadow(0 0 4px ${c})`;
+    s.style.cssText = `--dx:${Math.cos(a) * dist}px;--dy:${Math.sin(a) * dist}px;--r:${DD.rand(-200, 200)}deg;--t:${DD.rand(1.4, 2)}s;animation-delay:${DD.rand(0, 0.5)}s;filter:drop-shadow(0 0 4px ${c})`;
     s.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="${c}33" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     btn.appendChild(s);
   }
-  setTimeout(() => { delete btn.dataset.spinning; if (ring) ring.classList.remove('spin'); btn.querySelectorAll('.spark').forEach((n) => n.remove()); }, 1500);
+  setTimeout(() => { delete btn.dataset.spinning; if (ring) ring.classList.remove('spin'); btn.querySelectorAll('.spark').forEach((n) => n.remove()); }, 2800);
 };

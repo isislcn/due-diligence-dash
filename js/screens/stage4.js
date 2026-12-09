@@ -4,7 +4,7 @@ DD.screens.stage4 = {
   async mount(root) {
     this.stop = null;
     const pack = DD.pack(); const S = pack.s4; const C = '#FF2E9A';
-    const ships = S.ships.slice(); const analyst = DD.state.mode === 'analyst';
+    const ships = S.ships.slice(0, DD.state.mode === 'analyst' ? 5 : 4); const analyst = DD.state.mode === 'analyst';
     const inspector = DD.ROLES[DD.player.role].name === 'INSPECTOR';
     let idx = 0, t = 0, T = 15, done = false, decided = false, moreBought = false, boss = false;
     const statusCol = { valid: '#7CFF6B', revoked: '#FF2E9A', unknown: '#FFC23D' };

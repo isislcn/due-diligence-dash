@@ -42,7 +42,7 @@ DD.PACKS = [
     { q: 'A GPS tracker shows no signal. What does that prove?', a: ['Nothing yet: missing data is not guilt', 'The shipment is illegal', 'The farm is deforested'], c: 0 },
     { q: 'What happens to a farmer if you wrongly flag their plot?', a: ['They can lose their buyer', 'Nothing at all', 'They get a bonus'], c: 0 }
   ],
-  cf: { title: 'COCOA & THE DEFORESTATION CUT-OFF', text: 'The EU Deforestation Regulation covers cocoa, coffee, cattle, oil palm, rubber, soya and wood. Operators must show their products were not grown on land deforested after 31 December 2020. After the latest delay, large operators must comply from 30 December 2026, and micro and small enterprises from 30 June 2027.',
+  cf: { title: 'COCOA & THE DEFORESTATION CUT-OFF', text: 'The EU Deforestation Regulation covers cocoa, coffee, cattle, oil palm, rubber, soya and wood. Operators must show their products were not grown on land deforested after 31 December 2020. After two delays (the latest is Regulation (EU) 2025/2650), large and medium operators must comply from 30 December 2026, and micro and small enterprises from 30 June 2027. The Commission\'s May 2026 review kept those dates.',
     links: [
       { t: 'EU Access2Markets: EUDR delay until December 2026', u: 'https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation' },
       { t: 'Regulation (EU) 2023/1115 on EUR-Lex', u: 'https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng' },
@@ -134,9 +134,10 @@ DD.PACKS = [
     { q: 'A weight sensor jumps +4 tonnes at the port. What might it mean?', a: ['Untraced ore was added', 'The ship is faster', 'Nothing, sensors always drift that much'], c: 0 },
     { q: 'Why not simply ban all artisanal cobalt?', a: ['It could push miners into worse, hidden work', 'Artisanal cobalt is not real cobalt', 'Bans are always easy to enforce'], c: 0 }
   ],
-  cf: { title: 'BATTERIES & THE DIGITAL PASSPORT', text: 'The EU Battery Regulation (2023/1542) adds supply-chain due diligence for cobalt, natural graphite, lithium and nickel, and a digital battery passport. Battery passports for EV batteries become mandatory from 18 February 2027, and the due diligence duties from 18 August 2027.',
+  cf: { title: 'BATTERIES & THE DIGITAL PASSPORT', text: 'The EU Battery Regulation (2023/1542) adds supply-chain due diligence for cobalt, natural graphite, lithium and nickel, and a digital battery passport. Battery passports for EV, light-transport and large industrial batteries become mandatory from 18 February 2027. The due diligence duties were postponed by Regulation (EU) 2025/1561 and now apply from 18 August 2027.',
     links: [
       { t: 'Regulation (EU) 2023/1542 on EUR-Lex', u: 'http://data.europa.eu/eli/reg/2023/1542/oj/eng' },
+      { t: 'Regulation (EU) 2025/1561: due-diligence postponement', u: 'https://eur-lex.europa.eu/eli/reg/2025/1561/oj/eng' },
       { t: 'US Trade.gov: EU Batteries Regulation explainer', u: 'https://trade.gov/market-intelligence/eu-batteries-regulation-2023' }
     ] }
 },

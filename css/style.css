@@ -112,3 +112,8 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0}
 #app.contrast .glass{background:#0A0826;backdrop-filter:none;border-color:#fff}
 #app.contrast{--muted:#E0E8FF;--soft:#FFFFFF}
 #app.contrast .muted{color:#E0E8FF}
+
+.methodlink{position:absolute;right:24px;bottom:3px;z-index:4;display:inline-flex;align-items:center;gap:5px;font-family:'Orbitron',sans-serif;font-size:8.5px;font-weight:700;letter-spacing:1.2px;color:#9FEFFF;text-decoration:none;padding:1px 4px;opacity:.85;transition:opacity .12s,text-shadow .12s}
+.methodlink:hover,.methodlink:focus-visible{opacity:1;color:#fff;text-shadow:0 0 8px #2EF2FF}
+.btn[data-tool]>span:last-child{white-space:nowrap;margin-left:6px}
+.btn[data-tool]>span:first-child{text-align:left}

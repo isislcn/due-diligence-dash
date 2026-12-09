@@ -248,6 +248,8 @@ window.DD = (function () {
 
   /* One accessibility button, same look and top-left place on every screen. */
   DD.accBtn = (extra) => `<button class="accbtn" data-acc aria-label="Accessibility, text size and sound settings" title="Accessibility · text size · sound"${extra ? ' style="' + extra + '"' : ''}>${DD.icon(DD.ICON.acc, '#2EF2FF', 20)}</button>`;
+  // small link pinned to the bottom-right corner of a screen (landing and results)
+  DD.methodLink = () => `<a class="methodlink" href="methodology.html" target="_blank" rel="noopener" aria-label="Methodology, sources and limitations (opens in a new tab)">${DD.icon(DD.ICON.book, '#2EF2FF', 12)}METHODOLOGY &amp; SOURCES ↗</a>`;
   DD.bindAcc = (root, paused) => { DD.$$('[data-acc]', root).forEach((b) => { b.onclick = () => { DD.audio.sfx('click'); DD.openPause(!paused); }; }); };
   DD.modal = (title, body) => {
     const o = DD.overlay(`<div class="glass panel" style="width:640px;max-height:520px;overflow:auto">
@@ -305,7 +307,7 @@ window.DD = (function () {
         <div style="position:absolute;inset:10px 40px;border:1px dashed ${o.color}88;border-radius:6px"></div>
         <img class="ghost ${o.gesture}" src="assets/cursors/${o.cursor}.svg" alt="" style="left:110px;top:25px">
       </div>
-      <p style="margin:0;font-size:18px;line-height:1.25">${o.how}</p>
+      ${o.steps ? `<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;text-align:left;width:100%">${o.steps.map((st, k) => `<li style="display:flex;align-items:center;gap:12px;font-size:17px;line-height:1.2"><span class="orb" aria-hidden="true" style="flex-shrink:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#0D0A30;background:${o.color};box-shadow:0 0 10px ${o.color}">${k + 1}</span><span>${st}</span></li>`).join('')}</ol>` : `<p style="margin:0;font-size:18px;line-height:1.25">${o.how}</p>`}
       <p class="muted" style="margin:0;font-size:15px">${o.tip || ''}</p>
       <button class="btn go" data-go style="width:240px">READY ▷</button>
     </div>`, { label: 'Stage ' + o.num + ' instructions' });

@@ -81,7 +81,7 @@ DD.screens.results = {
         </div>
         </div>
       </div>
-    </div>`;
+    </div>${DD.methodLink()}`;
     DD.bindAcc(root, false);
     // Fit: long Case Files at large text sizes shrink the right column a little (never below 88%) instead of scrolling.
     const col = root.querySelector('[data-fit]');
@@ -92,7 +92,7 @@ DD.screens.results = {
     const calm = DD.settings.motion || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     if (!calm) {
       const card = root.querySelector('#gradecard');
-      if (DD.tileFlair) { const hold = document.createElement('div'); hold.dataset.pack = pack.id; hold.style.cssText = 'position:absolute;left:14px;top:10px;width:96px;height:83px;pointer-events:none'; card.appendChild(hold); DD.tileFlair(hold); setTimeout(() => hold.remove(), 1600); }
+      if (DD.tileFlair) { const hold = document.createElement('div'); hold.dataset.pack = pack.id; hold.style.cssText = 'position:absolute;left:14px;top:10px;width:96px;height:83px;pointer-events:none'; card.appendChild(hold); DD.tileFlair(hold); setTimeout(() => hold.remove(), 3000); }
       const el = root.querySelector('#res-score'); const t0 = performance.now();
       const tick = (t) => { const f = Math.min(1, (t - t0) / 900); if (!el.isConnected) return; el.textContent = Math.round(R.score * (1 - Math.pow(1 - f, 3))).toLocaleString('en-US'); if (f < 1) requestAnimationFrame(tick); };
       requestAnimationFrame(tick);

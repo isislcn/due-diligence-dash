@@ -4,7 +4,7 @@ DD.screens.stage2 = {
   async mount(root) {
     this.stop = null;
     const pack = DD.pack(); const S = pack.s2; const C = '#2EF2FF';
-    const DUR = 60;
+    const DUR = 40;
     const calm = DD.settings.motion || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const ICON = {
       gps: DD.ICON.pin, seal: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0',
@@ -71,7 +71,8 @@ DD.screens.stage2 = {
     bud();
     const props = DD.landProps(pl, pack, S.sea, root.querySelector('#route'), S.lane, S.landIcon, DD.GROUNDS[pack.id]);
     const hint = DD.hint(pl, pl, 'SWIPE ✂ TAMPERED DATA', '#FF8ACB'); this.hintObj = hint;
-    const chips = []; let t = 0, spawnT = 0, done = false, deck = [], seq = 0, highlight = 0;
+    const chips = []; let t = 0, spawnT = 0, done = false, deck = [], seq = 0, highlight = 0, prog = 0;
+    const speed = () => 0.62 + 0.43 * prog; // about 4.2 s in the air at the start, 2.5 s at the end
     const W = 912, H = pl.clientHeight || 420;
     const refill = () => { deck = DD.shuffle(S.readings.concat(S.readings.filter((r) => r.bad === true))); };
     const mkChip = () => {
@@ -86,8 +87,10 @@ DD.screens.stage2 = {
         ${DD.icon(ICON[r.k] || ICON.id, c, 20)}<span style="display:flex;flex-direction:column;line-height:1.05"><span class="orb" style="font-size:7.5px;letter-spacing:1.5px;color:${c}">${r.t}<span class="kbd" style="margin-left:4px">${n}</span></span><span class="orb" style="font-size:11px;font-weight:700;color:${r.bad === null ? 'rgba(200,210,255,.6)' : '#E6F6FF'}">${r.v}</span></span></div>`;
       pl.appendChild(el);
       const w = el.offsetWidth / 1 || 200, h = el.offsetHeight || 40;
-      const x = DD.rand(30, W - w - 30), vx = (W / 2 - x) * DD.rand(0.05, 0.12), vy = -DD.rand(300, 380);
-      const ch = { r, el, x, y: H + 10, vx, vy, w, h, rot: DD.rand(-8, 8), vr: DD.rand(-20, 20), dead: false, n };
+      // chips start slow and speed up: s scales launch speed, s² scales gravity, so they rise to the same height but spend less time in the air
+      const s = speed();
+      const x = DD.rand(30, W - w - 30), vx = (W / 2 - x) * DD.rand(0.05, 0.12) * s, vy = -DD.rand(300, 380) * s;
+      const ch = { r, el, x, y: H + 10, vx, vy, g: 260 * s * s, w, h, rot: DD.rand(-8, 8), vr: DD.rand(-20, 20) * s, dead: false, n };
       chips.push(ch);
       if (DD.settings.reader) DD.announce(`${r.t}: ${r.v}`);
     };
@@ -156,7 +159,9 @@ DD.screens.stage2 = {
     };
     window.addEventListener('keydown', this.key);
 
-    await DD.intro({ num: 2, step: 'TRANSIT', title: 'SENSOR SPIKE', color: C, gesture: 'swipe', cursor: 'blade', how: 'Readings fly up from the route. Swipe through the impossible or tampered ones.', tip: 'Leave clean data alone. Grey "no signal" chips are missing data, not proof.' });
+    await DD.intro({ num: 2, step: 'TRANSIT', title: 'SENSOR SPIKE', color: C, gesture: 'swipe', cursor: 'blade', how: 'Readings fly up from the route. Swipe through the impossible or tampered ones.',
+      steps: ['Sensor readings float up from the route, slowly at first, then faster.', 'Swipe (click and drag) through readings that are <b style="color:#FF8ACB">impossible or tampered</b>: a seal opened, an impossible trip time, extra tonnes.', 'Leave clean readings alone. Grey <b>NO SIGNAL</b> chips are missing data, not proof.'],
+      tip: 'Keyboard: press the number shown on a chip to slice it.' });
     if (!root.isConnected) return;
     const T = DUR * (isFinite(DD.timerMult()) ? DD.timerMult() : 1);
     const practice = DD.practice(); let spawned = 0;
@@ -164,14 +169,15 @@ DD.screens.stage2 = {
       if (done) return;
       t += dt; spawnT -= dt;
       if (practice) DD.setTime(1 - spawned / 40, spawned + ' / 40'); else DD.setTime(1 - t / T, Math.max(0, T - t).toFixed(0) + ' SEC');
-      const rate = 1.25 - Math.min(0.55, t / T * 0.6);
+      prog = practice ? Math.min(1, spawned / 40) : Math.min(1, t / T);
+      const rate = 1.6 - 0.8 * prog;
       if (spawnT <= 0 && (practice ? spawned < 40 : t < T - 2)) { mkChip(); spawned++; spawnT = rate; }
       if (!calm) props.update(t);
       if (ship) ship.style.transform = `translateX(${Math.min(1, t / T) * 90 - 40}px)`;
       highlight = Math.max(0, highlight - dt);
       for (const ch of chips) {
         if (ch.dead) continue;
-        ch.vy += 260 * dt; ch.x += ch.vx * dt; ch.y += ch.vy * dt; ch.rot += ch.vr * dt;
+        ch.vy += ch.g * dt; ch.x += ch.vx * dt; ch.y += ch.vy * dt; ch.rot += ch.vr * dt;
         ch.el.style.transform = `translate(${ch.x}px,${ch.y}px) rotate(${ch.rot}deg)`;
         ch.el.style.outline = highlight > 0 && ch.r.bad === true ? '2px solid #FFC23D' : 'none';
         if (ch.y > H + 30 && ch.vy > 0) {
@@ -216,12 +222,12 @@ DD.landParcels = (sea) => {
    things that wander (cattle grazing, farmers, a cotton harvester, mining trucks, fishing boats).
    hexes = which land parcels (see DD.landParcels); different per pack so scenes sit in different places. */
 DD.GROUNDS = {
-  cocoa: { hexes: [0, 3, 6], fill: '#2F6A2A', pattern: 'canopy', props: [['cocoaTree', 4]], movers: [['farmer', 1, 4]] },
-  cotton: { hexes: [1, 6, 8, 11], fill: '#5A4632', pattern: 'rows', props: [['cottonBush', 5]], movers: [['harvester', 1, 8]] },
-  battery: { hexes: [2, 5, 7], fill: '#6A4A30', pattern: 'terraces', props: [['excavator', 1]], movers: [['dumpTruck', 2, 9]] },
-  seafood: { hexes: [1, 5, 7], fill: '#0E5A7A', pattern: 'net', props: [['buoy', 3]], movers: [['fishBoat', 1, 6]] },
-  palm: { hexes: [0, 3, 5, 6], fill: '#2E5A2A', pattern: 'grid', props: [['palmTree', 4]], movers: [['worker', 1, 4]] },
-  cattle: { hexes: [0, 1, 3, 5, 6], fill: '#5E8A3A', pattern: 'grass', fence: true, movers: [['cow', [2, 3], 7]] }
+  cocoa: { hexes: [0, 3, 6], fill: '#2F6A2A', pattern: 'canopy', props: [['cocoaTree', 4]], movers: [['farmer', 1, 9]] },
+  cotton: { hexes: [1, 6, 8, 11], fill: '#5A4632', pattern: 'rows', props: [['cottonBush', 5]], movers: [['harvester', 1, 14]] },
+  battery: { hexes: [2, 5, 7], fill: '#6A4A30', pattern: 'terraces', props: [['excavator', 1]], movers: [['dumpTruck', 2, 15]] },
+  seafood: { hexes: [1, 5, 7], fill: '#0E5A7A', pattern: 'net', props: [['buoy', 3]], movers: [['fishBoat', 1, 12]] },
+  palm: { hexes: [0, 3, 5, 6], fill: '#2E5A2A', pattern: 'grid', props: [['palmTree', 4]], movers: [['worker', 1, 9]] },
+  cattle: { hexes: [0, 1, 3, 5, 6], fill: '#5E8A3A', pattern: 'grass', fence: true, movers: [['cow', [2, 3], 10]] }
 };
 DD.hexPts = (cx, cy, r) => [[-0.5, -0.866], [0.5, -0.866], [1, 0], [0.5, 0.866], [-0.5, 0.866], [-1, 0]].map(([a, b]) => `${(cx + a * r).toFixed(1)},${(cy + b * r * 0.9).toFixed(1)}`).join(' ');
 DD.landDeco = (pack, sea, calm, lane, ground) => {
@@ -286,7 +292,7 @@ DD.landProps = (pl, pack, sea, routeEl, lane, landIcon, ground) => {
       const sp = DD.SPRITES[name];
       const el = document.createElement('div'); el.style.cssText = 'position:absolute;left:0;top:0;transform-origin:50% 100%';
       el.innerHTML = sp.svg(v, pack);
-      const o = { el, sp, hx, hy, x, y, tx: x, ty: y, speed, wait: rnd() * 2, face: rnd() < 0.5 ? -1 : 1 };
+      const o = { el, sp, hx, hy, x, y, tx: x, ty: y, speed, wait: rnd() * 0.8, face: rnd() < 0.5 ? -1 : 1 };
       things.push(o); layer.appendChild(el); return o;
     };
     // fence: upright posts at the hex corners joined by two rails
@@ -329,7 +335,7 @@ DD.landProps = (pl, pack, sea, routeEl, lane, landIcon, ground) => {
     if (!o.speed) return;
     if (o.wait > 0) { o.wait -= dt; return; }
     const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy);
-    if (d < 1) { const a = Math.random() * Math.PI * 2, r = Math.random() * 30; o.tx = o.hx + Math.cos(a) * r; o.ty = o.hy + Math.sin(a) * r * 0.8; o.wait = 1 + Math.random() * 3; return; }
+    if (d < 1) { const a = Math.random() * Math.PI * 2, r = 8 + Math.random() * 28; o.tx = o.hx + Math.cos(a) * r; o.ty = o.hy + Math.sin(a) * r * 0.8; o.wait = 0.5 + Math.random() * 1.8; return; }
     const step = Math.min(d, o.speed * dt); o.x += dx / d * step; o.y += dy / d * step;
     const fx = DD.mapProject(o.tx, o.ty).x - DD.mapProject(o.x, o.y).x; if (Math.abs(fx) > 0.5) o.face = fx > 0 ? 1 : -1;
     draw(o);

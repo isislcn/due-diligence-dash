@@ -5,10 +5,13 @@ DD.screens.stage1 = {
     this.stop = null;
     const pack = DD.pack(); const S = pack.s1; const C = '#7CFF6B';
     const STEP = { forest: 'FARM', cropland: 'FARM', mining: 'MINE', ocean: 'SEA' }[S.terrain];
-    const N = 6, BASE_T = 9;
+    const analyst = DD.state.mode === 'analyst';
+    const N = analyst ? 6 : 5, BASE_T = 9, WARMUP = 4; // the first plot gets 4 extra seconds to learn the controls
     const seed0 = Math.floor(Math.random() * 1e6);
-    const flags = DD.shuffle([true, true, true, true, false, false]);
-    const clouds = DD.shuffle([true, true, false, false, false, false]);
+    const flags = DD.shuffle(analyst ? [true, true, true, true, false, false] : [true, true, true, false, false]);
+    const clouds = [false].concat(DD.shuffle(analyst ? [true, true, false, false, false] : [true, false, false, false]));
+    const calm = DD.settings.motion || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const passName = S.clean.replace(' ✓', '');
     const plots = flags.map((f, i) => DD.makePlot(S.terrain, seed0 + i * 101, f, clouds[i]));
     let idx = 0, t = 0, T = BASE_T, view = 'true', radar = false, sharp = false, divider = 300, done = false, answered = false;
 
@@ -22,6 +25,9 @@ DD.screens.stage1 = {
         <svg id="ov" width="600" height="420" style="position:absolute;inset:0;pointer-events:none"></svg>
         <div id="div" style="position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px #2EF2FF"></div>
         <button id="handle" aria-label="Drag to compare before and after" style="position:absolute;top:194px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background:rgba(8,10,30,.7);border:2px solid #fff;color:#fff;font-size:14px;touch-action:none">◂▸</button>
+        <div id="sides" aria-hidden="true" style="position:absolute;top:236px;pointer-events:none;transition:opacity .4s">
+          <span class="orb" style="position:absolute;right:8px;white-space:nowrap;font-size:9px;font-weight:700;padding:3px 7px;background:rgba(8,10,30,.75);border:1px solid rgba(255,255,255,.5);color:#fff">◂ BEFORE</span>
+          <span class="orb" style="position:absolute;left:8px;white-space:nowrap;font-size:9px;font-weight:700;padding:3px 7px;background:rgba(8,10,30,.75);border:1px solid #FF2E9A;color:#FF8ACB">NOW ▸</span></div>
         <span id="lb" class="orb" style="position:absolute;left:10px;top:10px;font-size:9px;padding:5px 8px;background:rgba(8,10,30,.6);border:1px solid rgba(255,255,255,.25)"></span>
         <span class="orb" style="position:absolute;right:10px;top:10px;font-size:9px;padding:5px 8px;background:rgba(8,10,30,.6);border:1px solid #FF2E9A">AFTER · NOW</span>
         <div role="group" aria-label="Imagery layer" style="position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex">
@@ -32,15 +38,17 @@ DD.screens.stage1 = {
         <span id="plotlbl" class="orb" style="position:absolute;right:10px;bottom:10px;font-size:9px;padding:5px 8px;background:rgba(8,10,30,.6);color:#FFC23D"></span>
       </div>
       <div style="flex-grow:1;height:420px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0">
-        <div class="glass" style="padding:9px 12px;display:flex;flex-direction:column;gap:3px;border-color:rgba(124,255,107,.6)"><span class="lbl" style="color:var(--lime)">MISSION · PLOT <span id="pn">1</span>/${N}</span><span style="font-size:15px;line-height:1.12">${S.mission} Wrong flags hurt honest producers (+HARM).</span></div>
+        <div class="glass" style="padding:8px 12px;display:flex;flex-direction:column;gap:4px;border-color:rgba(124,255,107,.6)"><span class="lbl" style="color:var(--lime)">HOW TO PLAY · PLOT <span id="pn">1</span>/${N}</span>
+          ${[['◂▸', 'Drag the divider to compare <b>before</b> and <b>now</b>.'], ['⌖', 'Something changed inside the <b style="color:#FFC23D">yellow plot</b>? Tap it.'], ['✓', `Nothing changed? Press <b style="color:var(--lime)">PASS</b>.`]].map(([ic, t], k) => `<span style="display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.1"><span class="orb" aria-hidden="true" style="flex-shrink:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#0D0A30;background:var(--lime)">${k + 1}</span><span>${t}</span></span>`).join('')}
+          <span class="muted" style="font-size:12.5px;line-height:1.1">Wrong flags hurt honest producers (+HARM).</span></div>
         <div class="glass" id="wild" style="padding:9px 12px;display:flex;flex-direction:column;gap:3px;border-color:rgba(255,46,154,.7)"></div>
         <div class="glass" style="padding:10px 12px;display:flex;flex-direction:column;gap:6px;border-color:rgba(255,194,61,.6)">
           <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl" style="color:var(--amber)">VERIFICATION BUDGET</span><span class="orb" id="bud" style="font-size:15px;font-weight:900;color:#FFE08A;text-shadow:0 0 8px #FFC23D"></span></div>
-          <button class="btn" data-tool="radar" style="display:flex;justify-content:space-between;padding:6px 10px;font-size:10px"><span>RADAR PASS · sees through cloud<span class="kbd">R</span></span><span style="color:var(--cyan)" id="radar-cost">−$200</span></button>
+          <button class="btn" data-tool="radar" style="display:flex;justify-content:space-between;padding:6px 10px;font-size:10px"><span>RADAR · sees through cloud<span class="kbd">R</span></span><span style="color:var(--cyan)" id="radar-cost">−$200</span></button>
           <button class="btn" data-tool="sharp" style="display:flex;justify-content:space-between;padding:6px 10px;font-size:10px"><span>SHARPER IMAGE · 50 cm<span class="kbd">S</span></span><span style="color:var(--violet)">−$500</span></button>
           <button class="btn" data-tool="field" style="display:flex;justify-content:space-between;padding:6px 10px;font-size:10px"><span>FIELD AUDITOR · +3 sec<span class="kbd">F</span></span><span style="color:var(--amber)">−$2,000</span></button>
         </div>
-        <button class="btn lime" data-pass style="padding:11px 4px">${S.clean.replace(' ✓', '')} · PASS ▷<span class="kbd">C</span></button>
+        <button class="btn lime" data-pass style="padding:11px 4px">${passName} · PASS ▷<span class="kbd">C</span></button>
       </div>
     </div>`;
     DD.bindHud(root); DD.updateHud();
@@ -50,7 +58,22 @@ DD.screens.stage1 = {
     this.hintObj = hint;
 
     const role = DD.ROLES[DD.player.role].name;
-    const setDivider = (x) => { divider = DD.clamp(x, 0, 600); ca.style.clipPath = `inset(0 0 0 ${divider}px)`; dv.style.left = divider + 'px'; hd.style.left = divider + 'px'; };
+    const sides = root.querySelector('#sides');
+    const setDivider = (x) => { divider = DD.clamp(x, 0, 600); ca.style.clipPath = `inset(0 0 0 ${divider}px)`; dv.style.left = divider + 'px'; hd.style.left = divider + 'px'; sides.style.left = divider + 'px'; };
+    // first plot: sweep the divider once so players see what it does
+    let demo = null;
+    const sweep = () => {
+      if (calm) return;
+      const keys = [[0, 300], [0.7, 110], [1.7, 490], [2.4, 300]]; let ts = 0;
+      demo = setInterval(() => {
+        ts += 0.03; if (ts >= 2.4) { clearInterval(demo); demo = null; setDivider(300); return; }
+        let k = 0; while (keys[k + 1][0] < ts) k++;
+        const [t0, x0] = keys[k], [t1, x1] = keys[k + 1], u = (ts - t0) / (t1 - t0), e = u * u * (3 - 2 * u);
+        setDivider(x0 + (x1 - x0) * e);
+      }, 30);
+    };
+    const stopDemo = () => { if (demo) { clearInterval(demo); demo = null; } };
+    this.stopDemo = stopDemo;
     const applyView = () => {
       const f = radar ? 'grayscale(1) contrast(1.35) brightness(1.1)' : view === 'ndvi' ? 'hue-rotate(260deg) saturate(2.4) contrast(1.1)' : 'none';
       ca.style.filter = cb.style.filter = f;
@@ -75,6 +98,7 @@ DD.screens.stage1 = {
       idx++; answered = false;
       if (idx >= N) { finish(); return; }
       radar = false; sharp = false; t = 0; T = BASE_T * DD.timerMult(); setDivider(300); applyView(); drawPlot();
+      if (idx >= 2) sides.style.opacity = '0';
     };
     const finish = () => {
       done = true;
@@ -90,10 +114,10 @@ DD.screens.stage1 = {
 
     // input: divider drag vs tap
     let dragging = false, downAt = null;
-    hd.addEventListener('pointerdown', (e) => { dragging = true; hd.setPointerCapture(e.pointerId); e.stopPropagation(); });
+    hd.addEventListener('pointerdown', (e) => { stopDemo(); dragging = true; hd.setPointerCapture(e.pointerId); e.stopPropagation(); });
     hd.addEventListener('pointermove', (e) => { if (dragging) setDivider(DD.local(e, map).x); });
     hd.addEventListener('pointerup', () => { dragging = false; });
-    map.addEventListener('pointerdown', (e) => { downAt = DD.local(e, map); });
+    map.addEventListener('pointerdown', (e) => { stopDemo(); downAt = DD.local(e, map); });
     map.addEventListener('pointermove', (e) => { if (downAt && e.buttons && Math.abs(DD.local(e, map).x - downAt.x) > 12) { dragging = true; setDivider(DD.local(e, map).x); } });
     map.addEventListener('pointerup', (e) => {
       const p = DD.local(e, map);
@@ -158,9 +182,11 @@ DD.screens.stage1 = {
     window.addEventListener('keydown', this.key);
 
     setDivider(300); applyView();
-    await DD.intro({ num: 1, step: STEP, title: S.title.toUpperCase(), color: C, gesture: 'tap', cursor: 'reticle', how: S.mission, tip: 'Drag the white divider to compare before and after. Clean plot? Press PASS.' });
+    await DD.intro({ num: 1, step: STEP, title: S.title.toUpperCase(), color: C, gesture: 'tap', cursor: 'reticle', how: S.mission,
+      steps: ['Drag the white <b>◂▸ divider</b>. Left of it shows <b>before</b>; right of it shows <b>now</b>.', 'If something changed inside the <b style="color:#FFC23D">yellow dashed plot</b>, tap that spot.', `If nothing changed, press <b style="color:#7CFF6B">${passName} · PASS</b>.`],
+      tip: S.mission.replace(/^Drag the divider\.\s*/, '') });
     if (!root.isConnected) return;
-    T = BASE_T * DD.timerMult(); drawPlot();
+    T = (BASE_T + WARMUP) * DD.timerMult(); drawPlot(); sweep();
     this.stop = DD.loop((dt) => {
       if (done || answered) return;
       if (!isFinite(T)) { DD.setTime(1, 'PRACTICE'); return; }
@@ -172,5 +198,5 @@ DD.screens.stage1 = {
       }
     });
   },
-  unmount() { if (this.stop) this.stop(); if (this.hintObj) this.hintObj.destroy(); window.removeEventListener('keydown', this.key); }
+  unmount() { if (this.stop) this.stop(); if (this.hintObj) this.hintObj.destroy(); if (this.stopDemo) this.stopDemo(); window.removeEventListener('keydown', this.key); }
 };

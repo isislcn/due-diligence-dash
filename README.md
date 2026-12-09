@@ -3,7 +3,10 @@
 An arcade-style browser game for the course **Beyond the Brand: Harnessing Emerging Technology in Ethical Sourcing**.
 Players follow a product from **farm → transit → audit → border**, using satellite images, smart sensors, AI forensics, verifiable credentials and zero-knowledge proofs to decide what's real, without harming honest producers along the way.
 
-A run takes about 8 minutes in Arcade mode, or about 15 in Analyst mode.
+**▶ Play now: <https://isislcn.github.io/due-diligence-dash/>**
+
+A run takes about 4–5 minutes in Arcade mode, or about 8 in Analyst mode.
+How the game was built, its sources and its limitations: [Methodology & Sources](https://isislcn.github.io/due-diligence-dash/methodology.html).
 
 ![Stages](https://img.shields.io/badge/stages-4%20%2B%20boss-ff2e9a) ![Packs](https://img.shields.io/badge/scenario%20packs-6-2ef2ff) ![No build step](https://img.shields.io/badge/build-none-7cff6b)
 
@@ -19,6 +22,8 @@ A run takes about 8 minutes in Arcade mode, or about 15 in Analyst mode.
 There is no build step: it's plain HTML, CSS and JavaScript.
 
 ## Publish on GitHub Pages (free download + play link)
+
+The official copy is already live at <https://isislcn.github.io/due-diligence-dash/> (source: <https://github.com/isislcn/due-diligence-dash>). To publish your own copy:
 
 1. Create a new repository on GitHub, e.g. `due-diligence-dash`.
 2. In VS Code: **Source Control → Publish to GitHub**, or in a terminal:
@@ -39,9 +44,10 @@ There is no build step: it's plain HTML, CSS and JavaScript.
 
 | Link | Opens |
 |---|---|
-| `…/index.html?pack=seafood` | Menu with the Seafood pack pre-selected |
-| `…/index.html?mode=analyst` | Analyst mode |
-| `…/index.html?pack=battery&screen=stage2` | Jump straight to a stage (for demos) |
+| <https://isislcn.github.io/due-diligence-dash/?pack=seafood> | Menu with the Seafood pack pre-selected |
+| <https://isislcn.github.io/due-diligence-dash/?mode=analyst> | Analyst mode |
+| <https://isislcn.github.io/due-diligence-dash/?pack=battery&screen=stage2> | Jump straight to a stage (for demos; counts as a run on that device) |
+| <https://isislcn.github.io/due-diligence-dash/methodology.html> | Methodology, sources, trade data and limitations |
 
 Pack ids: `cocoa`, `cotton`, `battery`, `seafood`, `palm`, `cattle`.
 
@@ -62,6 +68,7 @@ Built-in features:
 - **Trust and Harm meters**: wrong flags hurt honest producers; harm caps the grade.
 - **Evidence tokens**: earned in stages 1–3 and spent at the border.
 - **Case Files**: a real-world briefing with sourced links, unlocked per pack.
+- **Methodology page** (`methodology.html`): what each stage models, a fact sheet with sources, real trade data from Sayari, limitations and references. Linked from the bottom-right corner of the landing and results screens.
 - **Debrief prompt**: based on the player's weakest stage.
 - **Analyst mode**: tighter budget, conditional release option, and a downloadable memo.
 - **Player profile**: callsign, avatar (no photo uploads) and role perks.
@@ -84,6 +91,7 @@ Built-in features:
 
 ```
 index.html              entry point
+methodology.html        methodology, sources, trade data, limitations (static page)
 css/fonts.css           self-hosted @font-face rules (no Google Fonts request)
 css/style.css           theme, HUD, neon text, accessibility modes, cursors
 js/core.js              state, router, HUD, overlays, budget, hints, helpers
