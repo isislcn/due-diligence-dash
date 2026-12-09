@@ -1,0 +1,10 @@
+{
+  "name": "due-diligence-dash",
+  "version": "1.0.0",
+  "description": "Arcade game about ethical sourcing, supply-chain evidence and emerging technology (Beyond the Brand course).",
+  "private": true,
+  "scripts": {
+    "start": "npx --yes serve -l 5500 ."
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,130 @@
+/* Stage 3 · Audit — real or AI/staged evidence photos. */
+DD.screens.stage3 = {
+  title: 'Stage 3, audit', cursor: 'lens', music: 's3',
+  async mount(root) {
+    this.stop = null;
+    const pack = DD.pack(); const S = pack.s3; const C = '#FFC23D';
+    const cards = DD.shuffle(S.cards); const BASE_T = 8;
+    let idx = 0, t = 0, T = BASE_T, done = false, answered = false, detectorUsedThisCard = false;
+    const role = DD.ROLES[DD.player.role].name;
+    root.innerHTML = `${DD.hudHTML({ num: 3, title: 'AUDIT · REAL OR AI?', sub: pack.name.toLowerCase().replace(/^./, (c) => c.toUpperCase()) + ' pack · supplier evidence', color: C })}
+    <div style="display:flex;gap:16px;flex-grow:1">
+      <button data-ans="fake" aria-label="Fake or staged (left arrow)" style="width:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:linear-gradient(90deg,rgba(255,46,154,.35),transparent);border-left:2px solid #FF2E9A">${DD.neon('FAKE', '#FF2E9A', '#FFD0EA', 46)}<span class="orb" style="font-size:10px;color:#FFC6E4">◁ SWIPE LEFT<span class="kbd">←</span></span></button>
+      <div class="play" id="deck" style="flex-grow:1;position:relative;display:flex;justify-content:center;align-items:center;touch-action:none">
+        <div class="glass" aria-hidden="true" style="position:absolute;width:340px;height:380px;transform:rotate(6deg);opacity:.55"></div>
+        <div class="glass" aria-hidden="true" style="position:absolute;width:340px;height:380px;transform:rotate(-3deg);opacity:.8"></div>
+        <div id="card" style="position:relative;width:340px;background:rgba(20,16,56,.96);border:1px solid #FFC23D;box-shadow:0 0 26px rgba(255,194,61,.4);padding:12px;display:flex;flex-direction:column;gap:7px;touch-action:none"></div>
+      </div>
+      <button data-ans="real" aria-label="Real (right arrow)" style="width:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:linear-gradient(270deg,rgba(124,255,107,.3),transparent);border-right:2px solid #7CFF6B">${DD.neon('REAL', '#7CFF6B', '#E2FFDD', 46)}<span class="orb" style="font-size:10px;color:#D4FFCE">SWIPE RIGHT ▷<span class="kbd">→</span></span></button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px">
+      <button class="glass" data-tool="ai" style="padding:8px 12px;display:flex;align-items:center;gap:10px;border-color:rgba(255,194,61,.6);text-align:left">
+        <svg width="64" height="38" viewBox="0 0 100 58" aria-hidden="true"><path d="M8 52a42 42 0 0 1 84 0" fill="none" stroke="rgba(255,194,61,.25)" stroke-width="8"/><g id="needle" style="transform-origin:50px 52px;transition:transform .5s"><path d="M50 52 L50 16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></svg>
+        <span style="font-size:14px;line-height:1.1"><b class="orb" style="font-size:9px;color:#FFC23D">AI DETECTOR · <span id="aicost">−$50</span><span class="kbd">D</span></b><br><span id="aitxt">Tap to scan. Detectors make mistakes.</span></span></button>
+      <div class="glass" style="padding:8px 10px;display:flex;flex-direction:column;gap:5px;border-color:rgba(255,194,61,.6)">
+        <div style="display:flex;justify-content:space-between"><span class="lbl" style="color:var(--amber)">VERIFICATION BUDGET</span><span class="orb" id="bud" style="font-size:14px;font-weight:900;color:#FFE08A"></span></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+          <button class="btn" data-tool="rev" style="padding:5px 8px;font-size:9px;display:flex;justify-content:space-between"><span>REVERSE IMAGE SEARCH<span class="kbd">I</span></span><span style="color:var(--cyan)">−$100</span></button>
+          <button class="btn" data-tool="int" style="padding:5px 8px;font-size:9px;display:flex;justify-content:space-between"><span>WORKER INTERVIEW<span class="kbd">V</span></span><span style="color:var(--amber)">−$1,000</span></button>
+        </div></div>
+      <div class="glass" style="padding:8px 12px;font-size:14px;line-height:1.15;border-color:rgba(161,92,255,.6)"><span class="lbl" style="color:var(--violet)">LOOK FOR</span><br>Copied people · same size at different depths · garbled signs · shadows pointing different ways</div>
+    </div>`;
+    DD.bindHud(root); DD.updateHud();
+    const card = root.querySelector('#card'), deckEl = root.querySelector('#deck');
+    const bud = () => { root.querySelector('#bud').textContent = DD.money(DD.run.budget); };
+    const hint = DD.hint(deckEl, deckEl, 'DRAG ◀ FAKE · REAL ▶', '#FFC23D'); this.hintObj = hint;
+    let tells = [];
+    const show = () => {
+      const c = cards[idx]; answered = false; detectorUsedThisCard = false;
+      const ph = DD.makePhoto(S.scene, c, S.sign, Math.floor(Math.random() * 1e6));
+      tells = ph.tells;
+      card.style.transition = 'none'; card.style.transform = 'none'; card.style.opacity = '1';
+      card.innerHTML = `<div style="display:flex;justify-content:space-between"><span class="orb" style="font-size:9px;color:#FFC23D">EVIDENCE ${idx + 1} / ${cards.length}</span><span class="orb muted" style="font-size:9px">SUPPLIER AUDIT PHOTO</span></div>
+        <div id="photo" style="position:relative;width:316px;height:200px;overflow:hidden">${ph.svg}
+          <span class="orb" style="position:absolute;left:8px;top:6px;font-size:8px;color:#fff;text-shadow:0 1px 2px #000"><span style="color:#FF3D5A">●</span> ${c.exif ? '09:41 · 14 MAR 2026' : 'NO TIMESTAMP'}</span>
+          <div id="tells"></div></div>
+        <span style="font-size:16px;line-height:1.1">"${DD.esc(c.claim)}"</span>
+        <div class="orb" style="display:flex;flex-direction:column;gap:3px;font-size:8.5px;letter-spacing:.5px">
+          <span style="color:${c.c2pa ? '#A8FF9C' : '#FF8ACB'}">◆ CONTENT CREDENTIALS (C2PA) · ${c.c2pa ? 'VERIFIED' : 'NONE FOUND'}</span>
+          <span style="color:${c.exif ? '#A8FF9C' : '#FFD77A'}">◆ PHOTO METADATA (EXIF) · ${c.exif ? 'CAMERA ' + DD.esc(c.exif).toUpperCase() : 'NO CAMERA MODEL'}</span>
+          <span style="color:${c.issuer ? '#A8FF9C' : '#FF8ACB'}">◆ AUDITOR · ${c.issuer ? 'IN PUBLIC REGISTRY' : 'NOT IN REGISTRY'}</span></div>
+        <span class="muted" style="font-size:13px">Missing credentials alone don't prove a fake: many real phones don't add C2PA yet.</span>`;
+      root.querySelector('#aitxt').textContent = 'Tap to scan. Detectors make mistakes.';
+      root.querySelector('#needle').style.transform = 'rotate(0deg)';
+      root.querySelector('#aicost').textContent = role === 'ANALYST' ? 'FREE ×1' : '−$50';
+      bud(); t = 0; T = BASE_T * DD.timerMult();
+      if (DD.settings.reader) DD.announce(`Evidence ${idx + 1}: ${c.claim}. ${c.c2pa ? 'Content credentials verified.' : 'No content credentials.'} ${c.exif ? 'Camera ' + c.exif + '.' : 'No camera model.'} ${c.issuer ? 'Auditor registered.' : 'Auditor not in registry.'}`);
+      // lens reveals tells when near
+      const photo = card.querySelector('#photo'), tl = card.querySelector('#tells');
+      tl.innerHTML = tells.map((x, k) => `<div data-tell="${k}" style="position:absolute;left:${x.x - 16}px;top:${x.y - 16}px;width:32px;height:32px;border-radius:50%;border:2px solid #FF2E9A;box-shadow:0 0 10px #FF2E9A;opacity:0;transition:opacity .25s;pointer-events:none"><span class="orb" style="position:absolute;left:34px;top:6px;white-space:nowrap;font-size:8px;font-weight:700;background:#FF2E9A;color:#fff;padding:2px 5px">${x.label}</span></div>`).join('');
+      photo.onpointermove = (e) => { const p = DD.local(e, photo); DD.$$('[data-tell]', tl).forEach((el, k) => { const d = Math.hypot(p.x - tells[k].x, p.y - tells[k].y); el.style.opacity = d < 55 ? '1' : '0'; }); };
+      photo.onpointerleave = () => DD.$$('[data-tell]', tl).forEach((el) => { el.style.opacity = '0'; });
+    };
+    const answer = (ans) => {
+      if (answered || done || DD.paused) return;
+      answered = true;
+      const c = cards[idx]; const right = (ans === 'real') === c.real;
+      DD.stat('s3', right);
+      card.style.transition = 'transform .45s ease, opacity .45s ease';
+      card.style.transform = `translateX(${ans === 'real' ? 260 : -260}px) rotate(${ans === 'real' ? 14 : -14}deg)`; card.style.opacity = '0';
+      if (right) {
+        DD.audio.sfx('good'); hint.success();
+        if (!c.real) { DD.addScore(400); if (DD.run.tokens.audit < 3) DD.run.tokens.audit++; DD.pop(deckEl, 240, 60, 'FAKE SPOTTED +400', '#7CFF6B'); }
+        else { DD.addScore(250); DD.addTrust(2); DD.pop(deckEl, 240, 60, 'GENUINE ✓ +250', '#7CFF6B'); }
+      } else {
+        DD.audio.sfx('bad'); hint.miss(); DD.shake(deckEl);
+        if (c.real) { DD.addHarm(1); DD.addTrust(-3); DD.run.memo.push('Stage 3: rejected genuine evidence from an honest supplier.'); DD.pop(deckEl, 240, 60, 'IT WAS REAL · HONEST SUPPLIER HURT', '#FF2E9A'); }
+        else { DD.addTrust(-6); DD.run.memo.push('Stage 3: accepted a staged or AI photo.'); DD.pop(deckEl, 240, 60, 'IT WAS STAGED · ' + (c.tells.length ? c.tells.join(' + ').toUpperCase() : 'STOCK PHOTO'), '#FF2E9A'); }
+      }
+      setTimeout(() => { idx++; if (idx >= cards.length) finish(); else show(); }, 1300);
+    };
+    const finish = () => {
+      done = true;
+      const [ok, n] = DD.run.stats.s3;
+      DD.stageClear({ color: C, next: 'stage4', lines: [`${ok} of ${n} photos judged correctly`, `FAKE AUDIT evidence earned: ×${DD.run.tokens.audit}`, `Budget left for the border: ${DD.money(DD.run.budget)}`] });
+    };
+    DD.$$('[data-ans]', root).forEach((b) => b.onclick = () => answer(b.dataset.ans));
+    // drag card
+    let dx0 = null;
+    card.addEventListener('pointerdown', (e) => { dx0 = DD.local(e, deckEl).x; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; });
+    card.addEventListener('pointermove', (e) => { if (dx0 === null || answered) return; const dx = DD.local(e, deckEl).x - dx0; card.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`; });
+    card.addEventListener('pointerup', (e) => { if (dx0 === null) return; const dx = DD.local(e, deckEl).x - dx0; dx0 = null; if (Math.abs(dx) > 90) answer(dx > 0 ? 'real' : 'fake'); else { card.style.transition = 'transform .2s'; card.style.transform = 'none'; } });
+    const tool = (k) => {
+      if (answered || done) return;
+      const c = cards[idx];
+      if (k === 'ai') {
+        if (detectorUsedThisCard) return;
+        const free = role === 'ANALYST' && !DD.run.perkUsed['ai' + idx];
+        if (free || DD.spend(50, 'AI detector')) {
+          if (free) DD.run.perkUsed['ai' + idx] = true;
+          detectorUsedThisCard = true;
+          const base = c.real ? 30 : 72; const p = DD.clamp(Math.round(base + DD.rand(-22, 22)), 3, 97);
+          root.querySelector('#needle').style.transform = `rotate(${(p - 50) * 1.6}deg)`;
+          root.querySelector('#aitxt').textContent = `${p}% AI-likely (±20%). Detectors make mistakes.`;
+        }
+      }
+      if (k === 'rev' && DD.spend(100, 'Reverse image search')) DD.toast(c.stock ? 'Same photo found in 3 other suppliers\' reports!' : c.real ? 'No copies found online' : 'No exact copies found', c.stock ? '#FF8ACB' : '#2EF2FF');
+      if (k === 'int' && DD.spend(1000, 'Worker interview')) { t = Math.min(T, t + 3); DD.toast(c.real ? 'Workers confirm what the photo shows' : 'Workers say this scene was staged', '#FFC23D'); }
+      bud();
+    };
+    DD.$$('[data-tool]', root).forEach((b) => b.onclick = () => tool(b.dataset.tool));
+    this.key = (e) => {
+      if (DD.overlayEl || done) return;
+      const k = e.key.toLowerCase();
+      if (e.key === 'ArrowLeft') answer('fake'); else if (e.key === 'ArrowRight') answer('real');
+      else if (k === 'd') tool('ai'); else if (k === 'i') tool('rev'); else if (k === 'v') tool('int');
+    };
+    window.addEventListener('keydown', this.key);
+
+    await DD.intro({ num: 3, step: 'AUDIT', title: 'REAL OR AI?', color: C, gesture: 'drag', cursor: 'lens', how: 'Suppliers send photos as proof. Drag each one left if it is fake or staged, right if it is real.', tip: 'Move the lens over the photo to reveal clues. Check the provenance lines too.' });
+    if (!root.isConnected) return;
+    show();
+    this.stop = DD.loop((dt) => {
+      if (done || answered) return;
+      if (!isFinite(T)) { DD.setTime(1, 'PRACTICE'); return; }
+      t += dt; DD.setTime(1 - t / T, Math.max(0, T - t).toFixed(1) + ' SEC');
+      if (t >= T) { answered = true; DD.stat('s3', false); DD.addTrust(-3); DD.audio.sfx('bad'); DD.pop(deckEl, 240, 60, 'TIME · NO DECISION', '#FFC23D'); setTimeout(() => { idx++; if (idx >= cards.length) finish(); else show(); }, 900); }
+    });
+  },
+  unmount() { if (this.stop) this.stop(); if (this.hintObj) this.hintObj.destroy(); window.removeEventListener('keydown', this.key); }
+};
