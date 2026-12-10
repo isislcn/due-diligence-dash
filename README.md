@@ -38,7 +38,8 @@ The official copy is already live at <https://isislcn.github.io/due-diligence-da
 3. On GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 4. The included workflow (`.github/workflows/deploy.yml`) publishes on every push to `main`.
    Your game will be at `https://<your-account>.github.io/due-diligence-dash/`.
-5. For a **download**: GitHub's green **Code → Download ZIP** button works out of the box. For versioned downloads, create a **Release** (Releases → Draft a new release) and attach the zip.
+5. **Link previews**: `index.html` and `methodology.html` carry Open Graph and Twitter card tags pointing at `assets/social/og-1200x630.png`. If you publish your own copy, change the `isislcn.github.io` URLs in those tags. For the GitHub repository card, upload `assets/social/github-1280x640.png` under **Settings → General → Social preview**.
+6. For a **download**: GitHub's green **Code → Download ZIP** button works out of the box. For versioned downloads, create a **Release** (Releases → Draft a new release) and attach the zip.
 
 ### Handy links for class
 
@@ -102,6 +103,7 @@ js/data/avatars.js      avatars, roles, Tech Codex text
 js/screens/*.js         menu, profile, stage1–4, results, pause
 assets/cursors/*.svg    game cursors
 assets/fonts/           Orbitron, Rajdhani, Tilt Neon (woff2) + their OFL licences
+assets/social/          link-preview images (Open Graph 1200×630, GitHub 1280×640)
 .github/workflows/      GitHub Pages deployment
 ```
 
