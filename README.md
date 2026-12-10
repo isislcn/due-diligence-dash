@@ -68,7 +68,7 @@ Built-in features:
 - **Verification budget**: one budget across the run; every extra check costs money and sometimes time.
 - **Trust and Harm meters**: wrong flags hurt honest producers; harm caps the grade.
 - **Evidence tokens**: earned in stages 1–3 and spent at the border.
-- **Screen guide**: after each stage intro, an 8-second overlay labels what each part of the screen shows; SKIP (or Esc) ends it early, and the clock only starts afterwards.
+- **Screen guide**: the first time a player reaches each stage on a device, an 8-second overlay labels what each part of the screen shows; SKIP (or Esc) ends it early, and the clock only starts afterwards. Later visits skip it, and the intro card offers "Show the screen guide first". Add `?guide=1` to the URL to always show it (handy for class demos). There is no 3-2-1 countdown: READY starts the stage.
 - **Stage practice**: click any stage box on the landing page to play just that stage. Practice runs are graded but not ranked, and they do not unlock the Case File (a full run starts with a fresh budget and carries tokens between stages).
 - **Case Files**: a real-world briefing with sourced links, unlocked per pack.
 - **Methodology page** (`methodology.html`): what each stage models, a fact sheet with sources, real trade data from Sayari, limitations and references. Linked from the bottom-right corner of the landing and results screens.

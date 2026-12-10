@@ -307,8 +307,14 @@ window.DD = (function () {
   /* Screen guide: a short labelled overlay shown after a stage intro and before its clock starts.
      o.html(R, tag, box) returns the labels; R(el) gives el's box inside root, tag() a pointer label,
      box() an outlined region. It stays o.ms (default 8 s); SKIP, Esc or Enter ends it sooner. */
+  // the guide plays automatically the first time a player reaches each stage on this device;
+  // after that the intro card offers it as a link (?guide=1 always shows it)
+  DD.guideSeen = () => DD.store.get('guidesSeen', []).includes(DD.currentName) && !/[?&]guide=1/.test(location.search);
   DD.screenGuide = (root, o) => new Promise((resolve) => {
     if (!root.isConnected) { resolve(); return; }
+    const forced = DD.forceGuide; DD.forceGuide = false;
+    if (DD.guideSeen() && !forced) { resolve(); return; }
+    const seen = DD.store.get('guidesSeen', []); if (!seen.includes(DD.currentName)) { seen.push(DD.currentName); DD.store.set('guidesSeen', seen); }
     const ms = o.ms || 8000;
     // measured on screen (so transforms count), then mapped back into root's unscaled coordinates
     const rb = root.getBoundingClientRect(), sc = rb.width / (root.offsetWidth || rb.width || 1);
@@ -340,19 +346,13 @@ window.DD = (function () {
       ${o.steps ? `<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;text-align:left;width:100%">${o.steps.map((st, k) => `<li style="display:flex;align-items:center;gap:12px;font-size:17px;line-height:1.2"><span class="orb" aria-hidden="true" style="flex-shrink:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#0D0A30;background:${o.color};box-shadow:0 0 10px ${o.color}">${k + 1}</span><span>${st}</span></li>`).join('')}</ol>` : `<p style="margin:0;font-size:18px;line-height:1.25">${o.how}</p>`}
       <p class="muted" style="margin:0;font-size:15px">${o.tip || ''}</p>
       <button class="btn go" data-go style="width:240px">READY ▷</button>
+      ${DD.guideSeen() ? '<button class="guidelink" data-guide type="button">▸ Show the screen guide first</button>' : ''}
     </div>`, { label: 'Stage ' + o.num + ' instructions' });
     DD.bindAcc(ov, false);
     const goBtn = ov.querySelector('[data-go]'); setTimeout(() => goBtn.focus(), 40);
-    goBtn.onclick = () => {
-      DD.audio.sfx('click');
-      let n = 3;
-      ov.innerHTML = `<div style="text-align:center">${DD.neon(String(n), o.color, '#fff', 120)}</div>`;
-      const t = setInterval(() => {
-        n--; DD.audio.sfx('tick');
-        if (n <= 0) { clearInterval(t); DD.closeOverlay(); resolve(); return; }
-        ov.innerHTML = `<div style="text-align:center">${DD.neon(String(n), o.color, '#fff', 120)}</div>`;
-      }, 600);
-    };
+    // no countdown: READY goes straight to the screen guide (first visit) or into play
+    goBtn.onclick = () => { DD.audio.sfx('click'); DD.closeOverlay(); resolve(); };
+    const gl = ov.querySelector('[data-guide]'); if (gl) gl.onclick = () => { DD.forceGuide = true; goBtn.onclick(); };
   });
 
   /* stage clear interstitial */

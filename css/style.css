@@ -149,6 +149,8 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0}
 .kit-bud small{font-size:11px;color:#C9D4FF}
 .btn.decbtn{border-width:3px}
 .btn.passbtn{border-width:3px;font-size:13px}
+.guidelink{font-size:14px;font-weight:600;color:#9FE8FF;text-decoration:underline;text-underline-offset:3px;padding:2px 6px}
+.guidelink:hover,.guidelink:focus-visible{color:#fff}
 .howcol{padding:6px 10px;display:flex;flex-direction:column;gap:3px}
 .howcol .howstep{font-size:13px;flex:none;gap:6px}
 .howcol .howno{width:16px;height:16px;font-size:9px}
