@@ -95,6 +95,7 @@ DD.screens.results = {
         <div class="glass" style="padding:10px 18px;display:flex;flex-direction:column;gap:5px;border-color:rgba(161,92,255,.7)">
           <span class="lbl" style="font-size:10px;color:var(--violet)">DEBRIEF &gt;_ TALK IT THROUGH</span>
           <span style="${big}">Your weakest area was <b style="color:#FF8ACB">${names[weak]}</b>. Which technology let you down there, and why? ${R.harm ? `Your calls hurt ${R.harm} honest ${R.harm > 1 ? 'parties' : 'party'}. Was the trade-off worth it?` : 'You avoided harming honest suppliers. What made that possible?'}</span>
+          <span style="${big};color:var(--soft)">Beyond one shipment: the EU's <b style="color:#C9A0FF">CSDDD</b> and Germany's <b style="color:#C9A0FF">Supply Chain Act</b> ask large companies to run due diligence across their whole supply chain: map the risks, act on them, give workers a way to complain, and report. Which of your checks would belong in that company-wide system?</span>
         </div>
         </div>
       </div>

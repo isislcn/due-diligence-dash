@@ -147,6 +147,8 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0}
 .kit-bud{border-color:rgba(255,194,61,.6)!important}
 .kit-bud .orb{font-size:20px;font-weight:900;color:#FFE08A;text-shadow:0 0 10px rgba(255,194,61,.6)}
 .kit-bud small{font-size:11px;color:#C9D4FF}
+.btn.decbtn{border-width:3px}
+.btn.passbtn{border-width:3px;font-size:13px}
 .howcol{padding:6px 10px;display:flex;flex-direction:column;gap:3px}
 .howcol .howstep{font-size:13px;flex:none;gap:6px}
 .howcol .howno{width:16px;height:16px;font-size:9px}

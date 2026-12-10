@@ -252,7 +252,11 @@
     ranch: { pants: ['#2f3a5a', '#3a3a3a'], hats: ['brim'], hc: ['#c8b080', '#5a3a22', '#e8dcc0'] }
   };
   function person(x, y, s, o, I) {
-    const { shirt, pants, skin, pose, hat, hc, vest } = o;
+    const { shirt, pants, skin, pose, hat, hc, vest, fem } = o;
+    const hairC = o.hairC || '#1d1612';
+    // women: long hair or a bun under open headwear, a ponytail under hats and helmets, slimmer shoulders
+    const behind = !fem ? '' : hat === 'hair' ? `<path d="M-7.2 -5 Q-8.6 4 -7.6 12 Q-4 14 0 13.6 Q4 14 7.6 12 Q8.6 4 7.2 -5 Z" fill="${hairC}"/>`
+      : hat === 'wrap' ? '' : `<path d="M4.6 -7 Q11.5 -4 10.4 8 Q9.4 4 6.6 1.4 Q5 -2 4.2 -4 Z" fill="${hairC}"/>`;
     const arm = (p) => `<path d="M${p.map((q) => q.join(' ')).join(' L')}" fill="none" stroke="${shirt}" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M${p.map((q) => q.join(' ')).join(' L')}" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2" stroke-linecap="round" transform="translate(1.2,0)"/>`;
     const hand = (p) => `<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="${skin}"/><circle cx="${p[0] + 0.6}" cy="${p[1] + 0.5}" r="2.4" fill="#000" opacity=".12"/>`;
     let la = [[-10.5, 12], [-13.2, 24], [-12.2, 34]], ra = [[10.5, 12], [13.2, 24], [12.2, 34]], board = '';
@@ -260,7 +264,8 @@
     if (pose === 2) { la = [[-10.5, 12], [-12.5, 23], [-4.5, 27.5]]; ra = [[10.5, 12], [12.5, 23], [4.5, 26.5]]; board = '<g transform="rotate(-8)"><rect x="-6.5" y="20" width="13" height="12" rx="1" fill="#efe9d8" stroke="#7a6040" stroke-width=".9"/><path d="M-4 24h8M-4 27h6" stroke="#8a8a8a" stroke-width=".7"/></g>'; }
     const vestSVG = vest === 'hivis' ? '<path d="M-10.6 11 L-4 7 L-3.2 35.5 L-10.2 35.5 Z M10.6 11 L4 7 L3.2 35.5 L10.2 35.5 Z" fill="#d6f23a"/><path d="M-10.3 25h7.2M3.1 25h7.2M-10.3 29.5h7.2M3.1 29.5h7.2" stroke="#eef3f6" stroke-width="1.4"/>'
       : vest === 'life' ? '<path d="M-10.8 11 L-3 6.8 L-2.6 31 L-10.4 31 Z M10.8 11 L3 6.8 L2.6 31 L10.4 31 Z" fill="#ff6a1a"/><path d="M-10.4 21h20.8" stroke="#1a1a1a" stroke-width="1.3"/><path d="M-9.5 13l5-3" stroke="#fff" stroke-opacity=".4" stroke-width="1"/>' : '';
-    const hair = '<path d="M-6.7 -4.2 Q-7.1 -11.8 0 -11.9 Q7.1 -11.8 6.7 -4.2 Q5 -8.8 0 -8.9 Q-5 -8.8 -6.7 -4.2 Z" fill="#1d1612"/>';
+    const hair = fem ? `<path d="M-6.9 -1.6 Q-7.6 -12.4 0 -12.5 Q7.6 -12.4 6.9 -1.6 Q6.3 -7.2 2.4 -9.2 Q-1.5 -7.6 -6.2 -6.4 Q-6.6 -4 -6.9 -1.6 Z" fill="${hairC}"/>`
+      : `<path d="M-6.7 -4.2 Q-7.1 -11.8 0 -11.9 Q7.1 -11.8 6.7 -4.2 Q5 -8.8 0 -8.9 Q-5 -8.8 -6.7 -4.2 Z" fill="${hairC}"/>`;
     const head = {
       hair,
       wrap: `<path d="M-7.1 -4.6 Q-7.4 -13.4 0 -13.4 Q7.4 -13.4 7.1 -4.6 Q3.5 -8 0 -8 Q-3.5 -8 -7.1 -4.6 Z" fill="${hc}"/><path d="M-5 -12 Q0 -9 5 -12" stroke="#000" stroke-opacity=".2" fill="none"/><circle cx="5.6" cy="-11" r="2" fill="${hc}"/>`,
@@ -269,12 +274,13 @@
       beanie: `<path d="M-6.9 -4.6 Q-7.1 -13.4 0 -13.4 Q7.1 -13.4 6.9 -4.6 Z" fill="${hc}"/><rect x="-7.2" y="-6.4" width="14.4" height="2.6" rx="1.2" fill="${hc}"/><rect x="-7.2" y="-4.6" width="14.4" height=".9" fill="#000" opacity=".25"/>`,
       brim: `${hair}<ellipse cx="0" cy="-6.6" rx="11.5" ry="2.3" fill="${hc}"/><path d="M-5.6 -6.6 Q-5.6 -14 0 -14 Q5.6 -14 5.6 -6.6 Z" fill="${hc}"/><path d="M-5.6 -8.2 h11.2" stroke="#2a1a10" stroke-width="1.3"/><ellipse cx="0" cy="-6.2" rx="11.5" ry="1.2" fill="#000" opacity=".18"/>`
     }[hat] || hair;
-    return `<g transform="translate(${x},${y}) scale(${s})">
+    const torso = fem ? 'M-10.2 11 Q-10.4 6.8 -5.6 6.4 L5.6 6.4 Q10.4 6.8 10.2 11 L9.4 37 L-9.4 37 Z' : 'M-11.2 11 Q-11.2 6.8 -6 6.4 L6 6.4 Q11.2 6.8 11.2 11 L10.2 37 L-10.2 37 Z';
+    return `<g transform="translate(${x},${y}) scale(${s})">${behind}
       <path d="M-8.6 34 L-7.6 56.5 L-2.4 56.5 L-0.9 39 L0.9 39 L2.4 56.5 L7.6 56.5 L8.6 34 Z" fill="${pants}"/>
       <path d="M-8.6 34 L-7.6 56.5 L-2.4 56.5 L-0.9 39 L0.9 39 L2.4 56.5 L7.6 56.5 L8.6 34 Z" fill="url(#${I('shade')})"/>
       <path d="M-8.8 55.6 h7 v3.2 q0 1.2 -1.3 1.2 h-6.6 q-1.2 0 -.6 -1.6 Z M1.8 55.6 h7 l.6 3.2 q.2 1.2 -1.2 1.2 h-5.9 q-1 0 -1 -1.2 Z" fill="#1c1916"/>
-      <path d="M-11.2 11 Q-11.2 6.8 -6 6.4 L6 6.4 Q11.2 6.8 11.2 11 L10.2 37 L-10.2 37 Z" fill="${shirt}"/>
-      <path d="M-11.2 11 Q-11.2 6.8 -6 6.4 L6 6.4 Q11.2 6.8 11.2 11 L10.2 37 L-10.2 37 Z" fill="url(#${I('shade')})"/>
+      <path d="${torso}" fill="${shirt}"/>
+      <path d="${torso}" fill="url(#${I('shade')})"/>
       <path d="M-3 6.6 L0 11 L3 6.6" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
       <rect x="-10.2" y="34" width="20.4" height="2.6" fill="#1f1a16" opacity=".75"/>
       ${vestSVG}${arm(la)}${arm(ra)}${board}${hand(la[2])}${hand(ra[2])}
@@ -428,7 +434,7 @@
     const spots = [[70, 128, 1.05], [158, 104, 0.78], [246, 130, 1.0]];
     let people = '';
     const clone = card.tells.includes('clone');
-    const look = (i) => ({ pose: Math.floor(r() * 3), skin: SKIN[(i * 2 + Math.floor(r() * 5)) % SKIN.length], shirt: uni[i % uni.length], pants: kit.pants[i % kit.pants.length], hat: kit.hats[i % kit.hats.length], hc: kit.hc[(i + Math.floor(r() * 3)) % kit.hc.length], vest: kit.vest });
+    const look = (i) => ({ pose: Math.floor(r() * 3), skin: SKIN[(i * 2 + Math.floor(r() * 5)) % SKIN.length], shirt: uni[i % uni.length], pants: kit.pants[i % kit.pants.length], hat: kit.hats[i % kit.hats.length], hc: kit.hc[(i + Math.floor(r() * 3)) % kit.hc.length], vest: kit.vest, fem: i === 1 || r() < 0.4, hairC: ['#1d1612', '#2a1a10', '#3a2416'][Math.floor(r() * 3)] });
     const first = look(0);
     spots.forEach(([x, y, s], i) => {
       const scale = clone ? 1.0 : s;

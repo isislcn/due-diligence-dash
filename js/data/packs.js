@@ -86,7 +86,8 @@ DD.PACKS = [
   boss: [
     { q: 'Under the UFLPA, who has to prove goods are free of forced labour?', a: ['The importer', 'The customs officer', 'The shopper'], c: 0 },
     { q: 'An audit photo shows the same worker three times. Why is that a red flag?', a: ['It may be AI-generated or staged', 'It proves wages are paid', 'It is normal in mills'], c: 0 },
-    { q: 'Why can a yarn-blending step hide risk?', a: ['Untraced fibre can be mixed in', 'Blending removes all fibre IDs legally', 'It changes the cotton colour'], c: 0 }
+    { q: 'Why can a yarn-blending step hide risk?', a: ['Untraced fibre can be mixed in', 'Blending removes all fibre IDs legally', 'It changes the cotton colour'], c: 0 },
+    { q: 'How will the EU Forced Labour Regulation (from Dec 2027) differ from the UFLPA?', a: ['EU authorities must build the case; there is no region-wide presumption', 'It will only cover cotton', 'Importers will never have to answer questions'], c: 0 }
   ],
   cf: { title: 'COTTON & THE BURDEN OF PROOF', text: 'The US Uyghur Forced Labor Prevention Act, in force since June 2022, presumes that goods made wholly or partly in Xinjiang, or by listed entities, are made with forced labour. Importers must rebut that presumption with evidence, which is why traceability down to the fibre matters.',
     links: [
@@ -177,7 +178,8 @@ DD.PACKS = [
   boss: [
     { q: 'A vessel goes dark for 14 hours. Is it always illegal?', a: ['No, but near a hotspot it needs explaining', 'Yes, always', 'No, signals never matter'], c: 0 },
     { q: 'Why do transfers at sea worry investigators?', a: ['Crews and catch can be moved without visiting a port', 'They make fish taste different', 'They are always banned'], c: 0 },
-    { q: 'What does a zero-knowledge proof let a fishing company do?', a: ['Prove it fished legally without revealing exact spots', 'Hide its catch from customs', 'Skip all certificates'], c: 0 }
+    { q: 'What does a zero-knowledge proof let a fishing company do?', a: ['Prove it fished legally without revealing exact spots', 'Hide its catch from customs', 'Skip all certificates'], c: 0 },
+    { q: 'Fish caught by crews in forced labour: what can the EU do from December 2027?', a: ['Order it off the EU market under the Forced Labour Regulation', 'Nothing, the rule only covers factories', 'Only send the captain a warning'], c: 0 }
   ],
   cf: { title: 'GOING DARK AT SEA', text: 'Fishing vessels can switch off their location transponders (AIS). A study of 2017–2019 data found more than 55,000 suspected deliberate shut-offs, hiding almost 5 million hours of activity. Since 10 January 2026 the EU has required digital catch certificates for imported fishery products.',
     links: [

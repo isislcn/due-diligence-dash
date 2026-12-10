@@ -49,7 +49,7 @@ DD.screens.stage1 = {
           ${opt('sharp', 'SHARPER IMAGE', '50 cm detail, not 10 m', '−$500', '#C49BFF', 'S')}
           ${opt('field', 'FIELD AUDITOR', 'Circles any change · +3 s', '−$2,000', '#FFC23D', 'F')}
         </div>
-        <button class="btn lime" data-pass style="padding:11px 4px">${passName} · PASS ▷<span class="kbd">C</span></button>
+        <button class="btn lime passbtn" data-pass style="padding:20px 4px">${passName} · PASS ▷<span class="kbd">C</span></button>
       </div>
     </div>
     <div class="glass howbar" id="howbar" style="border-color:rgba(124,255,107,.6)">
