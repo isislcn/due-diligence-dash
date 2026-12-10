@@ -238,10 +238,10 @@ DD.screens.stage4 = {
     draw();
     // screen guide: what each dossier card proves, where to stamp, before the clock starts
     await DD.screenGuide(root, {
-      label: 'Left and right cards are the shipment dossier: bill of lading, digital credential, zero-knowledge proof and tracking. Hold release or detain in the centre. Evidence tokens from earlier stages help. A reporter questions you at the end.',
-      foot: (() => { const w = root.querySelector('#wild'); return { x: root.offsetWidth / 2, y: w.offsetTop + 13 }; })(),
+      label: 'Left and right cards are the shipment dossier: bill of lading, digital credential, zero-knowledge proof and tracking. Hold release or detain in the centre. The wildcard bar at the top shows breaking news or a new rule. Evidence tokens from earlier stages help. A reporter questions you at the end.',
+      foot: { x: root.offsetWidth * 0.74, y: root.offsetHeight - 43 },
       html: (R, tag, box) => {
-        const k = [...dos.children].slice(0, 4).map(R), rl = R('[data-dec="release"]'), dt = R('[data-dec="detain"]'), tk = R(root.querySelector('#tok').parentElement), ex = R('#exp'), tm = R('#hud-time-l');
+        const k = [...dos.children].slice(0, 4).map(R), rl = R('[data-dec="release"]'), dt = R('[data-dec="detain"]'), tk = R(root.querySelector('#tok').parentElement), ex = R('#exp'), wl = R('#wild'), tm = R('#hud-time-l');
         const at = (c, text, col) => tag(c.x + c.w / 2, c.y + c.h - 12, text, col);
         return `${at(k[0], 'WHAT IS SHIPPED, AND FROM WHERE', '#FF8A3D')}
         ${at(k[1], 'DIGITAL CERTIFICATE<br><small>valid · revoked · unknown issuer</small>', '#FF8ACB')}
@@ -249,7 +249,8 @@ DD.screens.stage4 = {
         ${at(k[3], 'TRACKING<br><small>hours dark = hidden stops?</small>', '#2EF2D0')}
         ${box({ x: rl.x, y: rl.y, w: rl.w, h: dt.y + dt.h - rl.y }, '#7CFF6B', 6)}${tag(rl.x + rl.w / 2, rl.y - 36, 'HOLD TO STAMP YOUR CALL', '#7CFF6B')}
         ${box(tk, '#A15CFF')}${tag(tk.x + tk.w / 2, tk.y + tk.h + 8, 'EVIDENCE FROM STAGES 1–3', '#C9A0FF')}
-        ${tag(ex.x + ex.w / 2, ex.y - 34, 'A REPORTER QUESTIONS YOU AT THE END', '#FF8ACB')}
+        ${tag(ex.x + 170, ex.y - 34, 'A REPORTER QUESTIONS YOU AT THE END', '#FF8ACB')}
+        ${box(wl, '#FFC23D', 2)}${tag(wl.x + 300, wl.y + wl.h + 8, 'WILDCARD · BREAKING NEWS OR A NEW RULE · READ IT FIRST', '#FFC23D')}
         ${tag(tm.x - 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}`;
       }
     });
