@@ -52,7 +52,8 @@ DD.screens.stage2 = {
         ${[[64, 54, '#3D7BFF'], [91, 54, '#FF8A3D'], [118, 54, '#7CFF6B'], [145, 54, '#FF2E9A'], [172, 54, '#FFC23D'], [199, 54, '#2EF2FF'], [91, 42, '#FFC23D'], [118, 42, '#2EF2FF'], [145, 42, '#FF8A3D'], [172, 42, '#3D7BFF'], [56, 62, '#FF8A3D'], [83, 62, '#A15CFF'], [110, 62, '#FFC23D'], [137, 62, '#3D7BFF'], [164, 62, '#7CFF6B'], [191, 62, '#FF2E9A'], [218, 62, '#FF8A3D']].map(([x, y, c]) => `<use href="#ctr" x="${x}" y="${y}" style="color:${c}"/>`).join('')}
         </svg></div></div>` : ''}
       <canvas id="trail" width="912" height="420" style="position:absolute;inset:0;pointer-events:none;z-index:5"></canvas>
-      <div id="combo" style="position:absolute;left:22px;top:14px;z-index:6"></div>
+      <div id="combo" aria-live="polite" style="position:absolute;left:50%;top:16px;transform:translateX(-50%);z-index:6;pointer-events:none;white-space:nowrap"></div>
+      <div id="praise" aria-hidden="true" style="position:absolute;left:50%;top:38%;z-index:7;pointer-events:none"></div>
     </div>
     <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px">
       <div class="glass" style="padding:8px 10px;display:flex;flex-direction:column;gap:5px;border-color:rgba(255,194,61,.6)">
@@ -89,7 +90,7 @@ DD.screens.stage2 = {
       const w = el.offsetWidth / 1 || 200, h = el.offsetHeight || 40;
       // chips start slow and speed up: s scales launch speed, s² scales gravity, so they rise to the same height but spend less time in the air
       const s = speed();
-      const x = DD.rand(30, W - w - 30), vx = (W / 2 - x) * DD.rand(0.05, 0.12) * s, vy = -DD.rand(300, 380) * s;
+      const x = DD.rand(30, W - w - 30), vx = (W / 2 - x) * DD.rand(0.05, 0.12) * s, vy = -DD.rand(360, 425) * s;
       const ch = { r, el, x, y: H + 10, vx, vy, g: 260 * s * s, w, h, rot: DD.rand(-8, 8), vr: DD.rand(-20, 20) * s, dead: false, n };
       chips.push(ch);
       if (DD.settings.reader) DD.announce(`${r.t}: ${r.v}`);
@@ -99,8 +100,12 @@ DD.screens.stage2 = {
       if (sliced) { ch.el.style.transition = 'transform .35s, opacity .35s'; ch.el.style.transform += ' scale(1.1) rotate(25deg)'; ch.el.style.opacity = '0'; setTimeout(() => ch.el.remove(), 380); }
       else ch.el.remove();
     };
+    const praiseEl = root.querySelector('#praise');
+    const PRAISE = { 3: ['GREAT!', '#7CFF6B'], 5: ['WOW!', '#2EF2FF'], 8: ['AMAZING!', '#FFC23D'], 12: ['UNSTOPPABLE!', '#FF2E9A'] };
     const setCombo = () => {
-      comboEl.innerHTML = DD.run.combo >= 2 ? `<div style="animation:pulse 1.4s ease-in-out infinite">${DD.neon('COMBO!', '#FF2E9A', '#FFD0EA', 32)}<span class="orb" style="font-weight:900;font-size:22px;color:#FFE08A;margin-left:10px">×${DD.run.combo}</span></div>` : '';
+      comboEl.innerHTML = DD.run.combo >= 2 ? `<div style="display:flex;align-items:center;gap:10px;animation:pulse 1.4s ease-in-out infinite">${DD.neon('COMBO', '#FF2E9A', '#FFD0EA', 30)}<span class="orb" style="font-weight:900;font-size:26px;color:#FFE08A;text-shadow:0 0 10px #FFC23D">×${DD.run.combo}</span></div>` : '';
+      const p = PRAISE[DD.run.combo];
+      if (p) { praiseEl.innerHTML = `<div class="praise">${DD.neon(p[0], p[1], '#fff', 54)}</div>`; clearTimeout(this.praiseT); this.praiseT = setTimeout(() => { praiseEl.innerHTML = ''; }, 1100); }
     };
     const slice = (ch) => {
       if (ch.dead) return;
@@ -160,7 +165,7 @@ DD.screens.stage2 = {
     window.addEventListener('keydown', this.key);
 
     await DD.intro({ num: 2, step: 'TRANSIT', title: 'SENSOR SPIKE', color: C, gesture: 'swipe', cursor: 'blade', how: 'Readings fly up from the route. Swipe through the impossible or tampered ones.',
-      steps: ['Sensor readings float up from the route, slowly at first, then faster.', 'Swipe (click and drag) through readings that are <b style="color:#FF8ACB">impossible or tampered</b>: a seal opened, an impossible trip time, extra tonnes.', 'Leave clean readings alone. Grey <b>NO SIGNAL</b> chips are missing data, not proof.'],
+      steps: ['Sensor readings float up, slowly at first, then faster.', 'Swipe through <b style="color:#FF8ACB">tampered or impossible</b> ones (seal opened, extra tonnes).', 'Leave clean ones and grey <b>NO SIGNAL</b> chips alone.'],
       tip: 'Keyboard: press the number shown on a chip to slice it.' });
     if (!root.isConnected) return;
     const T = DUR * (isFinite(DD.timerMult()) ? DD.timerMult() : 1);
@@ -222,11 +227,11 @@ DD.landParcels = (sea) => {
    things that wander (cattle grazing, farmers, a cotton harvester, mining trucks, fishing boats).
    hexes = which land parcels (see DD.landParcels); different per pack so scenes sit in different places. */
 DD.GROUNDS = {
-  cocoa: { hexes: [0, 3, 6], fill: '#2F6A2A', pattern: 'canopy', props: [['cocoaTree', 4]], movers: [['farmer', 1, 9]] },
-  cotton: { hexes: [1, 6, 8, 11], fill: '#5A4632', pattern: 'rows', props: [['cottonBush', 5]], movers: [['harvester', 1, 14]] },
+  cocoa: { hexes: [0, 3, 6], fill: '#2F6A2A', pattern: 'canopy', props: [['cocoaTree', 3]], movers: [['farmer', 1, 9]] },
+  cotton: { hexes: [1, 6, 8, 11], fill: '#5A4632', pattern: 'rows', props: [['cottonBush', 3]], movers: [['harvester', 1, 14]] },
   battery: { hexes: [2, 5, 7], fill: '#6A4A30', pattern: 'terraces', props: [['excavator', 1]], movers: [['dumpTruck', 2, 15]] },
   seafood: { hexes: [1, 5, 7], fill: '#0E5A7A', pattern: 'net', props: [['buoy', 3]], movers: [['fishBoat', 1, 12]] },
-  palm: { hexes: [0, 3, 5, 6], fill: '#2E5A2A', pattern: 'grid', props: [['palmTree', 4]], movers: [['worker', 1, 9]] },
+  palm: { hexes: [0, 3, 5, 6], fill: '#2E5A2A', pattern: 'grid', props: [['palmTree', 3]], movers: [['worker', 1, 9]] },
   cattle: { hexes: [0, 1, 3, 5, 6], fill: '#5E8A3A', pattern: 'grass', fence: true, movers: [['cow', [2, 3], 10]] }
 };
 DD.hexPts = (cx, cy, r) => [[-0.5, -0.866], [0.5, -0.866], [1, 0], [0.5, 0.866], [-0.5, 0.866], [-1, 0]].map(([a, b]) => `${(cx + a * r).toFixed(1)},${(cy + b * r * 0.9).toFixed(1)}`).join(' ');
@@ -291,7 +296,7 @@ DD.landProps = (pl, pack, sea, routeEl, lane, landIcon, ground) => {
     const add = (name, hx, hy, x, y, v, speed) => {
       const sp = DD.SPRITES[name];
       const el = document.createElement('div'); el.style.cssText = 'position:absolute;left:0;top:0;transform-origin:50% 100%';
-      el.innerHTML = sp.svg(v, pack);
+      el.innerHTML = sp.svg(v, pack); if (speed) el.dataset.mv = '1';
       const o = { el, sp, hx, hy, x, y, tx: x, ty: y, speed, wait: rnd() * 0.8, face: rnd() < 0.5 ? -1 : 1 };
       things.push(o); layer.appendChild(el); return o;
     };
@@ -325,6 +330,23 @@ DD.landProps = (pl, pack, sea, routeEl, lane, landIcon, ground) => {
       });
     });
   }
+  // keep sprites from walking through each other: compare the boxes they are drawn in on screen
+  // (bottom-centre anchored, scaled by depth), so a cow never hides inside another cow or a truck
+  const box = (o, x, y) => { const p = DD.mapProject(x, y), sc = (0.5 + 0.5 * p.f) * (o.sp.s || 1), w = o.sp.w * sc * 0.8, h = o.sp.h * sc * 0.8; return { l: p.x - w / 2, r: p.x + w / 2, t: p.y - h, b: p.y, a: w * h }; };
+  const hit = (o, x, y, q) => { const A = box(o, x, y), B = box(q, q.x, q.y); const ow = Math.min(A.r, B.r) - Math.max(A.l, B.l), oh = Math.min(A.b, B.b) - Math.max(A.t, B.t); return ow > 0 && oh > 0 ? ow * oh / Math.min(A.a, B.a) : 0; };
+  const clear = (o, x, y) => things.every((q) => q === o || hit(o, x, y, q) === 0);
+  // a step is allowed if it touches nothing, or if it overlaps less than it already did (so stuck sprites can walk free)
+  const canStep = (o, x, y) => things.every((q) => { if (q === o) return true; const n = hit(o, x, y, q); return n === 0 || n < hit(o, o.x, o.y, q) - 1e-4; });
+  things.forEach((o) => {
+    if (!o.speed || clear(o, o.x, o.y)) return;
+    // start somewhere free; if the plot is crowded, take the least-covered spot found
+    let best = Infinity;
+    for (let k = 0; k < 160; k++) {
+      const a = Math.random() * Math.PI * 2, r = 4 + Math.random() * 44, x = o.hx + Math.cos(a) * r, y = o.hy + Math.sin(a) * r * 0.8;
+      const s = things.reduce((m, q) => m + (q === o ? 0 : hit(o, x, y, q)), 0);
+      if (s < best) { best = s; o.x = o.tx = x; o.y = o.ty = y; } if (s === 0) break;
+    }
+  });
   const draw = (o) => {
     const p = DD.mapProject(o.x, o.y), sc = (0.5 + 0.5 * p.f) * (o.sp.s || 1);
     o.el.style.transform = `translate(${(p.x - o.sp.w / 2).toFixed(1)}px,${(p.y - o.sp.h).toFixed(1)}px) scale(${(sc * o.face).toFixed(3)},${sc.toFixed(3)})`;
@@ -335,8 +357,13 @@ DD.landProps = (pl, pack, sea, routeEl, lane, landIcon, ground) => {
     if (!o.speed) return;
     if (o.wait > 0) { o.wait -= dt; return; }
     const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy);
-    if (d < 1) { const a = Math.random() * Math.PI * 2, r = 8 + Math.random() * 28; o.tx = o.hx + Math.cos(a) * r; o.ty = o.hy + Math.sin(a) * r * 0.8; o.wait = 0.5 + Math.random() * 1.8; return; }
-    const step = Math.min(d, o.speed * dt); o.x += dx / d * step; o.y += dy / d * step;
+    if (d < 1) {
+      for (let k = 0; k < 8; k++) { const a = Math.random() * Math.PI * 2, r = 8 + Math.random() * 34; o.tx = o.hx + Math.cos(a) * r; o.ty = o.hy + Math.sin(a) * r * 0.8; if (clear(o, o.tx, o.ty)) break; }
+      o.wait = 0.5 + Math.random() * 1.8; return;
+    }
+    const step = Math.min(d, o.speed * dt), nx = o.x + dx / d * step, ny = o.y + dy / d * step;
+    if (!canStep(o, nx, ny)) { o.tx = o.x; o.ty = o.y; o.wait = 0.3 + Math.random() * 0.8; return; } // blocked: stop and pick another spot
+    o.x = nx; o.y = ny;
     const fx = DD.mapProject(o.tx, o.ty).x - DD.mapProject(o.x, o.y).x; if (Math.abs(fx) > 0.5) o.face = fx > 0 ? 1 : -1;
     draw(o);
   });

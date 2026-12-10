@@ -10,9 +10,11 @@ DD.screens.results = {
     const practice = DD.practice();
     const mins = Math.floor((Date.now() - R.start) / 60000), secs = Math.floor((Date.now() - R.start) / 1000) % 60;
     // persistence
-    if (!DD.unlocked.includes(pack.id)) { DD.unlocked.push(pack.id); DD.store.set('casefiles', DD.unlocked); }
+    // a run started from a stage box (or a ?screen= link) is a stage practice: no Case File, not ranked
+    const partial = !!R.partial;
+    if (!partial && !DD.unlocked.includes(pack.id)) { DD.unlocked.push(pack.id); DD.store.set('casefiles', DD.unlocked); }
     let lb = DD.store.get('leaderboard', []);
-    if (!practice) {
+    if (!practice && !partial) {
       lb.push({ name: DD.player.name, avatar: DD.player.avatar, score: R.score, pack: pack.name, mode: DD.state.mode });
       lb.sort((a, b) => b.score - a.score); lb = lb.slice(0, 10); DD.store.set('leaderboard', lb);
       DD.store.set('best', Math.max(DD.store.get('best', 0), R.score));
@@ -29,7 +31,7 @@ DD.screens.results = {
         <div style="height:9px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden"><div style="height:100%;width:${Math.round(pct * 100)}%;background:${c};box-shadow:0 0 8px ${c}"></div></div>
         <span class="orb" style="font-size:11px;text-align:right">${n ? ok + '/' + n : '—'}</span></div>`;
     }).join('');
-    const rank = me >= 0 ? `#${me + 1} on this device` : practice ? 'Practice run · not ranked' : 'Not in the top 10 yet';
+    const rank = partial ? `Stage ${R.partial} practice · not ranked` : me >= 0 ? `#${me + 1} on this device` : practice ? 'Practice run · not ranked' : 'Not in the top 10 yet';
     const big = 'font-size:1.12em;line-height:1.3';
     root.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:14px">
@@ -69,7 +71,7 @@ DD.screens.results = {
       <div style="flex-grow:1;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0">
         <div data-fit style="flex-grow:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px">
         <div class="glass" style="padding:10px 18px;display:flex;flex-direction:column;gap:5px;border-color:${pack.c1};box-shadow:0 0 20px ${pack.c1}33">
-          <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl" style="font-size:10px;color:var(--amber)">CASE FILE UNLOCKED · ${DD.unlocked.length} / ${DD.PACKS.length}</span><span class="orb" style="font-size:9px;color:#7CFF6B;border:1px solid #7CFF6B;padding:3px 7px;box-shadow:0 0 8px rgba(124,255,107,.4)">DECLASSIFIED</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl" style="font-size:10px;color:var(--amber)">${partial ? 'CASE FILE PREVIEW · PLAY A FULL RUN TO COLLECT IT' : `CASE FILE UNLOCKED · ${DD.unlocked.length} / ${DD.PACKS.length}`}</span><span class="orb" style="font-size:9px;color:#7CFF6B;border:1px solid #7CFF6B;padding:3px 7px;box-shadow:0 0 8px rgba(124,255,107,.4)">DECLASSIFIED</span></div>
           <h2 class="orb" style="font-size:20px;font-weight:900;line-height:1.15;color:#FFE08A;text-shadow:0 0 12px rgba(255,194,61,.6)">${pack.cf.title}</h2>
           <p style="margin:0;${big}">${pack.cf.text}</p>
           <span class="lbl" style="font-size:10px;color:var(--cyan);margin-top:2px">GO DEEPER · OPENS SOURCE</span>
@@ -81,7 +83,7 @@ DD.screens.results = {
         </div>
         </div>
       </div>
-    </div>${DD.methodLink()}`;
+    </div>${DD.methodLink('big')}`;
     DD.bindAcc(root, false);
     // Fit: long Case Files at large text sizes shrink the right column a little (never below 88%) instead of scrolling.
     const col = root.querySelector('[data-fit]');

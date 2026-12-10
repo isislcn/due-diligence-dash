@@ -115,5 +115,39 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0}
 
 .methodlink{position:absolute;right:24px;bottom:3px;z-index:4;display:inline-flex;align-items:center;gap:5px;font-family:'Orbitron',sans-serif;font-size:8.5px;font-weight:700;letter-spacing:1.2px;color:#9FEFFF;text-decoration:none;padding:1px 4px;opacity:.85;transition:opacity .12s,text-shadow .12s}
 .methodlink:hover,.methodlink:focus-visible{opacity:1;color:#fff;text-shadow:0 0 8px #2EF2FF}
+.methodlink.big{font-size:11px;bottom:1px;gap:7px;opacity:1}
+.methodlink.inline{position:static;font-size:11px;gap:7px;opacity:1}
+.stagego{transition:transform .12s,box-shadow .12s,background .12s}
+.stagego:hover,.stagego:focus-visible{transform:translateY(-3px);background:rgba(30,22,84,.95)!important;box-shadow:0 0 20px var(--c),inset 0 0 22px rgba(255,255,255,.06)!important}
 .btn[data-tool]>span:last-child{white-space:nowrap;margin-left:6px}
 .btn[data-tool]>span:first-child{text-align:left}
+/* stage 1: tip, spending options, how-to bar, screen guide */
+.tipbox{padding:9px 12px;display:flex;flex-direction:column;gap:4px;transition:border-color .3s}
+.btn.spend{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;padding:6px 9px;text-align:left;border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.btn.spend:hover{box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.spend-t{display:flex;flex-direction:column;gap:1px;line-height:1.1;min-width:0}
+.spend-w{font-family:'Rajdhani',sans-serif;font-size:13.5px;font-weight:600;letter-spacing:0;text-transform:none;color:#C9D4FF}
+.spend-c{font-family:'Orbitron',sans-serif;font-size:11px;font-weight:900;white-space:nowrap;color:var(--c)}
+.btn.spend.want{animation:want 1.1s ease-in-out infinite;border-color:var(--c)}
+@keyframes want{50%{box-shadow:0 0 18px var(--c),inset 0 0 12px color-mix(in srgb,var(--c) 30%,transparent)}}
+.howbar{display:flex;align-items:center;gap:16px;padding:6px 14px;min-height:46px}
+.howstep{display:flex;align-items:center;gap:8px;font-size:14.5px;line-height:1.1;flex:1}
+.howno{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#0D0A30;background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.guide{position:absolute;inset:0;z-index:40;background:rgba(6,4,24,.45);animation:gin .25s ease-out;cursor:pointer}
+.guide.out{opacity:0;transition:opacity .3s}
+@keyframes gin{from{opacity:0}}
+.ghalf{position:absolute;border:2px dashed;display:flex;align-items:flex-start;justify-content:center;padding-top:44px;pointer-events:none}
+.ghalf span{font-family:'Orbitron',sans-serif;font-weight:900;font-size:22px;letter-spacing:3px;text-align:center;line-height:1.05;color:#fff;text-shadow:0 0 10px rgba(0,0,0,.9),0 0 18px currentColor;background:rgba(8,10,30,.55);padding:6px 12px}
+.ghalf small{font-size:10px;letter-spacing:1.5px}
+.gtag{position:absolute;transform:translateX(-50%);font-family:'Orbitron',sans-serif;font-size:10px;font-weight:900;letter-spacing:1px;line-height:1.2;text-align:center;white-space:nowrap;color:#0D0A30;background:var(--c);padding:5px 9px;box-shadow:0 0 14px var(--c);pointer-events:none}
+.gtag small{font-size:8.5px;font-weight:700}
+.gtag.up::before{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:var(--c)}
+.gbar{position:absolute;left:50%;bottom:10px;width:220px;margin-left:-110px;height:4px;background:rgba(255,255,255,.15)}
+.gbar span{display:block;height:100%;background:#7CFF6B;box-shadow:0 0 8px #7CFF6B;transform-origin:0 50%;animation:gbar linear forwards}
+@keyframes gbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.praise{transform:translate(-50%,-50%);white-space:nowrap;animation:praise 1.1s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes praise{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}18%{transform:translate(-50%,-50%) scale(1.12);opacity:1}70%{opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.praise{animation:none}}
+#app.reduce-motion .praise{animation:none!important}
+.gskip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:12px;color:#C9D4FF}
+@media (prefers-reduced-motion:reduce){.btn.spend.want{animation:none;box-shadow:0 0 14px var(--c)}}

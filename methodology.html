@@ -68,7 +68,7 @@
 </style>
 </head>
 <body>
-<main>
+<main id="top">
   <div class="top">
     <a class="back" href="index.html">◂ BACK TO THE GAME</a>
     <span class="stamp">FACTS CHECKED · 9 DEC 2026</span>
@@ -97,7 +97,7 @@
     <table>
       <thead><tr><th>Stage</th><th>Real-world method</th><th>What the game simplifies</th></tr></thead>
       <tbody>
-        <tr><td>1 · Farm</td><td>Comparing satellite images from before and after a cut-off date to spot forest loss, new fields, mining pits or ships. Free Sentinel-2 imagery is 10 m per pixel; commercial imagery can be about 50 cm. Radar (SAR) sees through cloud.</td><td>Plots are drawn by the game, not real imagery. A change is one clear patch; in reality analysts check dates, degradation, seasonal change and legal permits.</td></tr>
+        <tr><td>1 · Farm</td><td>Comparing satellite images from before and after a cut-off date to spot forest loss, new fields, mining pits or ships. Free Sentinel-2 imagery is 10 m per pixel; commercial imagery can be about 50 cm. Radar (SAR) sees through cloud.</td><td>Plots are drawn by the game in the style of Sentinel-2 and radar images, not real imagery. From the second plot on, other changes appear outside the supplier's plot, as they would in a real scene, but the one that counts is still a single clear patch. In reality analysts also check dates, slow degradation, seasonal change and legal permits.</td></tr>
         <tr><td>2 · Transit</td><td>GPS trackers, weight sensors, tamper seals, vessel signals (AIS) and digital IDs that follow a shipment.</td><td>Each reading is labelled clean, tampered or missing. Real data is noisy, and "impossible" readings need context (time zones, sensor drift).</td></tr>
         <tr><td>3 · Audit</td><td>Checking supplier photos: content credentials (C2PA), photo metadata, signs of editing or AI generation, and who issued the photo.</td><td>Fakes contain visible clone or sign errors. Real AI-image detection is unreliable; missing credentials alone prove nothing, which the game also says.</td></tr>
         <tr><td>4 · Border</td><td>Digital credentials (W3C Verifiable Credentials) and their revocation status, zero-knowledge proofs, tracking gaps, and extra evidence, all used to decide whether to release or detain goods.</td><td>Each case has one "best" answer. Real customs and buyer decisions involve legal review, appeals and more evidence over weeks, not seconds.</td></tr>
@@ -113,6 +113,7 @@
       <li><b>Harm</b>: counts honest parties hurt by your calls, for example a clean plot flagged or missing data treated as guilt. It is tracked separately on purpose, so a high score can still carry harm.</li>
       <li><b>Verification budget</b> ($6,000 in Arcade, $5,000 in Analyst): better evidence costs money (radar pass $200, sharper image $500, field auditor $2,000, opening a container $800). It models the real cost of diligence, not actual prices.</li>
       <li><b>Grade</b> (A+ to D): 45% accuracy, 35% final trust and 20% avoided harm, so careless flagging lowers the grade even when the score is high.</li>
+      <li><b>Stage practice</b>: a single stage started from the landing page is graded but not ranked, and it does not unlock the Case File, because it skips the shared budget and the evidence tokens that a full run carries forward.</li>
     </ul>
     <p class="muted small">All weights are design choices made for pacing and discussion. They are not drawn from data.</p>
   </section>
@@ -130,16 +131,16 @@
     <table>
       <thead><tr><th>Pack</th><th>Claim used in the game</th><th>Source</th></tr></thead>
       <tbody>
-        <tr><td>Cocoa · Palm · Cattle</td><td>The EU Deforestation Regulation (EUDR) covers cattle, cocoa, coffee, oil palm, rubber, soya and wood. Products must not come from land deforested after <b>31 December 2020</b>, and plots must be geolocated.</td><td><a href="https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng">Reg. (EU) 2023/1115</a></td></tr>
-        <tr><td>Cocoa · Palm · Cattle</td><td>After two delays, the EUDR applies to large and medium operators from <b>30 December 2026</b>, and to micro and small enterprises from <b>30 June 2027</b>. The Commission's May 2026 simplification review kept these dates.</td><td><a href="https://eur-lex.europa.eu/eli/reg/2025/2650/oj/eng">Reg. (EU) 2025/2650</a>; <a href="https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation">EU Access2Markets</a></td></tr>
-        <tr><td>Cotton</td><td>The US Uyghur Forced Labor Prevention Act (UFLPA), in force since <b>21 June 2022</b>, presumes that goods made wholly or partly in Xinjiang, or by entities on the UFLPA Entity List, involve forced labour. The <b>importer</b> must rebut that presumption.</td><td><a href="https://www.dhs.gov/uflpa">US DHS: UFLPA</a>; <a href="https://www.cbp.gov/newsroom/stats/trade/uyghur-forced-labor-prevention-act-statistics">CBP statistics</a></td></tr>
-        <tr><td>Battery</td><td>The EU Battery Regulation adds due diligence for cobalt, natural graphite, lithium and nickel, plus a digital battery passport. The passport is mandatory for EV, light-transport and industrial (&gt;2 kWh) batteries from <b>18 February 2027</b>. Due diligence duties were postponed to <b>18 August 2027</b>.</td><td><a href="https://eur-lex.europa.eu/eli/reg/2023/1542/oj/eng">Reg. (EU) 2023/1542</a>; <a href="https://eur-lex.europa.eu/eli/reg/2025/1561/oj/eng">Reg. (EU) 2025/1561</a></td></tr>
-        <tr><td>Seafood</td><td>Analysis of 2017–2019 vessel data found more than <b>55,000</b> suspected deliberate AIS shut-offs, hiding almost <b>5 million hours</b> of fishing-vessel activity.</td><td><a href="https://doi.org/10.1126/sciadv.abq2109">Welch et al. 2022, <i>Science Advances</i></a>; <a href="https://globalfishingwatch.org/research-project-disabled-signals">Global Fishing Watch</a></td></tr>
-        <tr><td>Seafood</td><td>Since <b>10 January 2026</b>, EU imports of fishery products need a digital catch certificate submitted through the CATCH IT system.</td><td><a href="https://eur-lex.europa.eu/eli/reg/2023/2842/oj/eng">Reg. (EU) 2023/2842</a>; <a href="https://oceans-and-fisheries.ec.europa.eu/fisheries/rules/illegal-fishing_en">European Commission</a></td></tr>
-        <tr><td>Seafood</td><td>US Customs can block goods suspected of forced labour, including seafood, with Withhold Release Orders.</td><td><a href="https://www.cbp.gov/trade/forced-labor/withhold-release-orders-and-findings">US CBP</a></td></tr>
-        <tr><td>Stage 1</td><td>Sentinel-2 offers free imagery at 10 m per pixel; radar (Sentinel-1 SAR) sees through cloud and at night.</td><td><a href="https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2">ESA Sentinel-2</a></td></tr>
-        <tr><td>Stage 3</td><td>Content Credentials (C2PA) attach signed provenance to images, but many phones and apps do not add them yet, so a missing credential is not proof of a fake.</td><td><a href="https://c2pa.org/">C2PA</a></td></tr>
-        <tr><td>Stage 4</td><td>Verifiable credentials can be checked for issuer and revocation status without calling the issuer.</td><td><a href="https://www.w3.org/TR/vc-data-model-2.0/">W3C VC Data Model 2.0</a></td></tr>
+        <tr><td>Cocoa · Palm · Cattle</td><td>The EU Deforestation Regulation (EUDR) covers cattle, cocoa, coffee, oil palm, rubber, soya and wood. Products must not come from land deforested after <b>31 December 2020</b>, and plots must be geolocated.</td><td><a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng">Reg. (EU) 2023/1115</a></td></tr>
+        <tr><td>Cocoa · Palm · Cattle</td><td>After two delays, the EUDR applies to large and medium operators from <b>30 December 2026</b>, and to micro and small enterprises from <b>30 June 2027</b>. The Commission's May 2026 simplification review kept these dates.</td><td><a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2025/2650/oj/eng">Reg. (EU) 2025/2650</a>; <a target="_blank" rel="noopener" href="https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation">EU Access2Markets</a></td></tr>
+        <tr><td>Cotton</td><td>The US Uyghur Forced Labor Prevention Act (UFLPA), in force since <b>21 June 2022</b>, presumes that goods made wholly or partly in Xinjiang, or by entities on the UFLPA Entity List, involve forced labour. The <b>importer</b> must rebut that presumption.</td><td><a target="_blank" rel="noopener" href="https://www.dhs.gov/uflpa">US DHS: UFLPA</a>; <a target="_blank" rel="noopener" href="https://www.cbp.gov/newsroom/stats/trade/uyghur-forced-labor-prevention-act-statistics">CBP statistics</a></td></tr>
+        <tr><td>Battery</td><td>The EU Battery Regulation adds due diligence for cobalt, natural graphite, lithium and nickel, plus a digital battery passport. The passport is mandatory for EV, light-transport and industrial (&gt;2 kWh) batteries from <b>18 February 2027</b>. Due diligence duties were postponed to <b>18 August 2027</b>.</td><td><a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2023/1542/oj/eng">Reg. (EU) 2023/1542</a>; <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2025/1561/oj/eng">Reg. (EU) 2025/1561</a></td></tr>
+        <tr><td>Seafood</td><td>Analysis of 2017–2019 vessel data found more than <b>55,000</b> suspected deliberate AIS shut-offs, hiding almost <b>5 million hours</b> of fishing-vessel activity.</td><td><a target="_blank" rel="noopener" href="https://doi.org/10.1126/sciadv.abq2109">Welch et al. 2022, <i>Science Advances</i></a>; <a target="_blank" rel="noopener" href="https://globalfishingwatch.org/research-project-disabled-signals">Global Fishing Watch</a></td></tr>
+        <tr><td>Seafood</td><td>Since <b>10 January 2026</b>, EU imports of fishery products need a digital catch certificate submitted through the CATCH IT system.</td><td><a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2023/2842/oj/eng">Reg. (EU) 2023/2842</a>; <a target="_blank" rel="noopener" href="https://oceans-and-fisheries.ec.europa.eu/fisheries/rules/illegal-fishing_en">European Commission</a></td></tr>
+        <tr><td>Seafood</td><td>US Customs can block goods suspected of forced labour, including seafood, with Withhold Release Orders.</td><td><a target="_blank" rel="noopener" href="https://www.cbp.gov/trade/forced-labor/withhold-release-orders-and-findings">US CBP</a></td></tr>
+        <tr><td>Stage 1</td><td>Sentinel-2 offers free imagery at 10 m per pixel; radar (Sentinel-1 SAR) sees through cloud and at night.</td><td><a target="_blank" rel="noopener" href="https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2">ESA Sentinel-2</a></td></tr>
+        <tr><td>Stage 3</td><td>Content Credentials (C2PA) attach signed provenance to images, but many phones and apps do not add them yet, so a missing credential is not proof of a fake.</td><td><a target="_blank" rel="noopener" href="https://c2pa.org/">C2PA</a></td></tr>
+        <tr><td>Stage 4</td><td>Verifiable credentials can be checked for issuer and revocation status without calling the issuer.</td><td><a target="_blank" rel="noopener" href="https://www.w3.org/TR/vc-data-model-2.0/">W3C VC Data Model 2.0</a></td></tr>
       </tbody>
     </table>
     <div class="note small"><b>Corrected in this version:</b> the cocoa Case File now says the 30 December 2026 date covers large <i>and medium</i> operators, and the battery Case File names the 2025 regulation that postponed the due diligence duties.</div>
@@ -147,7 +148,7 @@
 
   <section id="data">
     <h2>6 · REAL TRADE DATA (SAYARI)</h2>
-    <p>To check that the game's routes and products match real trade, we queried the <a href="https://sayari.com/">Sayari</a> trade database on 9 December 2026. We filtered shipment records by product code (HS code) and departure country, from January 2025 onwards. The figures below are counts of shipment records, <b>not tonnes or dollar values</b>.</p>
+    <p>To check that the game's routes and products match real trade, we queried the <a target="_blank" rel="noopener" href="https://sayari.com/">Sayari</a> trade database on 9 December 2026. We filtered shipment records by product code (HS code) and departure country, from January 2025 onwards. The figures below are counts of shipment records, <b>not tonnes or dollar values</b>.</p>
 
     <h3>COCOA BEANS (HS 1801) FROM CÔTE D'IVOIRE · ~16,300 RECORDS</h3>
     <div class="bars" role="img" aria-label="Top destinations by shipment records: Belgium 2,889; Netherlands 2,826; Türkiye 1,699; Malaysia 1,443; United Kingdom 1,249">
@@ -196,9 +197,9 @@
     <ol>
       <li><b>Fiction and simplification.</b> All companies and cases are invented, and each case has a designed "right" answer. Real due diligence is rarely that clear.</li>
       <li><b>Speed is not the goal.</b> Timers make the game exciting, but real investigations take days or weeks. Treat a fast correct answer as recognising a pattern, not as real diligence.</li>
-      <li><b>Technology looks more reliable than it is.</b> Satellite scenes are clearer than real imagery, sensors are never wrongly calibrated, and fake photos always contain a visible clue. Real AI-image detectors give false positives and false negatives.</li>
-      <li><b>Harm is under-counted.</b> The harm counter counts wrong flags. It does not model wider effects such as buyers leaving a whole region, the cost of compliance for smallholders, or workers losing income when a site is shut.</li>
-      <li><b>Narrow legal frame.</b> Each pack centres on one or two EU or US laws. Other relevant rules, such as the EU Forced Labour Regulation, the CSDDD, the German Supply Chain Act, and national laws in producing countries, are not covered. Laws and dates change, so check the sources above before relying on any date.</li>
+      <li><b>The evidence in the game is tidier than real evidence.</b> To keep rounds short, every clue can be found: satellite scenes are clear, sensors are always calibrated, and each fake photo hides a visible mistake. Real imagery is often cloudy or coarse, sensors drift, and AI-image detectors give both false positives and false negatives, so the same tools are less certain in practice.</li>
+      <li><b>Harm is only partly counted.</b> The harm counter tracks one kind of harm: wrong flags against honest producers. It does not try to capture wider effects, such as buyers leaving a whole region, the cost of compliance for smallholders, or workers losing income when a site is shut.</li>
+      <li><b>Narrow legal frame.</b> Each pack centres on one or two EU or US laws. Other relevant rules, such as the <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2024/3015/oj/eng">EU Forced Labour Regulation</a>, the <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/dir/2024/1760/oj/eng">Corporate Sustainability Due Diligence Directive (CSDDD)</a>, the <a target="_blank" rel="noopener" href="https://www.bafa.de/EN/Supply_Chain_Act/supply_chain_act_node.html">German Supply Chain Act (LkSG)</a>, and national laws in producing countries, are not covered. Laws and dates change, so check the sources above before relying on any date.</li>
       <li><b>Trade-data limits.</b> Sayari figures count shipment records, which differ in size. Coverage depends on which countries publish customs data, recent months may be incomplete, and HS codes can be mis-declared. The figures show patterns, not market shares.</li>
       <li><b>Western buyer's view.</b> The player acts as a buyer or regulator in the importing country. The views of producers, workers and communities appear only through the harm counter and the debrief questions.</li>
       <li><b>Scores are not assessments.</b> Points, trust and grades are game mechanics, not measures of anyone's real compliance knowledge.</li>
@@ -208,31 +209,32 @@
   <section id="refs">
     <h2>8 · REFERENCES</h2>
     <ol class="refs small">
-      <li>Regulation (EU) 2023/1115 on deforestation-free products (EUDR). <a href="https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng">EUR-Lex</a>.</li>
-      <li>Regulation (EU) 2025/2650 amending Regulation (EU) 2023/1115 (second postponement and simplification). <a href="https://eur-lex.europa.eu/eli/reg/2025/2650/oj/eng">EUR-Lex</a>.</li>
-      <li>European Commission, EU Access2Markets: EUDR implementation news. <a href="https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation">trade.ec.europa.eu</a>.</li>
-      <li>Regulation (EU) 2023/1542 concerning batteries and waste batteries. <a href="https://eur-lex.europa.eu/eli/reg/2023/1542/oj/eng">EUR-Lex</a>.</li>
-      <li>Regulation (EU) 2025/1561 postponing battery due diligence obligations. <a href="https://eur-lex.europa.eu/eli/reg/2025/1561/oj/eng">EUR-Lex</a>.</li>
-      <li>US Department of Homeland Security: Uyghur Forced Labor Prevention Act. <a href="https://www.dhs.gov/uflpa">dhs.gov/uflpa</a>.</li>
-      <li>US Customs and Border Protection: UFLPA enforcement statistics. <a href="https://www.cbp.gov/newsroom/stats/trade/uyghur-forced-labor-prevention-act-statistics">cbp.gov</a>.</li>
-      <li>US Customs and Border Protection: Withhold Release Orders and Findings. <a href="https://www.cbp.gov/trade/forced-labor/withhold-release-orders-and-findings">cbp.gov</a>.</li>
-      <li>US Department of Labor, ILAB: List of Goods Produced by Child Labor or Forced Labor. <a href="https://www.dol.gov/agencies/ilab/reports/child-labor/list-of-goods">dol.gov</a>.</li>
-      <li>Regulation (EU) 2023/2842 (fisheries control, including digital catch certificates). <a href="https://eur-lex.europa.eu/eli/reg/2023/2842/oj/eng">EUR-Lex</a>.</li>
-      <li>European Commission: illegal, unreported and unregulated fishing. <a href="https://oceans-and-fisheries.ec.europa.eu/fisheries/rules/illegal-fishing_en">oceans-and-fisheries.ec.europa.eu</a>.</li>
-      <li>Welch, H. et al. (2022). Hot spots of unseen fishing vessels. <i>Science Advances</i> 8(44), eabq2109. <a href="https://doi.org/10.1126/sciadv.abq2109">doi:10.1126/sciadv.abq2109</a>.</li>
-      <li>Global Fishing Watch: Disabled Signals research project. <a href="https://globalfishingwatch.org/research-project-disabled-signals">globalfishingwatch.org</a>.</li>
-      <li>Global Forest Watch: forest-change maps. <a href="https://www.globalforestwatch.org/">globalforestwatch.org</a>.</li>
-      <li>European Space Agency: Sentinel-2. <a href="https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2">esa.int</a>.</li>
-      <li>Coalition for Content Provenance and Authenticity (C2PA). <a href="https://c2pa.org/">c2pa.org</a>.</li>
-      <li>W3C: Verifiable Credentials Data Model 2.0. <a href="https://www.w3.org/TR/vc-data-model-2.0/">w3.org</a>.</li>
-      <li>OECD Due Diligence Guidance for Responsible Supply Chains of Minerals from Conflict-Affected and High-Risk Areas. 3rd ed., 2016. <a href="https://doi.org/10.1787/9789264252479-en">doi:10.1787/9789264252479-en</a>.</li>
-      <li>Sayari: global corporate and trade data (shipment records queried 9 December 2026). <a href="https://sayari.com/">sayari.com</a>.</li>
+      <li>Regulation (EU) 2023/1115 on deforestation-free products (EUDR). <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng">EUR-Lex</a>.</li>
+      <li>Regulation (EU) 2025/2650 amending Regulation (EU) 2023/1115 (second postponement and simplification). <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2025/2650/oj/eng">EUR-Lex</a>.</li>
+      <li>European Commission, EU Access2Markets: EUDR implementation news. <a target="_blank" rel="noopener" href="https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation">trade.ec.europa.eu</a>.</li>
+      <li>Regulation (EU) 2023/1542 concerning batteries and waste batteries. <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2023/1542/oj/eng">EUR-Lex</a>.</li>
+      <li>Regulation (EU) 2025/1561 postponing battery due diligence obligations. <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2025/1561/oj/eng">EUR-Lex</a>.</li>
+      <li>US Department of Homeland Security: Uyghur Forced Labor Prevention Act. <a target="_blank" rel="noopener" href="https://www.dhs.gov/uflpa">dhs.gov/uflpa</a>.</li>
+      <li>US Customs and Border Protection: UFLPA enforcement statistics. <a target="_blank" rel="noopener" href="https://www.cbp.gov/newsroom/stats/trade/uyghur-forced-labor-prevention-act-statistics">cbp.gov</a>.</li>
+      <li>US Customs and Border Protection: Withhold Release Orders and Findings. <a target="_blank" rel="noopener" href="https://www.cbp.gov/trade/forced-labor/withhold-release-orders-and-findings">cbp.gov</a>.</li>
+      <li>US Department of Labor, ILAB: List of Goods Produced by Child Labor or Forced Labor. <a target="_blank" rel="noopener" href="https://www.dol.gov/agencies/ilab/reports/child-labor/list-of-goods">dol.gov</a>.</li>
+      <li>Regulation (EU) 2023/2842 (fisheries control, including digital catch certificates). <a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2023/2842/oj/eng">EUR-Lex</a>.</li>
+      <li>European Commission: illegal, unreported and unregulated fishing. <a target="_blank" rel="noopener" href="https://oceans-and-fisheries.ec.europa.eu/fisheries/rules/illegal-fishing_en">oceans-and-fisheries.ec.europa.eu</a>.</li>
+      <li>Welch, H. et al. (2022). Hot spots of unseen fishing vessels. <i>Science Advances</i> 8(44), eabq2109. <a target="_blank" rel="noopener" href="https://doi.org/10.1126/sciadv.abq2109">doi:10.1126/sciadv.abq2109</a>.</li>
+      <li>Global Fishing Watch: Disabled Signals research project. <a target="_blank" rel="noopener" href="https://globalfishingwatch.org/research-project-disabled-signals">globalfishingwatch.org</a>.</li>
+      <li>Global Forest Watch: forest-change maps. <a target="_blank" rel="noopener" href="https://www.globalforestwatch.org/">globalforestwatch.org</a>.</li>
+      <li>European Space Agency: Sentinel-2. <a target="_blank" rel="noopener" href="https://www.esa.int/Applications/Observing_the_Earth/Copernicus/Sentinel-2">esa.int</a>.</li>
+      <li>Coalition for Content Provenance and Authenticity (C2PA). <a target="_blank" rel="noopener" href="https://c2pa.org/">c2pa.org</a>.</li>
+      <li>W3C: Verifiable Credentials Data Model 2.0. <a target="_blank" rel="noopener" href="https://www.w3.org/TR/vc-data-model-2.0/">w3.org</a>.</li>
+      <li>OECD Due Diligence Guidance for Responsible Supply Chains of Minerals from Conflict-Affected and High-Risk Areas. 3rd ed., 2016. <a target="_blank" rel="noopener" href="https://doi.org/10.1787/9789264252479-en">doi:10.1787/9789264252479-en</a>.</li>
+      <li>Sayari: global corporate and trade data (shipment records queried 9 December 2026). <a target="_blank" rel="noopener" href="https://sayari.com/">sayari.com</a>.</li>
     </ol>
   </section>
 
+  <div style="text-align:center;margin-top:30px"><a class="back" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">▲ BACK TO TOP</a></div>
   <footer>
     Due Diligence Dash · made for <i>Beyond the Brand</i>, NYU · code under the MIT licence, fonts under the SIL Open Font License ·
-    <a href="https://github.com/isislcn/due-diligence-dash">source on GitHub</a>
+    <a target="_blank" rel="noopener" href="https://github.com/isislcn/due-diligence-dash">source on GitHub</a>
   </footer>
 </main>
 </body>

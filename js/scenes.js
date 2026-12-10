@@ -28,8 +28,23 @@
     return inside;
   };
 
-  /* ---------- satellite plot generator ---------- */
-  DD.makePlot = (terrain, seed, hasAnomaly, cloudy) => {
+  /* ---------- satellite plot generator ----------
+     Imagery is drawn at K× the game's 600×420 coordinates for a sharper picture.
+     The base scene is cached per plot; "after" adds the real change (inside the plot)
+     and, from the second plot on, decoy changes outside the plot that the player should ignore. */
+  const K = 2; DD.SAT_K = K;
+  const inPlot = (P, x, y) => DD.pointInPoly(x, y, P.plot);
+  const blob = (r, cx, cy, rad, n, sx) => { const pts = []; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; const rr = rad * (0.68 + r() * 0.5); pts.push([cx + Math.cos(a) * rr * (sx || 1.3), cy + Math.sin(a) * rr]); } return pts; };
+  // find a spot whose whole blob sits outside the plot (and away from other spots)
+  const outsideSpot = (P, r, rad, avoid) => {
+    for (let k = 0; k < 80; k++) {
+      const x = 50 + r() * 500, y = 45 + r() * 330;
+      const ok = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0.7, 0.7], [-0.7, 0.7], [0.7, -0.7], [-0.7, -0.7]].every(([a, b]) => !inPlot(P, x + a * rad * 1.6, y + b * rad * 1.3));
+      if (ok && avoid.every((q) => Math.hypot(q[0] - x, q[1] - y) > q[2] + rad + 24)) return [x, y];
+    }
+    return null;
+  };
+  DD.makePlot = (terrain, seed, hasAnomaly, cloudy, flavor, decoys) => {
     const r = rng(seed);
     const W = 600, H = 420;
     const cx = 300 + (r() - 0.5) * 60, cy = 200 + (r() - 0.5) * 40;
@@ -37,105 +52,176 @@
     let anomaly = null;
     if (hasAnomaly) {
       const ax = cx + 20 + r() * 90, ay = cy - 50 + r() * 100, rad = 28 + r() * 22;
-      const pts = []; const n = 7;
-      for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; const rr = rad * (0.7 + r() * 0.5); pts.push([ax + Math.cos(a) * rr * 1.3, ay + Math.sin(a) * rr]); }
-      anomaly = { poly: pts, cx: ax, cy: ay, rad: rad * 1.4 };
+      anomaly = { poly: blob(r, ax, ay, rad, 9), cx: ax, cy: ay, rad: rad * 1.4 };
     }
-    return { terrain, seed, plot, anomaly, cloudy, W, H };
+    const P = { terrain, seed, plot, anomaly, cloudy, W, H, flavor: flavor || '', decoys: [], context: [] };
+    const avoid = [];
+    // stable context outside the plot (small farms, villages, ships) present in both images
+    for (let k = 0; k < 3; k++) { const rad = 16 + r() * 14, s = outsideSpot(P, r, rad, avoid); if (s) { avoid.push([s[0], s[1], rad]); P.context.push({ poly: blob(r, s[0], s[1], rad, 7, 1.5), cx: s[0], cy: s[1], rad, kind: k }); } }
+    for (let k = 0; k < (decoys || 0); k++) { const rad = 20 + r() * 14, s = outsideSpot(P, r, rad, avoid); if (s) { avoid.push([s[0], s[1], rad]); P.decoys.push({ poly: blob(r, s[0], s[1], rad, 9), cx: s[0], cy: s[1], rad: rad * 1.4 }); } }
+    return P;
   };
 
-  DD.renderSat = (canvas, P, phase, sharp) => {
-    const W = P.W, H = P.H;
-    const full = document.createElement('canvas'); full.width = W; full.height = H;
-    const ctx = full.getContext('2d');
-    const img = ctx.createImageData(W, H); const d = img.data;
-    const N = noise2(P.seed), N2 = noise2(P.seed + 7);
-    const r = rng(P.seed + 3);
+  const path = (ctx, poly) => { ctx.beginPath(); poly.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); };
+  // per-pixel texture inside a polygon (game coordinates), drawn at full resolution
+  const texture = (ctx, poly, cx, cy, rad, fn) => {
+    const x0 = Math.floor(cx - rad * 2), y0 = Math.floor(cy - rad * 1.8), w = Math.ceil(rad * 4), h = Math.ceil(rad * 3.6);
+    const t = document.createElement('canvas'); t.width = w * K; t.height = h * K;
+    const tc = t.getContext('2d'), im = tc.createImageData(t.width, t.height), d = im.data;
+    for (let py = 0; py < t.height; py++) for (let px = 0; px < t.width; px++) { const c = fn(x0 + px / K, y0 + py / K), i = (py * t.width + px) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
+    tc.putImageData(im, 0, 0);
+    // feathered edge: keep the texture only where a blurred copy of the shape is
+    const m = document.createElement('canvas'); m.width = t.width; m.height = t.height;
+    const mc = m.getContext('2d'); mc.filter = `blur(${1.4 * K}px)`; mc.scale(K, K); mc.translate(-x0, -y0); path(mc, poly); mc.fillStyle = '#000'; mc.fill();
+    tc.globalCompositeOperation = 'destination-in'; tc.drawImage(m, 0, 0);
+    ctx.drawImage(t, x0, y0, w, h);
+  };
+
+  function basePixels(P, phase) {
+    const W = P.W * K, H = P.H * K;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d'); const img = ctx.createImageData(W, H); const d = img.data;
+    const N = noise2(P.seed), N2 = noise2(P.seed + 7), N3 = noise2(P.seed + 13);
+    const r = rng(P.seed + 5);
+    const ang = (P.seed % 7) * 0.12 - 0.35, ca = Math.cos(ang), sa = Math.sin(ang);
     for (let y = 0; y < H; y++) {
+      const gy = y / K;
       for (let x = 0; x < W; x++) {
-        const i = (y * W + x) * 4;
+        const gx = x / K, i = (y * W + x) * 4;
         let R, G, B;
+        const grain = (r() - 0.5) * 7;
         if (P.terrain === 'forest') {
-          const h = N(x * 0.012, y * 0.012, 3), det = N(x * 0.11, y * 0.11, 4), sh = det - N(x * 0.11 + 0.15, y * 0.11 + 0.15, 4);
-          const l = 0.75 + sh * 3.2 + (h - 0.5) * 0.5;
-          R = mix(18, 52, det) * l; G = mix(62, 128, det) * l; B = mix(28, 48, det) * l;
+          const tone = N(gx * 0.006, gy * 0.006, 3), sp = N2(gx * 0.022, gy * 0.022, 2);
+          const c1 = N(gx * 0.17, gy * 0.17, 3), c2 = N(gx * 0.17 + 0.2, gy * 0.17 + 0.2, 3);
+          const shade = (c1 - c2) * 4.4, gap = c1 < 0.36 ? (0.36 - c1) * 2.6 : 0;
+          const l = 0.82 + shade + (tone - 0.5) * 0.5 - gap;
+          R = (mix(20, 44, sp) + c1 * 22) * l; G = (mix(58, 84, sp) + c1 * 50) * l; B = (mix(30, 40, sp) + c1 * 16) * l;
         } else if (P.terrain === 'cropland') {
-          const cs = 72, gx = Math.floor((x + y * 0.25) / cs), gy = Math.floor(y / 58);
-          const id = (gx * 31 + gy * 17 + P.seed) % 7;
-          const stripe = Math.sin((x + y * 0.25) * 0.9) * 0.5 + 0.5;
-          const det = N(x * 0.08, y * 0.08, 3);
-          const ripe = phase === 'after' ? 1 : 0.25;
-          const base = [[120, 150, 70], [150, 170, 90], [200, 200, 190], [170, 140, 100], [110, 140, 60], [215, 210, 200], [140, 120, 80]][id];
-          const soil = [150, 115, 80];
-          const k = (id === 2 || id === 5) ? ripe : (id === 3 || id === 6) ? 0.1 : ripe * 0.9 + 0.1;
-          R = mix(soil[0], base[0], k) * (0.85 + stripe * 0.15) * (0.9 + det * 0.2);
-          G = mix(soil[1], base[1], k) * (0.85 + stripe * 0.15) * (0.9 + det * 0.2);
-          B = mix(soil[2], base[2], k) * (0.85 + stripe * 0.15) * (0.9 + det * 0.2);
-          const edgeX = ((x + y * 0.25) % cs) < 2, edgeY = (y % 58) < 2;
-          if (edgeX || edgeY) { R = 120; G = 105; B = 80; }
+          const u = gx * ca + gy * sa, v = -gx * sa + gy * ca;
+          const fw = 64, fh = 52, fx = Math.floor((u + N3(gx * 0.01, gy * 0.01, 2) * 30) / fw), fy = Math.floor((v + N3(gy * 0.01, gx * 0.01, 2) * 26) / fh);
+          const id = Math.abs((fx * 31 + fy * 17 + P.seed) % 7);
+          const lu = (u + N3(gx * 0.01, gy * 0.01, 2) * 30) % fw, lv = (v + N3(gy * 0.01, gx * 0.01, 2) * 26) % fh;
+          const edge = lu < 1.6 || lv < 1.6 || lu > fw - 1 || lv > fh - 1;
+          const rows = Math.sin((id % 2 ? u : v) * 1.7) * 0.5 + 0.5, det = N(gx * 0.09, gy * 0.09, 3);
+          const soil = [[150, 112, 78], [128, 96, 70], [168, 132, 96]][id % 3];
+          const crop = [[96, 132, 64], [120, 150, 78], [214, 212, 204], [140, 150, 90], [86, 120, 58], [228, 226, 218], [150, 140, 96]][id];
+          const k = phase === 'after' ? (id === 3 || id === 6 ? 0.35 : 0.92) : 0.08;
+          const m = (a, b) => mix(a, b, k) * (0.88 + rows * 0.12 * (1 - k * 0.5)) * (0.9 + det * 0.2);
+          R = m(soil[0], crop[0]); G = m(soil[1], crop[1]); B = m(soil[2], crop[2]);
+          if (edge) { const t = N2(gx * 0.3, gy * 0.3, 2); R = 70 + t * 40; G = 92 + t * 40; B = 52 + t * 20; }
         } else if (P.terrain === 'mining') {
-          const h = N(x * 0.01, y * 0.01, 3), det = N(x * 0.09, y * 0.09, 4), sh = det - N(x * 0.09 + 0.2, y * 0.09 + 0.2, 4);
-          const veg = N2(x * 0.02, y * 0.02, 3) > 0.58;
-          const l = 0.85 + sh * 2.5;
-          if (veg) { R = 50 * l; G = 95 * l; B = 45 * l; } else { R = mix(150, 196, det) * l; G = mix(85, 120, det) * l; B = mix(55, 75, det) * l; }
+          const h = N(gx * 0.008, gy * 0.008, 3), det = N(gx * 0.09, gy * 0.09, 4), sh = det - N(gx * 0.09 + 0.2, gy * 0.09 + 0.2, 4);
+          const vg = N2(gx * 0.018, gy * 0.018, 4), bush = N3(gx * 0.2, gy * 0.2, 2);
+          const l = 0.86 + sh * 2.6;
+          if (vg > 0.56) { const t = Math.min(1, (vg - 0.56) * 8); R = mix(150, 48 + bush * 26, t) * l; G = mix(92, 86 + bush * 40, t) * l; B = mix(60, 40, t) * l; }
+          else { R = mix(160, 204, det) * l; G = mix(88, 124, det) * l; B = mix(56, 80, det) * l; }
           R *= 0.9 + h * 0.2;
-        } else { // ocean
-          const det = N(x * 0.03, y * 0.03, 4), w = Math.sin(x * 0.25 + det * 6) * 0.5 + 0.5;
-          const land = x < 90 + N2(0, y * 0.01, 3) * 80;
-          if (land) { const l2 = N(x * 0.1, y * 0.1, 3); R = 60 * (0.8 + l2 * 0.4); G = 90 * (0.8 + l2 * 0.4); B = 55; }
-          else { R = 10 + det * 14 + w * 6; G = 34 + det * 24 + w * 8; B = 62 + det * 40 + w * 10; }
+        } else { // radar (SAR): grey speckle; water is dark, land and ships are bright
+          const coast = 70 + N2(0, gy * 0.008, 4) * 110;
+          const land = gx < coast;
+          const sp = -Math.log(1 - r() * 0.999) * 0.5; // exponential speckle
+          if (land) { const t = N(gx * 0.05, gy * 0.05, 4), rid = N3(gx * 0.02, gy * 0.02, 3); const g = (90 + t * 70 + rid * 40) * (0.7 + sp * 0.6); R = G = B = g; }
+          else { const wind = N(gx * 0.004 + gy * 0.002, gy * 0.01, 3); const g = (14 + wind * 26) * (0.5 + sp); R = G = B = g; }
         }
-        d[i] = R; d[i + 1] = G; d[i + 2] = B; d[i + 3] = 255;
+        d[i] = R + grain; d[i + 1] = G + grain; d[i + 2] = B + grain; d[i + 3] = 255;
       }
     }
     ctx.putImageData(img, 0, 0);
-    // features
-    ctx.lineCap = 'round';
+    ctx.scale(K, K); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const N4 = noise2(P.seed + 21);
     if (P.terrain === 'forest') {
-      ctx.strokeStyle = '#1d3a40'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(-10, 350); ctx.bezierCurveTo(120, 310, 220, 380, 340, 345); ctx.bezierCurveTo(460, 310, 540, 340, 610, 325); ctx.stroke();
-      ctx.strokeStyle = '#3a6670'; ctx.lineWidth = 6; ctx.stroke();
-      ctx.strokeStyle = 'rgba(180,140,98,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(40, 420); ctx.bezierCurveTo(90, 300, 130, 240, 160, 160); ctx.bezierCurveTo(200, 80, 260, 50, 340, 30); ctx.stroke();
+      // river with sandy banks, then a laterite track
+      const river = () => { ctx.beginPath(); ctx.moveTo(-10, 352); ctx.bezierCurveTo(120, 312, 220, 384, 340, 346); ctx.bezierCurveTo(460, 310, 540, 344, 612, 326); };
+      river(); ctx.strokeStyle = 'rgba(176,156,112,.85)'; ctx.lineWidth = 19; ctx.stroke();
+      river(); ctx.strokeStyle = '#3f5a52'; ctx.lineWidth = 12; ctx.stroke();
+      river(); ctx.strokeStyle = 'rgba(120,150,140,.35)'; ctx.lineWidth = 4; ctx.stroke();
+      const road = () => { ctx.beginPath(); ctx.moveTo(40, 422); ctx.bezierCurveTo(90, 300, 130, 240, 160, 160); ctx.bezierCurveTo(200, 80, 260, 50, 340, 28); ctx.bezierCurveTo(420, 8, 500, 20, 612, 6); };
+      road(); ctx.strokeStyle = 'rgba(70,50,30,.5)'; ctx.lineWidth = 5; ctx.stroke();
+      road(); ctx.strokeStyle = '#c08048'; ctx.lineWidth = 2.6; ctx.stroke();
     }
     if (P.terrain === 'mining') {
-      const px = 470, py = 330;
-      for (let k = 6; k > 0; k--) { ctx.fillStyle = k % 2 ? '#7a4a2c' : '#9a6440'; ctx.beginPath(); ctx.ellipse(px, py, 30 + k * 14, 18 + k * 9, -0.3, 0, Math.PI * 2); ctx.fill(); }
-      ctx.fillStyle = '#3d5f78'; ctx.beginPath(); ctx.ellipse(px, py, 26, 14, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#d8a274'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-10, 60); ctx.bezierCurveTo(140, 90, 300, 30, 470, 330); ctx.stroke();
+      ctx.strokeStyle = 'rgba(90,50,30,.4)'; ctx.lineWidth = 1; ctx.stroke();
+      const px = 500, py = 350;
+      for (let k = 7; k > 0; k--) { ctx.fillStyle = k % 2 ? '#8a5432' : '#b07448'; ctx.beginPath(); ctx.ellipse(px, py, 26 + k * 14, 16 + k * 9, -0.3, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#2e5a6e'; ctx.beginPath(); ctx.ellipse(px, py, 24, 13, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(160,200,210,.25)'; ctx.beginPath(); ctx.ellipse(px - 6, py - 3, 10, 4, -0.3, 0, Math.PI * 2); ctx.fill();
     }
-    if (P.terrain === 'ocean') {
-      for (let k = 0; k < 3; k++) { const vx = 120 + r() * 120, vy = 40 + r() * 340; vessel(ctx, vx, vy, r() * 3); }
+    if (P.terrain === 'cropland') {
+      ctx.strokeStyle = 'rgba(200,190,170,.8)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-10, 395); ctx.lineTo(610, 330); ctx.stroke();
     }
-    // anomaly (after only)
-    if (phase === 'after' && P.anomaly) {
-      const A = P.anomaly;
-      if (P.terrain === 'forest') {
-        ctx.save(); ctx.beginPath(); A.poly.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.clip();
-        const g = ctx.createImageData(1, 1);
-        for (let y = A.cy - A.rad * 1.6; y < A.cy + A.rad * 1.6; y += 2) for (let x = A.cx - A.rad * 1.8; x < A.cx + A.rad * 1.8; x += 2) {
-          const t = N(x * 0.2, y * 0.2, 3); ctx.fillStyle = `rgb(${130 + t * 50},${90 + t * 35},${55 + t * 20})`; ctx.fillRect(x, y, 2, 2);
-        }
-        ctx.fillStyle = 'rgba(60,100,40,.85)';
-        for (let y = A.cy - A.rad * 1.6; y < A.cy + A.rad * 1.6; y += 7) for (let x = A.cx - A.rad * 1.8; x < A.cx + A.rad * 1.8; x += 7) { ctx.beginPath(); ctx.arc(x + (y % 14 ? 3 : 0), y, 1.4, 0, Math.PI * 2); ctx.fill(); }
-        ctx.restore(); void g;
-      } else if (P.terrain === 'cropland') {
-        ctx.save(); ctx.beginPath(); A.poly.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.closePath(); ctx.clip();
-        for (let y = A.cy - A.rad * 1.6; y < A.cy + A.rad * 1.6; y += 2) for (let x = A.cx - A.rad * 1.8; x < A.cx + A.rad * 1.8; x += 2) { const t = N(x * 0.25, y * 0.25, 2); ctx.fillStyle = `rgb(${158 + t * 30},${118 + t * 22},${80 + t * 16})`; ctx.fillRect(x, y, 2, 2); }
-        ctx.restore();
-      } else if (P.terrain === 'mining') {
-        for (let k = 0; k < 18; k++) { const a = r() * Math.PI * 2, rr = r() * A.rad * 0.9; const x = A.cx + Math.cos(a) * rr * 1.2, y = A.cy + Math.sin(a) * rr; ctx.fillStyle = '#e2b48a'; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#2a1a12'; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); }
-      } else {
-        for (let k = 0; k < 4; k++) vessel(ctx, A.cx + (r() - 0.5) * A.rad * 1.4, A.cy + (r() - 0.5) * A.rad, r() * 3);
-      }
+    // context: small farms / village / older pits / anchored ships, unchanged between images
+    P.context.forEach((c, k) => {
+      if (P.terrain === 'ocean') { for (let j = 0; j < 2; j++) vessel(ctx, c.cx + (j - 0.5) * 18, c.cy + j * 9, 0.4); return; }
+      if (P.terrain === 'cropland') return;
+      if (P.terrain === 'mining') { pits(ctx, rng(P.seed + 40 + k), c.cx, c.cy, c.rad * 0.6, 6, true); return; }
+      texture(ctx, c.poly, c.cx, c.cy, c.rad, (x, y) => { const t = N4(x * 0.2, y * 0.2, 2), row = Math.sin((x + y * 0.4) * 1.6) * 0.5 + 0.5; return c.kind === 1 ? [120 + t * 30, 140 + t * 30, 70 + row * 16] : [110 + t * 26 + row * 14, 120 + t * 30, 64 + t * 16]; });
+      if (c.kind === 0) { ctx.fillStyle = '#d8d2c6'; for (let j = 0; j < 5; j++) ctx.fillRect(c.cx - 10 + j * 5, c.cy - 4 + (j % 2) * 6, 3, 2.4); ctx.fillStyle = '#9a4a32'; ctx.fillRect(c.cx + 6, c.cy + 6, 3, 2.4); }
+    });
+    if (P.terrain === 'ocean') { // a few vessels already there, outside the zone
+      const rr = rng(P.seed + 77);
+      for (let k = 0; k < 4; k++) { for (let t = 0; t < 30; t++) { const x = 140 + rr() * 440, y = 30 + rr() * 360; if (!inPlot(P, x, y)) { vessel(ctx, x, y, rr() * 3); break; } } }
     }
-    // output: blurry (10 m) or sharp
+    return c;
+  }
+  function pits(ctx, r, cx, cy, rad, n, old) {
+    for (let k = 0; k < n; k++) {
+      const a = r() * Math.PI * 2, rr = Math.sqrt(r()) * rad, x = cx + Math.cos(a) * rr * 1.3, y = cy + Math.sin(a) * rr;
+      ctx.fillStyle = old ? 'rgba(150,110,80,.9)' : '#e8c09a'; ctx.beginPath(); ctx.ellipse(x, y, 4.6, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = old ? '#4a3020' : '#24160e'; ctx.beginPath(); ctx.ellipse(x, y, 2.4, 2, 0, 0, Math.PI * 2); ctx.fill();
+      if (!old && k % 4 === 0) { ctx.fillStyle = '#3a6ad8'; ctx.fillRect(x + 4, y - 3, 3.4, 2.4); } // blue tarps are a common sign of hand-dug sites
+    }
+  }
+  // a change drawn into the "after" image: the real one (inside the plot) or a decoy (outside it)
+  function change(ctx, P, A, seed) {
+    const r = rng(seed), N = noise2(seed);
+    if (P.terrain === 'forest') {
+      const pal = P.flavor === 'cattle' ? (t) => [150 + t * 40, 150 + t * 34, 84 + t * 18] : (t, x, y) => { const burnt = N(x * 0.05, y * 0.05, 2) > 0.62; return burnt ? [64 + t * 30, 56 + t * 24, 48 + t * 20] : [150 + t * 46, 96 + t * 34, 58 + t * 22]; };
+      texture(ctx, A.poly, A.cx, A.cy, A.rad / 1.4, (x, y) => pal(N(x * 0.22, y * 0.22, 3), x, y));
+      ctx.save(); path(ctx, A.poly); ctx.clip();
+      if (P.flavor === 'palm') { ctx.fillStyle = 'rgba(70,120,50,.9)'; for (let y = A.cy - A.rad; y < A.cy + A.rad; y += 7) for (let x = A.cx - A.rad * 1.4; x < A.cx + A.rad * 1.4; x += 8) { ctx.beginPath(); ctx.arc(x + ((y / 7) % 2 ? 4 : 0), y, 1.6, 0, Math.PI * 2); ctx.fill(); } }
+      else if (P.flavor === 'cocoa') { ctx.strokeStyle = 'rgba(80,130,60,.8)'; ctx.lineWidth = 1.2; for (let y = A.cy - A.rad; y < A.cy + A.rad; y += 5) { ctx.beginPath(); ctx.moveTo(A.cx - A.rad * 1.5, y); ctx.lineTo(A.cx + A.rad * 1.5, y + 3); ctx.stroke(); } }
+      ctx.fillStyle = 'rgba(32,70,34,.95)'; for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.arc(A.cx + (r() - 0.5) * A.rad, A.cy + (r() - 0.5) * A.rad * 0.8, 2.2 + r() * 2, 0, Math.PI * 2); ctx.fill(); } // a few trees left standing
+      ctx.restore();
+    } else if (P.terrain === 'cropland') {
+      texture(ctx, A.poly, A.cx, A.cy, A.rad / 1.4, (x, y) => { const t = N(x * 0.25, y * 0.25, 2), row = Math.sin((x * 0.9 + y * 0.3) * 1.8) * 0.5 + 0.5; return [150 + t * 26 - row * 16, 112 + t * 20 - row * 12, 78 + t * 14 - row * 8]; });
+    } else if (P.terrain === 'mining') {
+      ctx.save(); path(ctx, A.poly); ctx.clip(); ctx.fillStyle = 'rgba(210,150,100,.35)'; ctx.fillRect(A.cx - A.rad * 2, A.cy - A.rad * 2, A.rad * 4, A.rad * 4); ctx.restore();
+      pits(ctx, r, A.cx, A.cy, A.rad * 0.62, 20, false);
+      ctx.strokeStyle = 'rgba(230,190,150,.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(A.cx - A.rad, A.cy + A.rad * 0.6); ctx.quadraticCurveTo(A.cx, A.cy + A.rad, A.cx + A.rad * 1.2, A.cy + A.rad * 0.2); ctx.stroke();
+    } else {
+      for (let k = 0; k < 4; k++) vessel(ctx, A.cx + (r() - 0.5) * A.rad * 1.4, A.cy + (r() - 0.5) * A.rad, r() * 3);
+    }
+  }
+
+  DD.renderSat = (canvas, P, phase, sharp) => {
+    const W = P.W, H = P.H;
+    const key = P.terrain === 'cropland' ? '_base_' + phase : '_base';
+    if (!P[key]) P[key] = basePixels(P, phase);
+    const full = document.createElement('canvas'); full.width = W * K; full.height = H * K;
+    const ctx = full.getContext('2d');
+    ctx.drawImage(P[key], 0, 0);
+    ctx.scale(K, K);
+    if (phase === 'after') {
+      if (P.anomaly) change(ctx, P, P.anomaly, P.seed + 101);
+      P.decoys.forEach((A, k) => change(ctx, P, A, P.seed + 211 + k * 17));
+    }
+    // output: 10 m imagery is soft; the sharper (50 cm) image shows every detail
+    if (canvas.width !== W * K) { canvas.width = W * K; canvas.height = H * K; }
     const out = canvas.getContext('2d');
-    out.imageSmoothingEnabled = true;
+    out.imageSmoothingEnabled = true; out.imageSmoothingQuality = 'high';
     if (sharp) out.drawImage(full, 0, 0);
-    else { const t = document.createElement('canvas'); t.width = 150; t.height = 105; t.getContext('2d').drawImage(full, 0, 0, 150, 105); out.drawImage(t, 0, 0, W, H); }
+    else { const t = document.createElement('canvas'); t.width = W / 3; t.height = H / 3; const tc = t.getContext('2d'); tc.imageSmoothingQuality = 'high'; tc.drawImage(full, 0, 0, W / 3, H / 3); out.drawImage(t, 0, 0, W * K, H * K); }
   };
+  DD.prepSat = (P) => { const key = P.terrain === 'cropland' ? '_base_before' : '_base'; if (!P[key]) P[key] = basePixels(P, 'before'); if (P.terrain === 'cropland' && !P._base_after) P._base_after = basePixels(P, 'after'); };
   function vessel(ctx, x, y, rot) {
+    // in radar a ship is a bright point with a faint cross (side lobes) and a dark wake
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-    ctx.strokeStyle = 'rgba(220,240,255,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-26, -4); ctx.moveTo(-6, 0); ctx.lineTo(-26, 4); ctx.stroke();
-    ctx.fillStyle = '#f0f6ff'; ctx.beginPath(); ctx.ellipse(0, 0, 6, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-30, 0); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(235,240,255,.35)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x + 9, y); ctx.moveTo(x, y - 7); ctx.lineTo(x, y + 7); ctx.stroke();
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ctx.fillStyle = '#fbfdff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = 4; ctx.beginPath(); ctx.ellipse(0, 0, 5.5, 2.2, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
   DD.renderClouds = (canvas, seed) => {

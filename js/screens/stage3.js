@@ -65,8 +65,7 @@ DD.screens.stage3 = {
       answered = true;
       const c = cards[idx]; const right = (ans === 'real') === c.real;
       DD.stat('s3', right);
-      card.style.transition = 'transform .45s ease, opacity .45s ease';
-      card.style.transform = `translateX(${ans === 'real' ? 260 : -260}px) rotate(${ans === 'real' ? 14 : -14}deg)`; card.style.opacity = '0';
+      shatter(ans === 'real' ? 1 : -1);
       if (right) {
         DD.audio.sfx('good'); hint.success();
         if (!c.real) { DD.addScore(400); if (DD.run.tokens.audit < 3) DD.run.tokens.audit++; DD.pop(deckEl, 240, 60, 'FAKE SPOTTED +400', '#7CFF6B'); }
@@ -77,6 +76,37 @@ DD.screens.stage3 = {
         else { DD.addTrust(-6); DD.run.memo.push('Stage 3: accepted a staged or AI photo.'); DD.pop(deckEl, 240, 60, 'IT WAS STAGED · ' + (c.tells.length ? c.tells.join(' + ').toUpperCase() : 'STOCK PHOTO'), '#FF2E9A'); }
       }
       setTimeout(() => { idx++; if (idx >= cards.length) finish(); else show(); }, 1300);
+    };
+    // the decided photo breaks into triangular shards that fly off in the swipe direction
+    const calm = DD.settings.motion || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const shatter = (dir) => {
+      if (calm || !card.animate) { card.style.transition = 'transform .45s ease, opacity .45s ease'; card.style.transform = `translateX(${dir * 260}px) rotate(${dir * 14}deg)`; card.style.opacity = '0'; return; }
+      const w = card.offsetWidth, h = card.offsetHeight, ox = card.offsetLeft, oy = card.offsetTop;
+      const m = /translateX\((-?[\d.]+)px\)/.exec(card.style.transform || ''); const drag = m ? +m[1] : 0;
+      const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
+      box.style.cssText = `position:absolute;left:${ox + drag}px;top:${oy}px;width:${w}px;height:${h}px;pointer-events:none;z-index:5`;
+      const base = card.cloneNode(true);
+      base.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id')); base.removeAttribute('id');
+      base.querySelectorAll('[filter]').forEach((n) => n.remove()); // drop film grain from the copies: cheaper to animate
+      base.style.cssText += ';position:absolute;left:0;top:0;margin:0;transform:none;transition:none;opacity:1';
+      const cols = 4, rows = 5, cw = w / cols, rh = h / rows, j = () => (Math.random() - 0.5) * 0.5;
+      // jittered grid points, shared by neighbouring cells so the shards fit together
+      const pt = []; for (let r = 0; r <= rows; r++) { pt[r] = []; for (let c = 0; c <= cols; c++) pt[r][c] = [c * cw + (c && c < cols ? j() * cw : 0), r * rh + (r && r < rows ? j() * rh : 0)]; }
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        const a = pt[r][c], b = pt[r][c + 1], cc = pt[r + 1][c + 1], d = pt[r + 1][c];
+        ((r + c) % 2 ? [[a, b, cc], [a, cc, d]] : [[a, b, d], [b, cc, d]]).forEach((tri) => {
+          const s = base.cloneNode(true);
+          s.style.clipPath = `polygon(${tri.map((p) => p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px').join(',')})`;
+          box.appendChild(s);
+          const mx = (tri[0][0] + tri[1][0] + tri[2][0]) / 3 - w / 2, my = (tri[0][1] + tri[1][1] + tri[2][1]) / 3 - h / 2;
+          const tx = dir * (120 + Math.random() * 220) + mx * 0.9, ty = my * 0.7 + 60 + Math.random() * 160, rot = (Math.random() - 0.5) * 140;
+          s.style.transformOrigin = `${(mx + w / 2).toFixed(0)}px ${(my + h / 2).toFixed(0)}px`;
+          s.animate([{ transform: 'none', opacity: 1, filter: 'brightness(1.6)' }, { offset: 0.12, transform: `translate(${(tx * 0.06).toFixed(1)}px,${(ty * 0.02).toFixed(1)}px)`, opacity: 1, filter: 'brightness(1)' }, { transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(${rot.toFixed(0)}deg) scale(.8)`, opacity: 0 }], { duration: 650 + Math.random() * 350, easing: 'cubic-bezier(.25,.6,.45,1)', fill: 'forwards' });
+        });
+      }
+      deckEl.appendChild(box);
+      card.style.transition = 'none'; card.style.opacity = '0';
+      setTimeout(() => box.remove(), 1100);
     };
     const finish = () => {
       done = true;
@@ -116,7 +146,9 @@ DD.screens.stage3 = {
     };
     window.addEventListener('keydown', this.key);
 
-    await DD.intro({ num: 3, step: 'AUDIT', title: 'REAL OR AI?', color: C, gesture: 'drag', cursor: 'lens', how: 'Suppliers send photos as proof. Drag each one left if it is fake or staged, right if it is real.', tip: 'Move the lens over the photo to reveal clues. Check the provenance lines too.' });
+    await DD.intro({ num: 3, step: 'AUDIT', title: 'REAL OR AI?', color: C, gesture: 'drag', cursor: 'lens', how: 'Suppliers send photos as proof. Drag each one left if it is fake or staged, right if it is real.',
+      steps: ['Read the supplier\'s claim and the proof lines under the photo.', 'Move the lens over the photo to reveal clues.', 'Fake or staged? Drag <b style="color:#FF8ACB">left</b>. Real? Drag <b style="color:#7CFF6B">right</b>.'],
+      tip: 'Keyboard: ← fake · → real.' });
     if (!root.isConnected) return;
     show();
     this.stop = DD.loop((dt) => {

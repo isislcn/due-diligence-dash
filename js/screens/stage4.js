@@ -198,7 +198,9 @@ DD.screens.stage4 = {
       });
     };
 
-    await DD.intro({ num: 4, step: 'BORDER', title: 'BORDER CONTROL', color: C, gesture: 'hold', cursor: 'stamp', how: 'Read each dossier, then hold RELEASE or DETAIN to stamp it.', tip: 'Spend evidence tokens from earlier stages, or buy more evidence, when a case is unclear. The reporter is watching your mistakes.' });
+    await DD.intro({ num: 4, step: 'BORDER', title: 'BORDER CONTROL', color: C, gesture: 'hold', cursor: 'stamp', how: 'Read each dossier, then hold RELEASE or DETAIN to stamp it.',
+      steps: ['Read the shipment dossier: credential, proof and tracking.', 'Unsure? Spend evidence tokens from earlier stages first.', 'Hold <b style="color:#7CFF6B">RELEASE</b> or <b style="color:#FF8ACB">DETAIN</b> to stamp it.'],
+      tip: 'Then a reporter asks 3 questions about your choices.' });
     if (!root.isConnected) return;
     draw();
     this.stop = DD.loop((dt) => {

@@ -21,8 +21,8 @@ DD.screens.menu = {
       root.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:flex-start">
         <div style="display:flex;align-items:center;gap:14px;margin-top:4px">${DD.accBtn()}<svg width="34" height="30" viewBox="0 0 120 104" aria-hidden="true" style="filter:drop-shadow(0 0 6px #2EF2FF)"><polygon points="${DD.HEX}" fill="none" stroke="#2EF2FF" stroke-width="8"/></svg><span class="orb" style="font-weight:700;font-size:13px;letter-spacing:3px;color:var(--cyan)">DD // DASH</span></div>
-        ${DD.lbMini()}
-        <div style="display:flex;align-items:flex-start;gap:10px">
+        <div style="display:flex;align-items:stretch;gap:10px">
+          ${DD.lbMini()}
           <button class="glass" data-profile aria-label="Edit player profile" style="display:flex;align-items:center;gap:12px;padding:6px 14px 6px 8px;border-radius:4px;text-align:left">
             ${DD.avatarSVG(a, 36, 32, true)}
             <span style="display:flex;flex-direction:column;line-height:1"><span class="orb" style="font-size:12px;font-weight:700">${DD.esc(DD.player.name)}</span><span style="font-size:14px" class="muted">${DD.ROLES[DD.player.role].name}</span></span>
@@ -40,7 +40,7 @@ DD.screens.menu = {
           </div>
           <button class="btn go" data-start style="font-size:30px">START ▷<span class="kbd">ENTER</span></button>
           <div role="radiogroup" aria-label="Game mode" style="display:grid;grid-template-columns:1fr 1fr;border:1px solid rgba(46,242,255,.45)">
-            ${['arcade', 'analyst'].map((m) => { const on = DD.state.mode === m; return `<button role="radio" aria-checked="${on}" data-mode="${m}" style="padding:7px 4px;background:${on ? 'rgba(46,242,255,.2)' : 'transparent'};display:flex;flex-direction:column;align-items:center;line-height:1.1"><span class="orb" style="font-size:10px;font-weight:700;color:${m === 'arcade' ? '#2EF2FF' : '#A15CFF'}">${m.toUpperCase()} MODE</span><span style="font-size:12px;color:#C9D4FF">${m === 'arcade' ? 'quick calls<br>4–5 min' : 'budget &amp; trade-offs<br>8 min'}</span></button>`; }).join('')}
+            ${['arcade', 'analyst'].map((m) => { const on = DD.state.mode === m; return `<button role="radio" aria-checked="${on}" data-mode="${m}" style="padding:7px 4px;background:${on ? 'rgba(46,242,255,.2)' : 'transparent'};display:flex;flex-direction:column;align-items:center;line-height:1.1"><span class="orb" style="font-size:13px;font-weight:900;letter-spacing:1px;color:${m === 'arcade' ? '#2EF2FF' : '#A15CFF'};text-shadow:0 0 8px ${m === 'arcade' ? '#2EF2FF' : '#A15CFF'}88">${m.toUpperCase()} MODE</span><span style="font-size:10.5px;line-height:1.15;margin-top:2px;color:#AEB9E6">${m === 'arcade' ? 'quick calls · 4–5 min' : 'budget &amp; trade-offs · 8 min'}</span></button>`; }).join('')}
           </div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
             <button class="btn" data-lb style="display:flex;align-items:center;gap:8px">${DD.icon(DD.ICON.trophy, '#FFC23D', 18)}LEADERBOARD</button>
@@ -59,12 +59,12 @@ DD.screens.menu = {
           </div>
         </div>
       </div>
-      <div style="position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:22px">
+      <div style="position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-bottom:12px">
         <div aria-hidden="true" style="position:absolute;left:40px;right:40px;top:50%;height:2px;background:linear-gradient(90deg,#7CFF6B,#2EF2FF,#FFC23D,#FF2E9A);box-shadow:0 0 10px #2EF2FF"></div>
-        ${stages.map(([n, step, name, c, ic], k) => `<div style="position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(18,14,58,.85);border:1px solid ${c};box-shadow:0 0 12px ${c}44,inset 0 0 18px ${c}1A">
+        ${stages.map(([n, step, name, c, ic], k) => `<button class="stagego" data-stagego="${n}" title="Practise stage ${n} on its own (not ranked)" aria-label="Practise stage ${n}, ${step}: ${name}. Not ranked, no Case File." style="--c:${c};position:relative;display:flex;align-items:center;gap:10px;padding:8px 10px;text-align:left;background:rgba(18,14,58,.85);border:1px solid ${c};box-shadow:0 0 12px ${c}44,inset 0 0 18px ${c}1A">
           <svg width="44" height="38" viewBox="0 0 120 104" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(0 0 6px ${c})"><polygon points="${DD.HEX}" fill="${c}1A" stroke="${c}" stroke-width="5"/><g transform="translate(33,25) scale(2.3)"><path d="${ic}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
           <div style="display:flex;flex-direction:column;gap:1px;line-height:1.05;min-width:0"><span class="orb" style="font-size:8px;letter-spacing:1px;color:${c}">STAGE ${n} · ${step}</span><span class="tilt" style="font-size:15px;white-space:nowrap;text-shadow:0 0 8px ${c}">${name}</span><span style="font-size:12px" class="muted">${(DD.state.mode === 'analyst' ? ['6 plots', '50-second wave', '6 photos', '5 shipments + boss'] : ['5 plots', '40-second wave', '5 photos', '4 shipments + boss'])[k]}</span></div>
-          <span class="orb" style="position:absolute;right:6px;top:-8px;font-size:7px;font-weight:700;color:#0D0A30;background:${cleared ? '#7CFF6B' : c};padding:2px 5px">${cleared ? 'CLEARED' : 'READY'}</span></div>`).join('')}
+          <span class="orb" style="position:absolute;right:6px;top:-8px;font-size:7px;font-weight:700;color:#0D0A30;background:${cleared ? '#7CFF6B' : c};padding:2px 5px">${cleared ? 'CLEARED · ' : ''}PRACTISE ▸</span></button>`).join('')}
       </div>${DD.methodLink()}`;
       bind();
     };
@@ -73,6 +73,8 @@ DD.screens.menu = {
       DD.$$('[data-pack]', root).forEach((b) => b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') DD.tileFlair(b); }));
       DD.$$('[data-mode]', root).forEach((b) => b.onclick = () => { DD.audio.sfx('click'); DD.state.mode = b.dataset.mode; DD.store.set('mode', DD.state.mode); draw(); });
       root.querySelector('[data-start]').onclick = start;
+      // stage boxes: practise from that stage to the end; the run is not ranked and collects no Case File
+      DD.$$('[data-stagego]', root).forEach((b) => b.onclick = () => { DD.audio.init(); DD.audio.sfx('click'); DD.newRun(); DD.run.partial = +b.dataset.stagego; DD.go('stage' + b.dataset.stagego); });
       root.querySelector('[data-profile]').onclick = () => { DD.audio.init(); DD.go('profile'); };
       DD.bindAcc(root, false);
       root.querySelector('[data-settings]').onclick = () => DD.openPause(true);
@@ -81,7 +83,7 @@ DD.screens.menu = {
         DD.modal('CASE FILES', `<div style="display:flex;align-items:center;gap:12px;font-size:16px">${DD.cfDots(18)}<span><b>${DD.unlocked.length} / ${DD.PACKS.length} collected</b> · <span style="color:#FFE08A">${DD.nextReward().text}</span></span></div><p class="muted" style="margin:0;font-size:15px">Finish a run with a pack to unlock its real-world briefing. Collecting files unlocks new avatars.</p>` + DD.PACKS.map((k) => {
           const open = DD.unlocked.includes(k.id);
           return `<div class="glass" style="padding:10px 12px;border-color:${open ? k.c1 : 'rgba(255,255,255,.2)'}"><div class="orb" style="font-size:11px;color:${k.c1}">${k.name} · ${open ? k.cf.title : 'LOCKED: finish this pack to unlock'}</div>${open ? `<p style="margin:6px 0;font-size:15px;line-height:1.25">${k.cf.text}</p>${k.cf.links.map((l) => `<a href="${l.u}" target="_blank" rel="noopener" style="display:block;font-size:15px">▸ ${l.t} ↗</a>`).join('')}` : ''}</div>`;
-        }).join(''));
+        }).join('') + `<div style="text-align:right;padding-top:4px">${DD.methodLink('inline')}</div>`);
       };
       root.querySelector('[data-codex]').onclick = () => DD.modal('TECH CODEX', DD.CODEX.map(([t, x]) => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)"><div class="orb" style="font-size:11px;color:var(--cyan)">${t}</div><div style="font-size:15px;line-height:1.25">${x}</div></div>`).join(''));
     };

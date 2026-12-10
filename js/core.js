@@ -249,7 +249,7 @@ window.DD = (function () {
   /* One accessibility button, same look and top-left place on every screen. */
   DD.accBtn = (extra) => `<button class="accbtn" data-acc aria-label="Accessibility, text size and sound settings" title="Accessibility · text size · sound"${extra ? ' style="' + extra + '"' : ''}>${DD.icon(DD.ICON.acc, '#2EF2FF', 20)}</button>`;
   // small link pinned to the bottom-right corner of a screen (landing and results)
-  DD.methodLink = () => `<a class="methodlink" href="methodology.html" target="_blank" rel="noopener" aria-label="Methodology, sources and limitations (opens in a new tab)">${DD.icon(DD.ICON.book, '#2EF2FF', 12)}METHODOLOGY &amp; SOURCES ↗</a>`;
+  DD.methodLink = (kind) => `<a class="methodlink${kind ? ' ' + kind : ''}" href="methodology.html" target="_blank" rel="noopener" aria-label="Methodology, sources and limitations (opens in a new tab)">${DD.icon(DD.ICON.book, '#2EF2FF', kind ? 16 : 12)}METHODOLOGY &amp; SOURCES ↗</a>`;
   DD.bindAcc = (root, paused) => { DD.$$('[data-acc]', root).forEach((b) => { b.onclick = () => { DD.audio.sfx('click'); DD.openPause(!paused); }; }); };
   DD.modal = (title, body) => {
     const o = DD.overlay(`<div class="glass panel" style="width:640px;max-height:520px;overflow:auto">
