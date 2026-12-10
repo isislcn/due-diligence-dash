@@ -76,11 +76,11 @@ DD.screens.results = {
           <span style="font-size:13.5px;line-height:1.15;color:var(--soft)">${R.harm ? R.harm + (R.harm > 1 ? ' times' : ' time') + ' an honest producer, supplier or crew paid for a wrong call.' : 'No honest suppliers harmed. Nicely done.'}</span>
         </div>
         <div style="flex-grow:1"></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <button class="btn amber" data-next style="font-size:13px;padding:8px 8px;${DD.state.mode === 'analyst' ? '' : 'grid-column:1 / -1'}">NEXT PACK ▷</button>
-          <button class="btn" data-replay style="font-size:13px;padding:8px 8px">↻ REPLAY</button>
-          <button class="btn lime" data-menu style="font-size:13px;padding:8px 8px">MENU</button>
-          ${DD.state.mode === 'analyst' ? '<button class="btn" data-memo title="Write and download your analyst memo" aria-label="Write and download your analyst memo" style="font-size:13px;padding:8px 8px;color:var(--violet);border-color:var(--violet)">✎ MEMO</button>' : ''}
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:24px">
+          <button class="btn amber" data-next style="font-size:13px;padding:6px 8px;${DD.state.mode === 'analyst' ? '' : 'grid-column:1 / -1'}">NEXT PACK ▷</button>
+          <button class="btn" data-replay style="font-size:13px;padding:6px 8px">↻ REPLAY</button>
+          <button class="btn lime" data-menu style="font-size:13px;padding:6px 8px">MENU</button>
+          ${DD.state.mode === 'analyst' ? '<button class="btn" data-memo title="Write and download your analyst memo" aria-label="Write and download your analyst memo" style="font-size:13px;padding:6px 8px;color:var(--violet);border-color:var(--violet)">✎ MEMO</button>' : ''}
         </div>
       </div>
       <div style="flex-grow:1;display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0">
@@ -95,7 +95,7 @@ DD.screens.results = {
         <div class="glass" style="padding:10px 18px;display:flex;flex-direction:column;gap:5px;border-color:rgba(161,92,255,.7)">
           <span class="lbl" style="font-size:10px;color:var(--violet)">DEBRIEF &gt;_ TALK IT THROUGH</span>
           <span style="${big}">Your weakest area was <b style="color:#FF8ACB">${names[weak]}</b>. Which technology let you down there, and why? ${R.harm ? `Your calls hurt ${R.harm} honest ${R.harm > 1 ? 'parties' : 'party'}. Was the trade-off worth it?` : 'You avoided harming honest suppliers. What made that possible?'}</span>
-          <span style="${big};color:var(--soft)">Beyond one shipment: the EU's <b style="color:#C9A0FF">CSDDD</b> and Germany's <b style="color:#C9A0FF">Supply Chain Act</b> ask large companies to run due diligence across their whole supply chain: map the risks, act on them, give workers a way to complain, and report. Which of your checks would belong in that company-wide system?</span>
+          <span style="${big};color:var(--soft)">Beyond one shipment: the EU's <a href="https://eur-lex.europa.eu/eli/dir/2024/1760/oj/eng" target="_blank" rel="noopener" style="color:#C9A0FF;font-weight:700">CSDDD ↗</a> and Germany's <a href="https://www.bafa.de/EN/Supply_Chain_Act/supply_chain_act_node.html" target="_blank" rel="noopener" style="color:#C9A0FF;font-weight:700">Supply Chain Act ↗</a> ask large companies to run due diligence across their whole supply chain: map the risks, act on them, give workers a way to complain, and report. Which of your checks would belong in that company-wide system?</span>
         </div>
         </div>
       </div>
