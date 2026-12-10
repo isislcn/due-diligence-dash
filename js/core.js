@@ -103,6 +103,8 @@ window.DD = (function () {
     root.className = 'screen scr-' + name;
     const scr = DD.screens[name];
     DD.current = scr; DD.currentName = name;
+    // remember budget and tokens at the start of each stage, for the STAGE CLEAR animation
+    if (DD.run && /^stage\d$/.test(name)) { DD.run.stageStart = { budget: DD.run.budget, tokens: Object.assign({}, DD.run.tokens) }; DD.histMark(); }
     DD.setCursor(scr.cursor || 'pointer');
     scr.mount(root, params || {});
     DD.announce(scr.title || name);
@@ -130,12 +132,14 @@ window.DD = (function () {
       score: 0, trust: 70, harm: 0, budget: b, budgetStart: b,
       tokens: { sat: 0, sensor: 0, audit: 0 }, combo: 0, bestCombo: 0, start: Date.now(),
       stats: { s1: [0, 0], s2: [0, 0], s3: [0, 0], s4: [0, 0], boss: [0, 0] },
-      perkUsed: {}, expose: 0, memo: []
+      perkUsed: {}, expose: 0, memo: [], hist: [{ st: 0, t: 70, h: 0 }]
     };
   };
+  // trust/harm history for the results sparkline: one point per change, tagged with the stage (5 = boss)
+  DD.histMark = () => { const R = DD.run; if (!R || !R.hist) return; const m = /^stage(\d)$/.exec(DD.currentName || ''); R.hist.push({ st: R.boss ? 5 : m ? +m[1] : 0, t: R.trust, h: R.harm }); };
   DD.addScore = (n) => { DD.run.score = Math.max(0, DD.run.score + Math.round(n)); DD.updateHud(); };
-  DD.addTrust = (n) => { DD.run.trust = DD.clamp(DD.run.trust + n, 0, 100); DD.updateHud(); };
-  DD.addHarm = (n) => { DD.run.harm = DD.clamp(DD.run.harm + n, 0, 10); DD.updateHud(); };
+  DD.addTrust = (n) => { DD.run.trust = DD.clamp(DD.run.trust + n, 0, 100); DD.histMark(); DD.updateHud(); };
+  DD.addHarm = (n) => { DD.run.harm = DD.clamp(DD.run.harm + n, 0, 10); DD.histMark(); DD.updateHud(); };
   DD.stat = (k, ok) => { DD.run.stats[k][1]++; if (ok) DD.run.stats[k][0]++; };
   DD.spend = (amount, label) => {
     if (DD.run.budget < amount) { DD.toast('Not enough budget', '#FF8ACB'); DD.audio.sfx('bad'); return false; }
@@ -179,13 +183,14 @@ window.DD = (function () {
   DD.bindHud = (root) => { const b = root.querySelector('[data-pause]'); if (b) b.onclick = () => DD.openPause(); };
 
   /* ---------- feedback ---------- */
-  DD.pop = (parent, x, y, text, color) => {
+  DD.pop = (parent, x, y, text, color, size, ms) => {
     const e = document.createElement('div');
     e.className = 'pop';
     e.style.left = x + 'px'; e.style.top = y + 'px';
-    e.innerHTML = DD.neon(text, color, '#fff', 22);
+    if (ms) e.style.animationDuration = ms + 'ms';
+    e.innerHTML = DD.neon(text, color, '#fff', size || 22);
     parent.appendChild(e);
-    setTimeout(() => e.remove(), 1300);
+    setTimeout(() => e.remove(), (ms || 1200) + 100);
   };
   DD.toast = (text, color) => {
     const e = document.createElement('div');
@@ -193,7 +198,7 @@ window.DD = (function () {
     e.style.borderColor = color || '#2EF2FF'; e.style.color = color || '#E6F6FF';
     e.textContent = text;
     DD.$('#app').appendChild(e);
-    setTimeout(() => e.remove(), 2700);
+    setTimeout(() => e.remove(), 3700);
     DD.announce(text);
   };
   let capT = null;
@@ -301,10 +306,10 @@ window.DD = (function () {
   /* stage intro: instructions + ghost demo, then 3-2-1 */
   /* Screen guide: a short labelled overlay shown after a stage intro and before its clock starts.
      o.html(R, tag, box) returns the labels; R(el) gives el's box inside root, tag() a pointer label,
-     box() an outlined region. It stays o.ms (default 6 s); SKIP, Esc or Enter ends it sooner. */
+     box() an outlined region. It stays o.ms (default 8 s); SKIP, Esc or Enter ends it sooner. */
   DD.screenGuide = (root, o) => new Promise((resolve) => {
     if (!root.isConnected) { resolve(); return; }
-    const ms = o.ms || 6000;
+    const ms = o.ms || 8000;
     // measured on screen (so transforms count), then mapped back into root's unscaled coordinates
     const rb = root.getBoundingClientRect(), sc = rb.width / (root.offsetWidth || rb.width || 1);
     const R = (el) => { if (typeof el === 'string') el = root.querySelector(el); if (!el) return { x: 0, y: 0, w: 0, h: 0 }; const b = el.getBoundingClientRect(); return { x: (b.left - rb.left) / sc, y: (b.top - rb.top) / sc, w: b.width / sc, h: b.height / sc }; };
@@ -351,17 +356,55 @@ window.DD = (function () {
   });
 
   /* stage clear interstitial */
+  /* STAGE CLEAR kit: the evidence tokens earned this stage pop up, then fly into the evidence kit
+     next to the budget, which counts down from what you had at the start of the stage. */
+  DD.TOKENS = [['sat', 'SATELLITE', '#7CFF6B', 'M4 14l6-6 4 4 6-6M14 6h6v6'], ['sensor', 'SENSOR', '#2EF2FF', 'M12 20V9M8 5a6 6 0 0 1 8 0M5.5 2.5a10 10 0 0 1 13 0'], ['audit', 'AUDIT', '#FFC23D', 'M4 7h16v12H4zM9 7l1.5-3h3L15 7M12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6']];
+  DD.tokenHex = (c, path, s) => `<svg width="${s}" height="${Math.round(s * 0.88)}" viewBox="0 0 100 88" aria-hidden="true"><polygon points="25,2 75,2 98,44 75,86 25,86 2,44" fill="rgba(13,10,48,.9)" stroke="${c}" stroke-width="5"/><g transform="translate(26,20) scale(2)" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></g></svg>`;
+  DD.clearKit = () => {
+    const R = DD.run, S = R.stageStart || { budget: R.budget, tokens: R.tokens };
+    const earned = []; DD.TOKENS.forEach(([k, l, c, p]) => { for (let i = 0; i < (R.tokens[k] || 0) - (S.tokens[k] || 0); i++) earned.push([k, c, p]); });
+    return `<div class="kit" data-b0="${S.budget}" data-b1="${R.budget}">
+      <div class="kit-earn"><span class="lbl" style="color:#C9A0FF">${earned.length ? 'EVIDENCE EARNED' : 'NO NEW EVIDENCE THIS STAGE'}</span>
+        <div class="kit-row">${earned.map(([k, c, p]) => `<span class="kit-tok" data-k="${k}">${DD.tokenHex(c, p, 40)}</span>`).join('')}</div></div>
+      <div class="kit-bag"><span class="lbl" style="color:#C9A0FF">EVIDENCE KIT · FOR THE BORDER</span>
+        <div class="kit-row">${DD.TOKENS.map(([k, l, c, p]) => `<span class="kit-slot" data-slot="${k}">${DD.tokenHex(c, p, 30)}<b data-n="${k}">×${(S.tokens[k] || 0)}</b></span>`).join('')}</div></div>
+      <div class="kit-bud"><span class="lbl" style="color:var(--amber)">BUDGET</span><span class="orb" data-bud>${DD.money(S.budget)}</span>${S.budget !== R.budget ? `<small>spent ${DD.money(S.budget - R.budget)}</small>` : ''}</div>
+    </div>`;
+  };
+  DD.playKit = (ov) => {
+    const kit = ov.querySelector('.kit'); if (!kit) return;
+    const R = DD.run, calm = DD.settings.motion || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const setN = (k) => { const n = kit.querySelector(`[data-n="${k}"]`); if (n) n.textContent = '×' + R.tokens[k]; };
+    const b0 = +kit.dataset.b0, b1 = +kit.dataset.b1, bud = kit.querySelector('[data-bud]');
+    if (calm || !kit.animate) { DD.TOKENS.forEach(([k]) => setN(k)); bud.textContent = DD.money(b1); DD.$$('.kit-tok', kit).forEach((t) => { t.style.opacity = '.35'; }); return; }
+    // budget ticks down
+    const t0 = performance.now(), tick = () => { if (!kit.isConnected) return; const p = Math.min(1, (performance.now() - t0) / 900); bud.textContent = DD.money(b0 + (b1 - b0) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); };
+    setTimeout(() => requestAnimationFrame(tick), 300);
+    const shown = {};
+    DD.$$('.kit-tok', kit).forEach((t, i) => {
+      t.animate([{ transform: 'scale(0)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: 0.7 }, { transform: 'scale(1)', opacity: 1 }], { duration: 320, delay: 200 + i * 140, fill: 'backwards', easing: 'ease-out' });
+      setTimeout(() => {
+        if (!kit.isConnected) return;
+        const k = t.dataset.k, slot = kit.querySelector(`[data-slot="${k}"]`), a = t.getBoundingClientRect(), b = slot.getBoundingClientRect(), sc = a.width / (t.offsetWidth || a.width);
+        const dx = (b.left + b.width / 2 - (a.left + a.width / 2)) / sc, dy = (b.top + b.height / 2 - (a.top + a.height / 2)) / sc;
+        const fly = t.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx * 0.5}px,${dy * 0.5 - 40}px) scale(.9) rotate(180deg)`, opacity: 1, offset: 0.5 }, { transform: `translate(${dx}px,${dy}px) scale(.6) rotate(360deg)`, opacity: 0.2 }], { duration: 620, easing: 'ease-in-out', fill: 'forwards' });
+        fly.onfinish = () => { fly.cancel(); t.style.opacity = '.28'; shown[k] = (shown[k] || 0) + 1; const n = kit.querySelector(`[data-n="${k}"]`); if (n) n.textContent = '×' + ((DD.run.stageStart ? DD.run.stageStart.tokens[k] : 0) + shown[k]); slot.animate([{ transform: 'scale(1.35)', filter: 'brightness(2)' }, { transform: 'scale(1)', filter: 'none' }], { duration: 360, easing: 'ease-out' }); DD.audio.sfx('coin'); };
+      }, 750 + i * 260);
+    });
+  };
   DD.stageClear = (o) => {
     DD.audio.sfx('clear');
     const ov = DD.overlay(`${DD.accBtn('position:absolute;left:24px;top:18px')}<div class="glass panel" style="width:520px;align-items:center;text-align:center;border-color:${o.color}">
       ${DD.neon('STAGE CLEAR!', o.color, '#fff', 44, 'flick')}
       <div style="display:flex;flex-direction:column;gap:4px;font-size:17px">${o.lines.map((l) => `<span>${l}</span>`).join('')}</div>
-      <div class="orb" style="font-size:12px;color:#FFE08A">SCORE ${DD.run.score.toLocaleString('en-US')} · BUDGET ${DD.money(DD.run.budget)}</div>
+      ${DD.clearKit()}
+      <div class="orb" style="font-size:12px;color:#FFE08A">SCORE ${DD.run.score.toLocaleString('en-US')}</div>
       <button class="btn go" data-next style="width:260px">${o.nextLabel || 'NEXT STAGE ▷'}</button>
     </div>`, { label: 'Stage clear' });
     DD.bindAcc(ov, false);
     const nb = ov.querySelector('[data-next]'); setTimeout(() => nb.focus(), 40);
     nb.onclick = () => { DD.audio.sfx('click'); DD.go(o.next); };
+    DD.playKit(ov);
   };
 
   /* pause */

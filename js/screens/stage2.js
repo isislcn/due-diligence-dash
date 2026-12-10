@@ -63,7 +63,8 @@ DD.screens.stage2 = {
           <button class="btn" data-tool="open" style="padding:5px 8px;font-size:9px;display:flex;justify-content:space-between"><span>OPEN CONTAINER<span class="kbd">W</span></span><span style="color:var(--amber)">−$800</span></button>
         </div></div>
       <div class="glass" style="padding:8px 12px;font-size:15px;line-height:1.15;border-color:rgba(255,46,154,.7)"><span class="lbl" style="color:#FF5AB4">WILDCARD · SENSOR OFFLINE</span><br>Grey chips are missing data, not proof of guilt. Don't slice them!</div>
-      <div class="glass" style="padding:8px 12px;font-size:15px;line-height:1.15;border-color:rgba(161,92,255,.6)"><span class="lbl" style="color:var(--violet)">HOW</span><br>Swipe through impossible or tampered readings. Keyboard: number keys.</div>
+      <div class="glass howcol" style="border-color:rgba(124,255,107,.6)"><span class="orb" style="font-size:9px;letter-spacing:1.5px;color:var(--lime)">HOW TO PLAY</span>
+        ${['Swipe <b style="color:#FF8ACB">tampered</b> or impossible readings', 'Leave clean ones and grey <b>NO SIGNAL</b>', 'Keys: press the number on a chip'].map((x, k) => `<span class="howstep"><span class="orb howno" aria-hidden="true">${k + 1}</span><span>${x}</span></span>`).join('')}</div>
     </div>`;
     if (!document.getElementById('dd-s2-style')) { const st = document.createElement('style'); st.id = 'dd-s2-style'; st.textContent = '@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:.55}100%{transform:translate(6px,-14px) scale(1.5);opacity:0}}.smoke{transform-box:fill-box;transform-origin:center;animation:smoke 2s ease-out infinite}@keyframes wv{to{transform:translateX(40px)}}@keyframes wv2{to{transform:translateX(-80px)}}@keyframes flow{to{stroke-dashoffset:-60}}'; document.head.appendChild(st); }
     DD.bindHud(root); DD.updateHud();
@@ -173,7 +174,7 @@ DD.screens.stage2 = {
       label: 'Sensor readings fly up from the shipment route. Swipe through tampered or impossible ones. Leave clean readings and grey no-signal chips. The budget buys re-checks.',
       foot: { x: pl.offsetLeft + pl.offsetWidth / 2, y: pl.offsetTop + pl.offsetHeight - 80 },
       html: (R, tag, box) => {
-        const p = R(pl), budEl = root.querySelector('#bud').closest('.glass'), bud = R(budEl), wc = R(budEl.nextElementSibling), tm = R('#hud-time-l');
+        const p = R(pl), budEl = root.querySelector('#bud').closest('.glass'), bud = R(budEl), wc = R(budEl.nextElementSibling), hw = R(budEl.nextElementSibling.nextElementSibling), tm = R('#hud-time-l');
         return `${tag(p.x + 330, p.y + 196, 'THE SHIPMENT ROUTE<br><small>sensor readings fly up from here</small>', '#7CFF6B', 'up')}
         <div class="gchips" style="left:${p.x + p.w / 2}px;top:${p.y + 26}px">
           <div class="gchip" style="--c:#FF2E9A"><span>SEAL OPENED · 03:12</span><b>✂ SWIPE IT</b></div>
@@ -181,6 +182,7 @@ DD.screens.stage2 = {
           <div class="gchip" style="--c:#8A93B8"><span>NO SIGNAL…</span><b>LEAVE IT · NOT GUILT</b></div></div>
         ${box(bud, '#FFC23D')}${tag(bud.x + bud.w / 2, bud.y - 30, 'SPEND TO RE-CHECK A READING', '#FFC23D')}
         ${box(wc, '#FF8ACB')}${tag(wc.x + wc.w / 2, wc.y - 30, 'THIS ROUND\'S TWIST', '#FF8ACB')}
+        ${box(hw, '#7CFF6B')}${tag(hw.x + hw.w / 2, hw.y - 30, 'STEPS ARE ALWAYS HERE', '#7CFF6B')}
         ${tag(tm.x - 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}`;
       }
     });

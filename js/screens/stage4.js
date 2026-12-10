@@ -115,6 +115,39 @@ DD.screens.stage4 = {
       dos.appendChild(wrap);
       requestAnimationFrame(() => { wrap.firstElementChild.style.transform = 'translateY(0)'; wrap.lastElementChild.style.opacity = '1'; });
       DD.audio.sfx('stamp'); if (dec === 'detain') DD.shake(dos);
+      setTimeout(() => impact(dec), 200);
+    };
+    // the verdict sits above the dossier (outside it, so the next shipment does not wipe it) and fades slowly
+    const verdict = (text, col, size) => { const host = dos.parentElement; DD.pop(host, host.clientWidth / 2, 26, text, col, size || 26, 2600); };
+    // a different landing for each call: RELEASE opens outward in green rings and sparks,
+    // DETAIN slams down with a red flash, hazard tape and a padlock
+    const impact = (dec) => {
+      if (DD.settings.motion || matchMedia('(prefers-reduced-motion: reduce)').matches || !dos.animate) return;
+      const fx = document.createElement('div'); fx.setAttribute('aria-hidden', 'true');
+      fx.style.cssText = 'position:absolute;left:50%;top:42%;width:0;height:0;z-index:9;pointer-events:none';
+      dos.appendChild(fx);
+      if (dec === 'detain') {
+        const flash = document.createElement('div');
+        flash.style.cssText = 'position:absolute;inset:0;z-index:8;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(255,46,154,0) 20%,rgba(255,46,154,.45) 100%)';
+        dos.appendChild(flash); flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: 'ease-out', fill: 'forwards' });
+        setTimeout(() => flash.remove(), 800);
+        fx.innerHTML = `<div class="tape" style="top:58px"></div><div class="tape" style="top:-70px;transform:translateX(-50%) rotate(5deg)"></div>
+          <svg width="46" height="54" viewBox="0 0 46 54" style="position:absolute;left:58px;top:-96px;filter:drop-shadow(0 0 6px #FF2E9A)"><path d="M12 24 V16 a11 11 0 0 1 22 0 V24" fill="none" stroke="#FFD0EA" stroke-width="5"/><rect x="5" y="23" width="36" height="28" rx="5" fill="#FF2E9A"/><circle cx="23" cy="35" r="4" fill="#2A0820"/><rect x="21" y="36" width="4" height="9" fill="#2A0820"/></svg>`;
+        DD.$$('.tape', fx).forEach((t, i) => t.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 260, delay: i * 90, easing: 'ease-out', fill: 'both' }));
+        fx.lastElementChild.animate([{ transform: 'translateY(-50px)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1, offset: 0.6 }, { transform: 'translateY(-6px)', offset: 0.8 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 480, delay: 200, easing: 'ease-in', fill: 'both' });
+        fx.animate([{ opacity: 1 }, { opacity: 1, offset: 0.75 }, { opacity: 0 }], { duration: 1500, fill: 'forwards' });
+      } else {
+        const col = dec === 'release' ? '#7CFF6B' : '#FFC23D';
+        for (let k = 0; k < 3; k++) { const ring = document.createElement('div'); ring.style.cssText = `position:absolute;left:-40px;top:-40px;width:80px;height:80px;border-radius:50%;border:3px solid ${col};box-shadow:0 0 16px ${col}`; fx.appendChild(ring); ring.animate([{ transform: 'scale(.3)', opacity: 1 }, { transform: 'scale(4.2)', opacity: 0 }], { duration: 900, delay: k * 160, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' }); }
+        if (dec === 'release') for (let k = 0; k < 18; k++) {
+          const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, d = 90 + Math.random() * 110, s = document.createElement('div');
+          const sc = k % 3 ? '#7CFF6B' : '#2EF2FF';
+          s.style.cssText = `position:absolute;left:-3px;top:-3px;width:6px;height:${(6 + Math.random() * 8).toFixed(0)}px;border-radius:2px;background:${sc};box-shadow:0 0 8px ${sc}`;
+          fx.appendChild(s);
+          s.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${(Math.cos(a) * d).toFixed(0)}px,${(Math.sin(a) * d + 60).toFixed(0)}px) rotate(${(Math.random() * 540).toFixed(0)}deg)`, opacity: 0 }], { duration: 900 + Math.random() * 400, easing: 'cubic-bezier(.2,.8,.4,1)', fill: 'forwards' });
+        }
+      }
+      setTimeout(() => fx.remove(), 1600);
     };
     const decide = (dec) => {
       if (decided || done || DD.paused) return;
@@ -127,16 +160,16 @@ DD.screens.stage4 = {
       const ambiguous = s.zk.ok === null || (s.track.gap > 2 && s.track.gap < 8);
       if (right) {
         DD.addScore(400 + (moreBought && ambiguous ? 150 : 0) + Math.round(Math.max(0, 1 - t / T) * 150)); DD.addTrust(3); DD.audio.sfx('good');
-        DD.pop(dos, dos.clientWidth / 2, 40, 'CORRECT CALL', '#7CFF6B');
+        verdict('CORRECT CALL ✓', '#7CFF6B', 40);
       } else {
         DD.audio.sfx('bad');
-        if (s.answer === 'detain') { DD.addTrust(-8); DD.run.expose += 30; DD.run.memo.push(`Stage 4: released ${s.goods} that should have been detained (${s.why})`); DD.pop(dos, dos.clientWidth / 2, 40, 'RISKY RELEASE · ' + s.why.toUpperCase().slice(0, 40), '#FF2E9A'); }
-        else { DD.addHarm(1); DD.addTrust(-3); DD.run.memo.push(`Stage 4: detained a legitimate ${s.goods} shipment.`); DD.pop(dos, dos.clientWidth / 2, 40, 'HONEST SHIPMENT BLOCKED', '#FF2E9A'); }
+        if (s.answer === 'detain') { DD.addTrust(-8); DD.run.expose += 30; DD.run.memo.push(`Stage 4: released ${s.goods} that should have been detained (${s.why})`); verdict('RISKY RELEASE · ' + s.why.toUpperCase().slice(0, 40), '#FF2E9A'); }
+        else { DD.addHarm(1); DD.addTrust(-3); DD.run.memo.push(`Stage 4: detained a legitimate ${s.goods} shipment.`); verdict('HONEST SHIPMENT BLOCKED', '#FF2E9A', 30); }
       }
       DD.run.expose += 8;
       root.querySelector('#exp').style.width = Math.min(100, DD.run.expose) + '%';
       root.querySelector('#expl').textContent = Math.min(100, DD.run.expose) + '% · the reporter is closing in';
-      setTimeout(() => { idx++; if (idx >= ships.length) startBoss(); else draw(); }, 1500);
+      setTimeout(() => { idx++; if (idx >= ships.length) startBoss(); else draw(); }, 1800);
     };
     // hold-to-stamp
     DD.$$('[data-dec]', root).forEach((b) => {
@@ -164,7 +197,7 @@ DD.screens.stage4 = {
     window.addEventListener('keydown', this.key); window.addEventListener('keyup', this.keyup);
 
     const startBoss = () => {
-      boss = true; DD.audio.sfx('boss'); DD.audio.music.play('boss');
+      boss = true; DD.run.boss = true; DD.audio.sfx('boss'); DD.audio.music.play('boss');
       const qs = pack.boss.map((q) => { const order = DD.shuffle([0, 1, 2]); return { q: q.q, a: order.map((i) => q.a[i]), c: order.indexOf(q.c) }; });
       let qi = 0, bt = 0, answeredQ = false;
       const BT = 10 * DD.timerMult();

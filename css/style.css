@@ -75,7 +75,11 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0}
 .pop{position:absolute;z-index:30;pointer-events:none;font-family:'Tilt Neon',sans-serif;font-size:22px;white-space:nowrap;animation:popup 1.2s ease-out forwards}
 @keyframes popup{0%{transform:translate(-50%,0) scale(.9);opacity:0}15%{opacity:1;transform:translate(-50%,-6px) scale(1)}100%{transform:translate(-50%,-46px);opacity:0}}
 .hint{position:absolute;z-index:40;pointer-events:none;white-space:nowrap;font-family:'Orbitron',sans-serif;font-size:9px;font-weight:700;letter-spacing:1px;color:var(--deep);padding:4px 9px;border-radius:10px;transition:opacity .4s}
-.toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:60;padding:8px 16px;font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:1px;animation:toast 2.6s ease forwards;pointer-events:none}
+.toast{position:absolute;left:50%;top:84px;transform:translateX(-50%);z-index:60;padding:10px 18px;font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;background:rgba(13,10,48,.95)!important;border-width:2px!important;box-shadow:0 0 18px currentColor;animation:toast 3.6s ease forwards;pointer-events:none}
+.finding{display:flex;flex-direction:column;gap:1px;padding:5px 9px;background:rgba(10,8,34,.94);border:1px solid var(--c);border-left:5px solid var(--c);box-shadow:0 0 12px var(--c);animation:findin .3s ease-out}
+.finding .orb{font-size:7.5px;letter-spacing:1.5px;color:var(--c)}
+.finding b{font-size:14px;line-height:1.1;color:#fff}
+@keyframes findin{from{opacity:0;transform:translateY(8px)}}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-8px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 #caption{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);z-index:70;max-width:80%;padding:5px 12px;background:rgba(0,0,0,.75);font-size:15px;border-radius:4px;opacity:0;transition:opacity .2s;pointer-events:none}
 #caption.on{opacity:1}
@@ -132,6 +136,20 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0}
 @keyframes want{50%{box-shadow:0 0 18px var(--c),inset 0 0 12px color-mix(in srgb,var(--c) 30%,transparent)}}
 .howbar{display:flex;align-items:center;gap:16px;padding:6px 14px;min-height:46px}
 .howstep{display:flex;align-items:center;gap:8px;font-size:14.5px;line-height:1.1;flex:1}
+.tape{position:absolute;left:0;width:420px;height:24px;transform:translateX(-50%) rotate(-6deg);background:repeating-linear-gradient(45deg,#FF2E9A 0 16px,#14081E 16px 32px);border-top:2px solid #FFD0EA;border-bottom:2px solid #FFD0EA;box-shadow:0 0 16px rgba(255,46,154,.6)}
+.kit{display:grid;grid-template-columns:1.1fr 1fr .8fr;gap:10px;width:100%;align-items:stretch}
+.kit>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px;border:1px solid rgba(161,92,255,.5);border-radius:8px;background:rgba(13,10,48,.55)}
+.kit .lbl{font-size:7.5px;letter-spacing:1.2px}
+.kit-row{display:flex;gap:6px;align-items:center;justify-content:center;min-height:36px}
+.kit-tok{display:inline-block;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
+.kit-slot{display:flex;flex-direction:column;align-items:center;gap:1px}
+.kit-slot b{font-family:'Orbitron',sans-serif;font-size:11px;color:#fff}
+.kit-bud{border-color:rgba(255,194,61,.6)!important}
+.kit-bud .orb{font-size:20px;font-weight:900;color:#FFE08A;text-shadow:0 0 10px rgba(255,194,61,.6)}
+.kit-bud small{font-size:11px;color:#C9D4FF}
+.howcol{padding:6px 10px;display:flex;flex-direction:column;gap:3px}
+.howcol .howstep{font-size:13px;flex:none;gap:6px}
+.howcol .howno{width:16px;height:16px;font-size:9px}
 .howno{flex-shrink:0;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#0D0A30;background:var(--lime);box-shadow:0 0 8px var(--lime)}
 .guide{position:absolute;inset:0;z-index:40;background:rgba(6,4,24,.5);animation:gin .25s ease-out}
 .gchips{position:absolute;transform:translateX(-50%);display:flex;gap:14px;pointer-events:none}

@@ -212,7 +212,7 @@ DD.screens.stage1 = {
     const showK = () => { let r = ov.querySelector('#kret'); if (!r) { ov.insertAdjacentHTML('beforeend', '<g id="kret"><circle r="16" fill="none" stroke="#2EF2FF" stroke-width="2.5"/><path d="M0 -22v8M0 14v8M-22 0h8M14 0h8" stroke="#2EF2FF" stroke-width="2"/></g>'); r = ov.querySelector('#kret'); } r.setAttribute('transform', `translate(${kx},${ky})`); };
     window.addEventListener('keydown', this.key);
 
-    // screen guide: labels what each part of the screen shows, for 6 s before the clock starts
+    // screen guide: labels what each part of the screen shows, for 8 s before the clock starts
     const showGuide = async () => {
       guiding = true;
       const P = plots[0];

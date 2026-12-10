@@ -36,11 +36,12 @@ DD.screens.stage3 = {
     let tells = [];
     let photoImg = null;
     const show = () => {
-      const c = cards[idx]; answered = false; detectorUsedThisCard = false;
+      const c = cards[idx]; answered = false; detectorUsedThisCard = false; usedTool = {};
       const ph = DD.makePhoto(S.scene, c, S.sign, Math.floor(Math.random() * 1e6));
       tells = ph.tells;
       // a decoded copy of the photo for the shatter effect
       photoImg = new Image(); photoImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ph.svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+      card.getAnimations().forEach((a) => a.cancel());
       card.style.transition = 'none'; card.style.transform = 'none'; card.style.opacity = '1';
       card.innerHTML = `<div style="display:flex;justify-content:space-between"><span class="orb" style="font-size:9px;color:#FFC23D">EVIDENCE ${idx + 1} / ${cards.length}</span><span class="orb muted" style="font-size:9px">SUPPLIER AUDIT PHOTO</span></div>
         <div id="photo" style="position:relative;width:316px;height:200px;overflow:hidden">${ph.svg}
@@ -51,7 +52,8 @@ DD.screens.stage3 = {
           <span style="color:${c.c2pa ? '#A8FF9C' : '#FF8ACB'}">◆ CONTENT CREDENTIALS (C2PA) · ${c.c2pa ? 'VERIFIED' : 'NONE FOUND'}</span>
           <span style="color:${c.exif ? '#A8FF9C' : '#FFD77A'}">◆ PHOTO METADATA (EXIF) · ${c.exif ? 'CAMERA ' + DD.esc(c.exif).toUpperCase() : 'NO CAMERA MODEL'}</span>
           <span style="color:${c.issuer ? '#A8FF9C' : '#FF8ACB'}">◆ AUDITOR · ${c.issuer ? 'IN PUBLIC REGISTRY' : 'NOT IN REGISTRY'}</span></div>
-        <span class="muted" style="font-size:13px">Missing credentials alone don't prove a fake: many real phones don't add C2PA yet.</span>`;
+        <span class="muted" id="c2note" style="font-size:13px">Missing credentials alone don't prove a fake: many real phones don't add C2PA yet.</span>
+        <div id="finds" aria-live="polite" style="display:flex;flex-direction:column;gap:4px"></div>`;
       root.querySelector('#aitxt').textContent = 'Tap to scan. Detectors make mistakes.';
       root.querySelector('#needle').style.transform = 'rotate(0deg)';
       root.querySelector('#aicost').textContent = role === 'ANALYST' ? 'FREE ×1' : '−$50';
@@ -68,7 +70,7 @@ DD.screens.stage3 = {
       answered = true;
       const c = cards[idx]; const right = (ans === 'real') === c.real;
       DD.stat('s3', right);
-      shatter(ans === 'real' ? 1 : -1);
+      if (ans === 'real') realExit(); else shatter(-1);
       if (right) {
         DD.audio.sfx('good'); hint.success();
         if (!c.real) { DD.addScore(400); if (DD.run.tokens.audit < 3) DD.run.tokens.audit++; DD.pop(deckEl, 240, 60, 'FAKE SPOTTED +400', '#7CFF6B'); }
@@ -109,9 +111,52 @@ DD.screens.stage3 = {
           s.animate([{ transform: 'none', opacity: 1, filter: 'brightness(1.6)' }, { offset: 0.12, transform: `translate(${(tx * 0.06).toFixed(1)}px,${(ty * 0.02).toFixed(1)}px)`, opacity: 1, filter: 'brightness(1)' }, { transform: `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) rotate(${rot.toFixed(0)}deg) scale(.8)`, opacity: 0 }], { duration: 650 + Math.random() * 350, easing: 'cubic-bezier(.25,.6,.45,1)', fill: 'forwards' });
         });
       }
-      deckEl.appendChild(box);
+      // shards stay inside the card row: a clipping frame keeps them off the panels below
+      const rr = deckEl.parentElement.getBoundingClientRect(), dr = deckEl.getBoundingClientRect(), k = dr.width / (deckEl.offsetWidth || dr.width);
+      const clip = document.createElement('div'); clip.setAttribute('aria-hidden', 'true');
+      const cl = (rr.left - dr.left) / k, ct = (rr.top - dr.top) / k;
+      clip.style.cssText = `position:absolute;left:${cl}px;top:${ct}px;width:${rr.width / k}px;height:${rr.height / k}px;overflow:hidden;pointer-events:none;z-index:5`;
+      box.style.left = (ox + drag - cl) + 'px'; box.style.top = (oy - ct) + 'px';
+      clip.appendChild(box); deckEl.appendChild(clip);
       card.style.transition = 'none'; card.style.opacity = '0';
-      setTimeout(() => box.remove(), 1100);
+      setTimeout(() => clip.remove(), 1100);
+    };
+    /* A photo judged REAL does not break. Two exits:
+       'file' (default): a VERIFIED stamp lands, then the card is filed away into the REAL side.
+       'scan': a green scan line sweeps down and the photo dissolves upward into the evidence record.
+       Preview the other with ?realexit=scan. */
+    const REAL_EXIT = new URLSearchParams(location.search).get('realexit') || 'file';
+    const realExit = () => {
+      if (calm || !card.animate) { card.style.transition = 'transform .45s ease, opacity .45s ease'; card.style.transform = 'translateX(120px) scale(.8)'; card.style.opacity = '0'; return; }
+      const from = card.style.transform && card.style.transform !== 'none' ? card.style.transform : 'translateX(0px)';
+      card.style.transition = 'none';
+      if (REAL_EXIT === 'scan') {
+        const w = card.offsetWidth, h = card.offsetHeight, ox = card.offsetLeft, oy = card.offsetTop;
+        const m = /translateX\((-?[\d.]+)px\)/.exec(from); const drag = m ? +m[1] : 0;
+        const line = document.createElement('div'); line.setAttribute('aria-hidden', 'true');
+        line.style.cssText = `position:absolute;left:${ox + drag - 8}px;top:${oy}px;width:${w + 16}px;height:3px;background:#C8FFBE;box-shadow:0 0 10px #7CFF6B,0 0 28px #7CFF6B;z-index:6;pointer-events:none`;
+        deckEl.appendChild(line);
+        line.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${h}px)`, opacity: 1, offset: 0.92 }, { transform: `translateY(${h}px)`, opacity: 0 }], { duration: 760, easing: 'ease-in-out', fill: 'forwards' });
+        card.animate([{ transform: from, clipPath: 'inset(0 0 0 0)', filter: 'none' }, { transform: from, clipPath: 'inset(100% 0 0 0)', filter: 'brightness(1.4) saturate(.6) hue-rotate(40deg)' }], { duration: 700, easing: 'ease-in-out', fill: 'forwards' });
+        for (let q = 0; q < 26; q++) {
+          const f = q / 26, d = document.createElement('div');
+          d.style.cssText = `position:absolute;left:${ox + drag + Math.random() * w}px;top:${oy + f * h}px;width:4px;height:4px;background:#7CFF6B;box-shadow:0 0 6px #7CFF6B;opacity:0;z-index:6;pointer-events:none`;
+          deckEl.appendChild(d);
+          d.animate([{ opacity: 0, transform: 'translateY(0)' }, { opacity: 1, offset: 0.15 }, { opacity: 0, transform: `translate(${((Math.random() - 0.5) * 30).toFixed(0)}px,${(-30 - Math.random() * 50).toFixed(0)}px)` }], { duration: 650, delay: f * 700, fill: 'forwards' });
+          setTimeout(() => d.remove(), 1400);
+        }
+        setTimeout(() => line.remove(), 900);
+        return;
+      }
+      const stamp = document.createElement('div'); stamp.setAttribute('aria-hidden', 'true');
+      stamp.style.cssText = 'position:absolute;left:50%;top:36%;z-index:4;pointer-events:none';
+      stamp.innerHTML = `<div style="padding:6px 16px;border:3px solid #7CFF6B;outline:1px solid #7CFF6B;outline-offset:3px;border-radius:6px;background:rgba(8,36,18,.6);white-space:nowrap">${DD.neon('VERIFIED ✓', '#7CFF6B', '#fff', 30)}</div>`;
+      card.appendChild(stamp);
+      stamp.animate([{ transform: 'translate(-50%,-50%) rotate(-10deg) scale(2.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) rotate(-10deg) scale(1)', opacity: 1 }], { duration: 180, easing: 'cubic-bezier(.5,0,.6,1.5)', fill: 'forwards' });
+      const zone = root.querySelector('[data-ans="real"]'), zr = zone.getBoundingClientRect(), cr = card.getBoundingClientRect(), k = cr.width / (card.offsetWidth || cr.width);
+      const dx = (zr.left + zr.width / 2 - (cr.left + cr.width / 2)) / k, dy = (zr.top + zr.height / 2 - (cr.top + cr.height / 2)) / k;
+      card.animate([{ transform: from, opacity: 1 }, { transform: from, opacity: 1, offset: 0.4 }, { transform: `translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) scale(.16) rotate(8deg)`, opacity: 0 }], { duration: 950, easing: 'cubic-bezier(.6,0,.35,1)', fill: 'forwards' });
+      zone.animate([{ boxShadow: 'inset 0 0 0 rgba(124,255,107,0)' }, { boxShadow: 'inset 0 0 70px rgba(124,255,107,.75)', offset: 0.8 }, { boxShadow: 'inset 0 0 0 rgba(124,255,107,0)' }], { duration: 1250 });
     };
     const finish = () => {
       done = true;
@@ -124,6 +169,14 @@ DD.screens.stage3 = {
     card.addEventListener('pointerdown', (e) => { dx0 = DD.local(e, deckEl).x; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; });
     card.addEventListener('pointermove', (e) => { if (dx0 === null || answered) return; const dx = DD.local(e, deckEl).x - dx0; card.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`; });
     card.addEventListener('pointerup', (e) => { if (dx0 === null) return; const dx = DD.local(e, deckEl).x - dx0; dx0 = null; if (Math.abs(dx) > 90) answer(dx > 0 ? 'real' : 'fake'); else { card.style.transition = 'transform .2s'; card.style.transform = 'none'; } });
+    // audit results stay on the photo, in solid boxes, until the card is decided
+    let usedTool = {};
+    const finding = (label, text, col) => {
+      const f = root.querySelector('#finds'); if (!f) return;
+      const nt = root.querySelector('#c2note'); if (nt) nt.remove();
+      f.insertAdjacentHTML('beforeend', `<div class="finding" style="--c:${col}"><span class="orb">${label}</span><b>${DD.esc(text)}</b></div>`);
+      DD.announce(label + ': ' + text);
+    };
     const tool = (k) => {
       if (answered || done) return;
       const c = cards[idx];
@@ -138,8 +191,8 @@ DD.screens.stage3 = {
           root.querySelector('#aitxt').textContent = `${p}% AI-likely (±20%). Detectors make mistakes.`;
         }
       }
-      if (k === 'rev' && DD.spend(100, 'Reverse image search')) DD.toast(c.stock ? 'Same photo found in 3 other suppliers\' reports!' : c.real ? 'No copies found online' : 'No exact copies found', c.stock ? '#FF8ACB' : '#2EF2FF');
-      if (k === 'int' && DD.spend(1000, 'Worker interview')) { t = Math.min(T, t + 3); DD.toast(c.real ? 'Workers confirm what the photo shows' : 'Workers say this scene was staged', '#FFC23D'); }
+      if (k === 'rev' && !usedTool.rev && DD.spend(100, 'Reverse image search')) { usedTool.rev = true; finding('REVERSE IMAGE SEARCH', c.stock ? 'Same photo found in 3 other suppliers\' reports!' : c.real ? 'No copies found online' : 'No exact copies found', c.stock ? '#FF8ACB' : '#2EF2FF'); }
+      if (k === 'int' && !usedTool.int && DD.spend(1000, 'Worker interview')) { usedTool.int = true; t = Math.min(T, t + 3); finding('WORKER INTERVIEW', c.real ? 'Workers confirm what the photo shows' : 'Workers say this scene was staged', '#FFC23D'); }
       bud();
     };
     DD.$$('[data-tool]', root).forEach((b) => b.onclick = () => tool(b.dataset.tool));
