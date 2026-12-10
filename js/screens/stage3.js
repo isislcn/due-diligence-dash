@@ -34,10 +34,13 @@ DD.screens.stage3 = {
     const bud = () => { root.querySelector('#bud').textContent = DD.money(DD.run.budget); };
     const hint = DD.hint(deckEl, deckEl, 'DRAG ◀ FAKE · REAL ▶', '#FFC23D'); this.hintObj = hint;
     let tells = [];
+    let photoImg = null;
     const show = () => {
       const c = cards[idx]; answered = false; detectorUsedThisCard = false;
       const ph = DD.makePhoto(S.scene, c, S.sign, Math.floor(Math.random() * 1e6));
       tells = ph.tells;
+      // a decoded copy of the photo for the shatter effect
+      photoImg = new Image(); photoImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ph.svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
       card.style.transition = 'none'; card.style.transform = 'none'; card.style.opacity = '1';
       card.innerHTML = `<div style="display:flex;justify-content:space-between"><span class="orb" style="font-size:9px;color:#FFC23D">EVIDENCE ${idx + 1} / ${cards.length}</span><span class="orb muted" style="font-size:9px">SUPPLIER AUDIT PHOTO</span></div>
         <div id="photo" style="position:relative;width:316px;height:200px;overflow:hidden">${ph.svg}
@@ -86,6 +89,8 @@ DD.screens.stage3 = {
       const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
       box.style.cssText = `position:absolute;left:${ox + drag}px;top:${oy}px;width:${w}px;height:${h}px;pointer-events:none;z-index:5`;
       const base = card.cloneNode(true);
+      // the photo goes in as one ready-made image, so 40 shards do not each redraw its filters
+      const bp = base.querySelector('#photo > svg'); if (bp && photoImg) { const im = photoImg.cloneNode(); im.style.cssText = 'display:block;width:316px;height:200px'; bp.replaceWith(im); }
       base.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id')); base.removeAttribute('id');
       base.querySelectorAll('[filter]').forEach((n) => n.remove()); // drop film grain from the copies: cheaper to animate
       base.style.cssText += ';position:absolute;left:0;top:0;margin:0;transform:none;transition:none;opacity:1';
@@ -151,6 +156,23 @@ DD.screens.stage3 = {
       tip: 'Keyboard: ← fake · → real.' });
     if (!root.isConnected) return;
     show();
+    // screen guide: where the photo, the clues and the two answers are, before the clock starts
+    await DD.screenGuide(root, {
+      label: 'The card shows a supplier photo and its claim. Move the lens over the photo for clues. Drag the card left if fake or staged, right if real. Tools below cost budget.',
+      foot: { x: root.offsetWidth / 2, y: deckEl.offsetTop + 12 },
+      html: (R, tag, box) => {
+        const ph = R('#photo'), tl = R('#tells') , cd = R('#card'), f = R('[data-ans="fake"]'), r = R('[data-ans="real"]'), ai = R('[data-tool="ai"]'), budEl = root.querySelector('#bud').closest('.glass'), bud = R(budEl), lk = R(budEl.nextElementSibling), tm = R('#hud-time-l');
+        return `${box(ph, '#2EF2FF')}${tag(ph.x + ph.w / 2, ph.y + ph.h / 2 - 16, 'MOVE THE LENS OVER THE PHOTO<br><small>hidden clues light up</small>', '#2EF2FF')}
+        ${tag(cd.x + cd.w / 2, ph.y + ph.h + 8, 'THE SUPPLIER\'S CLAIM + PROOF LINES', '#FFC23D')}
+        ${tag(f.x + f.w / 2, f.y + f.h / 2 + 46, '◂ FAKE OR STAGED<br><small>drag the card here</small>', '#FF2E9A')}
+        ${tag(r.x + r.w / 2, r.y + r.h / 2 + 46, 'REAL ▸<br><small>drag the card here</small>', '#7CFF6B')}
+        ${box(ai, '#FFC23D')}${tag(ai.x + ai.w / 2, ai.y - 30, 'AI DETECTOR · CAN BE WRONG', '#FFC23D')}
+        ${box(bud, '#2EF2FF')}${tag(bud.x + bud.w / 2, bud.y - 30, 'CHECK THE SOURCE · COSTS BUDGET', '#2EF2FF')}
+        ${box(lk, '#A15CFF')}${tag(lk.x + lk.w / 2, lk.y - 30, 'WHAT FAKES LOOK LIKE', '#C9A0FF')}
+        ${tag(tm.x - 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}`;
+      }
+    });
+    if (!root.isConnected) return;
     this.stop = DD.loop((dt) => {
       if (done || answered) return;
       if (!isFinite(T)) { DD.setTime(1, 'PRACTICE'); return; }

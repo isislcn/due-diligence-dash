@@ -202,7 +202,7 @@ DD.screens.stage1 = {
     let kx = 300, ky = 210;
     this.key = (e) => {
       if (DD.overlayEl || done) return;
-      if (guiding) { endGuide(); return; }
+      if (guiding) return;
       const k = e.key.toLowerCase();
       if (k === 'r') tool('radar'); else if (k === 's') tool('sharp'); else if (k === 'f') tool('field'); else if (k === 'c') pass();
       else if (k === '[' || k === ']') { stopDemo(); setDivider(divider + (k === ']' ? 30 : -30)); }
@@ -212,32 +212,32 @@ DD.screens.stage1 = {
     const showK = () => { let r = ov.querySelector('#kret'); if (!r) { ov.insertAdjacentHTML('beforeend', '<g id="kret"><circle r="16" fill="none" stroke="#2EF2FF" stroke-width="2.5"/><path d="M0 -22v8M0 14v8M-22 0h8M14 0h8" stroke="#2EF2FF" stroke-width="2"/></g>'); r = ov.querySelector('#kret'); } r.setAttribute('transform', `translate(${kx},${ky})`); };
     window.addEventListener('keydown', this.key);
 
-    // screen guide: labels what each part of the screen shows, for 2.5 s before the clock starts
-    let guideEl = null, guideT = null, guideDone = null;
-    const rel = (el) => { let x = 0, y = 0, n = el; while (n && n !== root) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { x, y, w: el.offsetWidth, h: el.offsetHeight }; };
-    const endGuide = () => { if (!guiding) return; guiding = false; clearTimeout(guideT); if (guideEl) { guideEl.classList.add('out'); const g = guideEl; setTimeout(() => g.remove(), 300); } if (guideDone) guideDone(); };
-    const showGuide = () => new Promise((res) => {
-      guiding = true; guideDone = res;
-      const m = rel(map), P = plots[0];
+    // screen guide: labels what each part of the screen shows, for 6 s before the clock starts
+    const showGuide = async () => {
+      guiding = true;
+      const P = plots[0];
       const px = P.plot.reduce((a, p) => a + p[0], 0) / 4, py = P.plot.reduce((a, p) => a + p[1], 0) / 4;
-      const tag = (x, y, text, col, dir) => `<div class="gtag ${dir || ''}" style="left:${x}px;top:${y}px;--c:${col}">${text}</div>`;
-      const sp = rel(root.querySelector('#spendbox')), pb = rel(root.querySelector('[data-pass]')), hb = rel(root.querySelector('#howbar')), tm = rel(root.querySelector('#hud-time-l') || root.querySelector('.hud') || map);
-      guideEl = document.createElement('div'); guideEl.className = 'guide'; guideEl.setAttribute('role', 'note');
-      guideEl.setAttribute('aria-label', 'Screen guide. Left of the divider is before, right is now. The yellow plot is the supplier\'s land. Buy better evidence on the right. Press pass if nothing changed.');
-      guideEl.innerHTML = `
+      let m = { x: 0, y: 0, w: 600, h: 420 };
+      for (let n = map; n && n !== root; n = n.offsetParent) { m.x += n.offsetLeft; m.y += n.offsetTop; }
+      m.h = map.offsetHeight;
+      await DD.screenGuide(root, {
+        label: 'Left of the divider is before, right is now. The yellow plot is the supplier\'s land. Buy better evidence on the right. Press pass if nothing changed.',
+        foot: { x: m.x + 300, y: m.y + m.h - 72 },
+        html: (R, tag, box) => {
+          const sp = R('#spendbox'), pb = R('[data-pass]'), hb = R('#howbar'), tm = R('#hud-time-l');
+          return `
         <div class="ghalf" style="left:${m.x}px;top:${m.y}px;width:300px;height:${m.h}px;border-color:#fff"><span>BEFORE<br><small>${S.before.replace('BEFORE · ', '')}</small></span></div>
         <div class="ghalf" style="left:${m.x + 300}px;top:${m.y}px;width:300px;height:${m.h}px;border-color:#FF2E9A"><span style="color:#FF8ACB">NOW</span></div>
         ${tag(m.x + 300, m.y + 228 - 44, '◂▸ DRAG TO COMPARE', '#fff', 'up')}
         ${tag(m.x + px, m.y + py + 36, 'YELLOW PLOT = SUPPLIER\'S LAND<br><small>tap changes inside it</small>', '#FFC23D')}
-        ${tag(sp.x + sp.w / 2, sp.y - 26, 'SPEND BUDGET ON BETTER EVIDENCE', '#FFC23D')}
-        ${tag(pb.x + pb.w / 2, pb.y - 30, 'NO CHANGE? PASS', '#7CFF6B')}
-        ${tag(tm.x + 60, tm.y + 26, 'TIMER', '#2EF2FF')}
-        ${tag(hb.x + hb.w / 2, hb.y - 26, 'STEPS ARE ALWAYS HERE', '#7CFF6B')}
-        <div class="gbar"><span style="animation-duration:2.5s"></span></div><div class="gskip">click or press any key to skip</div>`;
-      guideEl.onclick = endGuide;
-      root.appendChild(guideEl);
-      guideT = setTimeout(endGuide, 2500);
-    });
+        ${box(sp, '#FFC23D')}${tag(sp.x + sp.w / 2, sp.y - 30, 'SPEND BUDGET ON BETTER EVIDENCE', '#FFC23D')}
+        ${box(pb, '#7CFF6B')}${tag(pb.x + pb.w / 2, pb.y - 32, 'NO CHANGE? PASS', '#7CFF6B')}
+        ${tag(tm.x - 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}
+        ${box(hb, '#7CFF6B', 2)}${tag(hb.x + 92, hb.y - 28, 'STEPS ARE ALWAYS HERE', '#7CFF6B')}`;
+        }
+      });
+      guiding = false;
+    };
 
     setDivider(300); applyView(); drawPlot();
     await DD.intro({ num: 1, step: STEP, title: S.title.toUpperCase(), color: C, gesture: 'tap', cursor: 'reticle', how: S.mission,

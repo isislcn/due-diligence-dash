@@ -235,86 +235,246 @@
     }
   };
 
-  /* ---------- audit photo generator (SVG) ---------- */
+  /* ---------- audit photo generator (SVG) ----------
+     Drawn to read like a phone photo: layered scenes with texture, depth haze and light, workers in
+     the kit their site would use, then grading, grain and a vignette. Ids are prefixed per photo so
+     cards never borrow each other's gradients. The tells (cloned people, wrong shadow, garbled sign)
+     sit at the same places as before, so the lens clues still line up. */
   const SKIN = ['#e0a984', '#c98e6b', '#a86d4c', '#8a5a3c', '#f1c7a5'];
   const UNI = { mill: ['#3f7cc4', '#2f9a8a', '#c4503f'], farm: ['#6b8f3a', '#b5762f', '#3f6ec4'], mine: ['#e0a020', '#d35400', '#3f7cc4'], dock: ['#e05a2a', '#e0c020', '#2f6ec4'], plantation: ['#2f7a4a', '#c47a2f', '#4a4ac4'], ranch: ['#8a5a2a', '#3f6ec4', '#a03f3f'] };
-  function person(x, y, s, uni, skin, pose, id) {
-    const arms = [ 'M-12 22 L-18 40 L-14 41 L-9 28 M12 22 L18 40 L14 41 L9 28', 'M-12 22 L-20 14 L-17 11 L-9 20 M12 22 L18 40 L14 41 L9 28', 'M-12 22 L-6 34 L-2 32 L-6 24 M12 22 L6 34 L2 32 L6 24' ][pose % 3];
-    return `<g transform="translate(${x},${y}) scale(${s})" ${id ? `id="${id}"` : ''}>
-      <path d="M-12 20 Q-13 8 0 6 Q13 8 12 20 L13 46 L5 46 L4 60 L-4 60 L-5 46 L-13 46 Z" fill="${uni}"/>
-      <path d="M-12 20 Q-13 8 0 6 Q13 8 12 20 L13 46 L5 46 L4 60 L-4 60 L-5 46 L-13 46 Z" fill="url(#shade)"/>
-      <path d="${arms}" fill="${uni}" stroke="${uni}" stroke-width="2"/>
-      <ellipse cx="0" cy="-2" rx="7" ry="8.5" fill="${skin}"/>
-      <path d="M-7.5 -4 Q-7 -12 0 -12 Q7 -12 7.5 -4 Q4 -8 0 -8 Q-4 -8 -7.5 -4 Z" fill="#1d1612"/>
+  // trousers, headwear choices, hat colours, and an optional vest per site
+  const KIT = {
+    mill: { pants: ['#2a3040', '#3a3a44'], hats: ['hair', 'wrap', 'hair'], hc: ['#d84a6a', '#3a8ad8', '#e0b030'] },
+    farm: { pants: ['#3a3a30', '#4a3a2a'], hats: ['cap', 'wrap', 'hair'], hc: ['#c43a2a', '#e0a020', '#2a5ac4'] },
+    mine: { pants: ['#2e3a4a', '#3a3030'], hats: ['helmet'], hc: ['#f4f4f0', '#f0c020', '#f07020'], vest: 'hivis' },
+    dock: { pants: ['#23344a', '#2a2a2a'], hats: ['beanie', 'hair', 'beanie'], hc: ['#1a2a4a', '#c43a2a', '#e0a020'], vest: 'life' },
+    plantation: { pants: ['#33302a', '#2a3040'], hats: ['helmet', 'cap', 'helmet'], hc: ['#f0c020', '#2a7a3a', '#f4f4f0'] },
+    ranch: { pants: ['#2f3a5a', '#3a3a3a'], hats: ['brim'], hc: ['#c8b080', '#5a3a22', '#e8dcc0'] }
+  };
+  function person(x, y, s, o, I) {
+    const { shirt, pants, skin, pose, hat, hc, vest } = o;
+    const arm = (p) => `<path d="M${p.map((q) => q.join(' ')).join(' L')}" fill="none" stroke="${shirt}" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M${p.map((q) => q.join(' ')).join(' L')}" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2" stroke-linecap="round" transform="translate(1.2,0)"/>`;
+    const hand = (p) => `<circle cx="${p[0]}" cy="${p[1]}" r="2.4" fill="${skin}"/><circle cx="${p[0] + 0.6}" cy="${p[1] + 0.5}" r="2.4" fill="#000" opacity=".12"/>`;
+    let la = [[-10.5, 12], [-13.2, 24], [-12.2, 34]], ra = [[10.5, 12], [13.2, 24], [12.2, 34]], board = '';
+    if (pose === 1) la = [[-10.5, 12], [-18.5, 3], [-20, -8]];
+    if (pose === 2) { la = [[-10.5, 12], [-12.5, 23], [-4.5, 27.5]]; ra = [[10.5, 12], [12.5, 23], [4.5, 26.5]]; board = '<g transform="rotate(-8)"><rect x="-6.5" y="20" width="13" height="12" rx="1" fill="#efe9d8" stroke="#7a6040" stroke-width=".9"/><path d="M-4 24h8M-4 27h6" stroke="#8a8a8a" stroke-width=".7"/></g>'; }
+    const vestSVG = vest === 'hivis' ? '<path d="M-10.6 11 L-4 7 L-3.2 35.5 L-10.2 35.5 Z M10.6 11 L4 7 L3.2 35.5 L10.2 35.5 Z" fill="#d6f23a"/><path d="M-10.3 25h7.2M3.1 25h7.2M-10.3 29.5h7.2M3.1 29.5h7.2" stroke="#eef3f6" stroke-width="1.4"/>'
+      : vest === 'life' ? '<path d="M-10.8 11 L-3 6.8 L-2.6 31 L-10.4 31 Z M10.8 11 L3 6.8 L2.6 31 L10.4 31 Z" fill="#ff6a1a"/><path d="M-10.4 21h20.8" stroke="#1a1a1a" stroke-width="1.3"/><path d="M-9.5 13l5-3" stroke="#fff" stroke-opacity=".4" stroke-width="1"/>' : '';
+    const hair = '<path d="M-6.7 -4.2 Q-7.1 -11.8 0 -11.9 Q7.1 -11.8 6.7 -4.2 Q5 -8.8 0 -8.9 Q-5 -8.8 -6.7 -4.2 Z" fill="#1d1612"/>';
+    const head = {
+      hair,
+      wrap: `<path d="M-7.1 -4.6 Q-7.4 -13.4 0 -13.4 Q7.4 -13.4 7.1 -4.6 Q3.5 -8 0 -8 Q-3.5 -8 -7.1 -4.6 Z" fill="${hc}"/><path d="M-5 -12 Q0 -9 5 -12" stroke="#000" stroke-opacity=".2" fill="none"/><circle cx="5.6" cy="-11" r="2" fill="${hc}"/>`,
+      cap: `${hair}<path d="M-6.9 -5.2 Q-6.9 -12.8 0 -12.8 Q6.9 -12.8 6.9 -5.2 Z" fill="${hc}"/><path d="M3.5 -6.2 Q9 -6.8 11.5 -5.2" stroke="${hc}" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M-6.9 -5.6 h13.8" stroke="#000" stroke-opacity=".25"/>`,
+      helmet: `<path d="M-7.4 -5.4 Q-7.4 -14 0 -14 Q7.4 -14 7.4 -5.4 Z" fill="${hc}"/><rect x="-9" y="-6.3" width="18" height="2" rx="1" fill="${hc}"/><rect x="-9" y="-5.2" width="18" height=".9" fill="#000" opacity=".2"/><path d="M0 -13.8 V-5.6" stroke="#000" stroke-opacity=".14" stroke-width="1.6"/><path d="M-5.2 -11.2 Q-3 -13 0 -13.2" stroke="#fff" stroke-opacity=".6" stroke-width="1.1" fill="none"/>`,
+      beanie: `<path d="M-6.9 -4.6 Q-7.1 -13.4 0 -13.4 Q7.1 -13.4 6.9 -4.6 Z" fill="${hc}"/><rect x="-7.2" y="-6.4" width="14.4" height="2.6" rx="1.2" fill="${hc}"/><rect x="-7.2" y="-4.6" width="14.4" height=".9" fill="#000" opacity=".25"/>`,
+      brim: `${hair}<ellipse cx="0" cy="-6.6" rx="11.5" ry="2.3" fill="${hc}"/><path d="M-5.6 -6.6 Q-5.6 -14 0 -14 Q5.6 -14 5.6 -6.6 Z" fill="${hc}"/><path d="M-5.6 -8.2 h11.2" stroke="#2a1a10" stroke-width="1.3"/><ellipse cx="0" cy="-6.2" rx="11.5" ry="1.2" fill="#000" opacity=".18"/>`
+    }[hat] || hair;
+    return `<g transform="translate(${x},${y}) scale(${s})">
+      <path d="M-8.6 34 L-7.6 56.5 L-2.4 56.5 L-0.9 39 L0.9 39 L2.4 56.5 L7.6 56.5 L8.6 34 Z" fill="${pants}"/>
+      <path d="M-8.6 34 L-7.6 56.5 L-2.4 56.5 L-0.9 39 L0.9 39 L2.4 56.5 L7.6 56.5 L8.6 34 Z" fill="url(#${I('shade')})"/>
+      <path d="M-8.8 55.6 h7 v3.2 q0 1.2 -1.3 1.2 h-6.6 q-1.2 0 -.6 -1.6 Z M1.8 55.6 h7 l.6 3.2 q.2 1.2 -1.2 1.2 h-5.9 q-1 0 -1 -1.2 Z" fill="#1c1916"/>
+      <path d="M-11.2 11 Q-11.2 6.8 -6 6.4 L6 6.4 Q11.2 6.8 11.2 11 L10.2 37 L-10.2 37 Z" fill="${shirt}"/>
+      <path d="M-11.2 11 Q-11.2 6.8 -6 6.4 L6 6.4 Q11.2 6.8 11.2 11 L10.2 37 L-10.2 37 Z" fill="url(#${I('shade')})"/>
+      <path d="M-3 6.6 L0 11 L3 6.6" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1"/>
+      <rect x="-10.2" y="34" width="20.4" height="2.6" fill="#1f1a16" opacity=".75"/>
+      ${vestSVG}${arm(la)}${arm(ra)}${board}${hand(la[2])}${hand(ra[2])}
+      <rect x="-2.7" y="1.6" width="5.4" height="6" fill="${skin}"/><rect x="-2.7" y="1.6" width="5.4" height="2.6" fill="#000" opacity=".2"/>
+      <ellipse cx="-6.2" cy="-2.6" rx="1.3" ry="2.1" fill="${skin}"/><ellipse cx="6.2" cy="-2.6" rx="1.3" ry="2.1" fill="${skin}"/>
+      <ellipse cx="0" cy="-3" rx="6.3" ry="7.7" fill="${skin}"/><ellipse cx="0" cy="-3" rx="6.3" ry="7.7" fill="url(#${I('face')})"/>
+      <g fill="#1a1410" opacity=".8"><ellipse cx="-2.4" cy="-3.4" rx=".8" ry=".7"/><ellipse cx="2.4" cy="-3.4" rx=".8" ry=".7"/></g>
+      <path d="M-3.4 -5.2 h2M1.4 -5.2 h2" stroke="#1a1410" stroke-opacity=".55" stroke-width=".7"/>
+      <path d="M0 -2.6 L-.7 .2 H.6" fill="none" stroke="#000" stroke-opacity=".22" stroke-width=".6"/><path d="M-1.8 2 q1.8 .9 3.6 0" stroke="#5a2a1a" stroke-opacity=".55" stroke-width=".7" fill="none"/>
+      ${head}
     </g>`;
   }
-  function bg(scene) {
+  // a floor point at lateral X and depth factor f (1 = bottom edge, 0 = horizon) seen from a fixed eye
+  const VP = [158, 102];
+  const fx = (X, f) => VP[0] + X * f, fy = (f, h) => VP[1] + (98 - (h || 0)) * f;
+  function bg(scene, r, I) {
+    const tex = (shape, op, k) => `<g filter="url(#${I(k || 'tex')})" style="mix-blend-mode:overlay" opacity="${op}">${shape}</g>`;
     switch (scene) {
-      case 'mill': return `<rect width="316" height="200" fill="url(#wall)"/>
-        <rect x="104" y="56" width="108" height="48" fill="#3c424c"/><g filter="url(#b1)"><rect x="112" y="60" width="24" height="16" fill="#d7e6f2"/><rect x="146" y="60" width="24" height="16" fill="#d7e6f2"/><rect x="180" y="60" width="24" height="16" fill="#d7e6f2"/></g>
-        <polygon points="0,200 316,200 212,104 104,104" fill="url(#floorg)"/><path d="M120 104 L40 200 M196 104 L276 200" stroke="#d9b23a" stroke-width="2.5" opacity=".8"/>
-        <polygon points="0,62 104,96 104,118 0,176" fill="url(#metal)"/><polygon points="316,62 212,96 212,118 316,176" fill="url(#metal)"/>
-        <g filter="url(#bl)" fill="#fffbe8"><rect x="60" y="6" width="50" height="6" rx="3"/><rect x="206" y="6" width="50" height="6" rx="3"/><rect x="96" y="30" width="34" height="4" rx="2"/><rect x="186" y="30" width="34" height="4" rx="2"/></g>`;
-      case 'farm': return `<rect width="316" height="200" fill="url(#sky)"/><g fill="#1f4a24"><circle cx="20" cy="70" r="40"/><circle cx="80" cy="60" r="44"/><circle cx="150" cy="66" r="40"/><circle cx="220" cy="58" r="46"/><circle cx="295" cy="68" r="42"/></g>
-        <g fill="#2d6b33" opacity=".85"><circle cx="50" cy="84" r="30"/><circle cx="190" cy="82" r="34"/><circle cx="270" cy="88" r="28"/></g>
-        <rect y="100" width="316" height="100" fill="url(#soilg)"/><g fill="#5a3a1c"><rect x="40" y="70" width="6" height="44"/><rect x="250" y="66" width="7" height="48"/></g><g fill="#c0782a"><ellipse cx="48" cy="96" rx="4" ry="7"/><ellipse cx="248" cy="92" rx="4" ry="7"/><ellipse cx="259" cy="100" rx="4" ry="7"/></g>`;
-      case 'mine': return `<rect width="316" height="200" fill="url(#haze)"/><polygon points="0,80 80,70 160,84 240,66 316,78 316,200 0,200" fill="#9a5a34"/><polygon points="0,120 316,110 316,200 0,200" fill="#7a4428"/><ellipse cx="200" cy="150" rx="80" ry="22" fill="#4a2a18"/><g fill="#d8cfc0"><rect x="30" y="130" width="18" height="12" rx="3"/><rect x="50" y="134" width="18" height="12" rx="3"/></g>`;
-      case 'dock': return `<rect width="316" height="110" fill="url(#seasky)"/><rect y="70" width="316" height="40" fill="#1e4a6a"/><polygon points="0,200 316,200 260,100 56,100" fill="url(#deck)"/><path d="M56 100 L0 160 M260 100 L316 160" stroke="#c9d4ff" stroke-width="2"/><g stroke="#e0e8f0" stroke-width="2"><path d="M0 120 L56 96 M316 120 L260 96"/></g><rect x="230" y="120" width="40" height="28" fill="#a05a2a"/><rect x="240" y="104" width="30" height="20" fill="#c06a32"/>`;
-      case 'plantation': return `<rect width="316" height="200" fill="url(#sky)"/><rect y="96" width="316" height="104" fill="#a8622c"/>${[20, 70, 120, 200, 250, 300].map((x, i) => `<g transform="translate(${x},${100 - (i % 3) * 4})"><rect x="-3" y="0" width="6" height="40" fill="#5a3a1c"/><path d="M0 0 C-20 -10 -30 0 -34 8 M0 0 C20 -10 30 0 34 8 M0 0 C-10 -20 -20 -22 -26 -20 M0 0 C10 -20 20 -22 26 -20" stroke="#2f7a3a" stroke-width="5" fill="none"/></g>`).join('')}`;
-      case 'ranch': return `<rect width="316" height="200" fill="url(#dusk)"/><rect y="104" width="316" height="96" fill="#6a8a3a"/><g stroke="#8a6a4a" stroke-width="3"><path d="M0 120 H316 M0 132 H316"/>${[20, 80, 140, 200, 260].map((x) => `<path d="M${x} 112 V140"/>`).join('')}</g><g fill="#3a2a20"><ellipse cx="60" cy="112" rx="14" ry="7"/><ellipse cx="270" cy="114" rx="12" ry="6"/></g>`;
+      case 'mill': {
+        let s = `<rect width="316" height="200" fill="url(#${I('wall')})"/>`;
+        for (let k = 0; k <= 8; k++) s += `<path d="M${k * 39.5} 0 L${fx((k - 4) * 40, 0.28)} ${fy(0.28, 206)}" stroke="#14171c" stroke-width="2.4" opacity=".7"/>`;
+        // back wall with bright windows
+        const bx0 = fx(-170, 0.28), bx1 = fx(170, 0.28), by0 = fy(0.28, 206), by1 = fy(0.28);
+        s += `<rect x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}" fill="#5a606a"/>`;
+        for (let k = 0; k < 4; k++) { const wx = bx0 + 6 + k * ((bx1 - bx0 - 12) / 4); s += `<rect x="${wx}" y="${by0 + 6}" width="${(bx1 - bx0 - 12) / 4 - 4}" height="12" fill="#eef6fb"/>`; }
+        s += `<g filter="url(#${I('bl')})" opacity=".8"><rect x="${bx0}" y="${by0 + 2}" width="${bx1 - bx0}" height="20" fill="#dfeef8"/></g>`;
+        // floor
+        s += `<polygon points="0,200 316,200 ${bx1},${by1} ${bx0},${by1}" fill="url(#${I('floorg')})"/>${tex(`<polygon points="0,200 316,200 ${bx1},${by1} ${bx0},${by1}" fill="#888"/>`, 0.5)}`;
+        s += `<path d="M${fx(-96, 1)} 200 L${fx(-96, 0.28)} ${by1} M${fx(96, 1)} 200 L${fx(96, 0.28)} ${by1}" stroke="#d9b23a" stroke-width="2.6" opacity=".85"/>`;
+        // ceiling lights and their reflections on the floor
+        [0.95, 0.68, 0.5, 0.38].forEach((f) => [-50, 50].forEach((X) => {
+          const lx = fx(X, f), ly = fy(f, 186), w = 44 * f;
+          s += `<rect x="${lx - w / 2}" y="${ly}" width="${w}" height="${2 + 3 * f}" rx="1.5" fill="#fffbea"/><g filter="url(#${I('bl')})"><ellipse cx="${lx}" cy="${ly + 2}" rx="${w * 0.7}" ry="${5 * f + 2}" fill="#fff6d0" opacity=".55"/><ellipse cx="${lx}" cy="${fy(f) - 8 * f}" rx="${w * 0.5}" ry="${3 * f + 1}" fill="#fff8e0" opacity=".22"/></g>`;
+        }));
+        // rows of machines along both sides, drawn back to front
+        const thread = ['#e04a4a', '#f0d040', '#4a8ae0', '#f4f4f4', '#3ac07a'];
+        for (let k = 4; k >= 0; k--) {
+          const z1 = 0.12 + k * 0.62, z2 = z1 + 0.42, f1 = 1 / (1 + z1), f2 = 1 / (1 + z2);
+          [-1, 1].forEach((side) => {
+            const xi1 = fx(side * 112, f1), xi2 = fx(side * 112, f2), xo1 = fx(side * 190, f1), xo2 = fx(side * 190, f2);
+            const yb1 = fy(f1), yb2 = fy(f2), yt1 = fy(f1, 48), yt2 = fy(f2, 48);
+            s += `<polygon points="${xi1},${yb1} ${xi2},${yb2} ${xi2},${yt2} ${xi1},${yt1}" fill="${side < 0 ? '#5d6670' : '#4e5660'}"/>`;
+            s += `<polygon points="${xi1},${yt1} ${xi2},${yt2} ${xo2},${yt2} ${xo1},${yt1}" fill="#8a949e"/>`;
+            s += `<path d="M${xi1} ${(yb1 + yt1) / 2} L${xi2} ${(yb2 + yt2) / 2}" stroke="#2a3038" stroke-width="${1.5 * f1}"/>`;
+            s += `<rect x="${Math.min(xi1, xi2) + Math.abs(xi1 - xi2) * 0.35}" y="${(yb1 * 0.25 + yt1 * 0.75)}" width="${6 * f1}" height="${4 * f1}" fill="#7CFF6B" opacity=".8"/>`;
+            for (let q = 0; q < 3; q++) { const t = (q + 0.5) / 3, cx = xi1 + (xo1 - xi1) * 0.45 + (xi2 - xi1) * t, cy = yt1 + (yt2 - yt1) * t - 3 * f1; s += `<path d="M${cx - 2.4 * f1} ${cy} L${cx} ${cy - 9 * f1} L${cx + 2.4 * f1} ${cy} Z" fill="${thread[(k + q) % thread.length]}"/>`; }
+          });
+        }
+        s += `<rect width="316" height="200" fill="url(#${I('glow')})"/>`;
+        return s;
+      }
+      case 'farm': {
+        let s = `<rect width="316" height="200" fill="url(#${I('canopysky')})"/>`;
+        let far = '', mid = '', leaves = '', litter = '';
+        for (let k = 0; k < 16; k++) far += `<circle cx="${k * 21 + r() * 10}" cy="${30 + r() * 40}" r="${24 + r() * 18}" fill="${['#7fa86a', '#8ab474', '#6e985c'][k % 3]}"/>`;
+        for (let k = 0; k < 11; k++) mid += `<circle cx="${k * 31 + r() * 14}" cy="${8 + r() * 34}" r="${26 + r() * 16}" fill="${['#2f5a2a', '#3a6a30', '#284e24'][k % 3]}"/>`;
+        s += `<g filter="url(#${I('soft')})" opacity=".95">${far}</g><g filter="url(#${I('leaf')})">${mid}</g>${tex(`<rect width="316" height="80" fill="#888"/>`, 0.35, 'tex2')}`;
+        s += `<g filter="url(#${I('bl')})" opacity=".18" fill="#fffbe0"><polygon points="70,0 96,0 150,120 110,120"/><polygon points="200,0 216,0 250,110 226,110"/></g>`;
+        // ground: leaf litter with a trodden path
+        s += `<rect y="96" width="316" height="104" fill="url(#${I('soilg')})"/>${tex('<rect y="96" width="316" height="104" fill="#888"/>', 0.7)}`;
+        s += `<polygon points="120,200 210,200 170,98 150,98" fill="#8a6a44" opacity=".35"/>`;
+        for (let k = 0; k < 90; k++) { const f = 0.1 + r() * 0.9, x = r() * 316, y = 96 + f * 104; litter += `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(1 + 3 * f).toFixed(1)}" ry="${(0.5 + 1.2 * f).toFixed(1)}" transform="rotate(${(r() * 180).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${['#7a4a22', '#a86a2a', '#5a3a1a', '#c08a3a'][k % 4]}" opacity=".8"/>`; }
+        s += litter;
+        // trunks: tall shade trees behind, cocoa trees in front with pods on the trunk
+        [[14, 8, 102, '#3e2a1c'], [104, 5, 99, '#4a3220'], [196, 6, 100, '#43301e'], [296, 9, 104, '#3a281a']].forEach(([x, w, yb, c]) => { s += `<rect x="${x}" y="0" width="${w}" height="${yb}" fill="${c}"/><rect x="${x}" y="0" width="${w * 0.35}" height="${yb}" fill="#fff" opacity=".08"/>`; });
+        [[44, 6, 116], [252, 7, 118]].forEach(([x, w, yb]) => {
+          s += `<path d="M${x} ${yb} L${x + 1} 58 L${x - 10} 40 M${x + 1} 64 L${x + 14} 44" stroke="#5a3e26" stroke-width="${w}" stroke-linecap="round" fill="none"/><path d="M${x - 1.5} ${yb} L${x - 0.5} 60" stroke="#8a6a4a" stroke-width="1.6" opacity=".5"/>`;
+          [[-4, 84, '#d8a02a'], [5, 92, '#c0602a'], [-3, 100, '#e0b830'], [6, 76, '#a8402a']].forEach(([dx, py, pc]) => { s += `<g transform="translate(${x + dx},${py}) rotate(${dx > 0 ? -12 : 12})"><ellipse rx="3.4" ry="6.6" fill="${pc}"/><path d="M-1.2 -6 V6 M1.2 -6 V6" stroke="#000" stroke-opacity=".18" stroke-width=".7"/><ellipse cx="-1.2" cy="-2" rx="1" ry="3" fill="#fff" opacity=".25"/></g>`; });
+          for (let q = 0; q < 16; q++) { const a = r() * Math.PI * 2, d = 8 + r() * 20, lx = x + Math.cos(a) * d * 1.3, ly = 46 + Math.sin(a) * d * 0.7; leaves += `<ellipse cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" rx="7" ry="2.4" transform="rotate(${(a * 57).toFixed(0)} ${lx.toFixed(1)} ${ly.toFixed(1)})" fill="${['#3e7a34', '#5b9a44', '#2f6a2a', '#9a4a2a'][q % 4]}"/>`; }
+        });
+        return s + leaves + `<rect width="316" height="200" fill="url(#${I('warm')})"/>`;
+      }
+      case 'mine': {
+        let s = `<rect width="316" height="200" fill="url(#${I('haze')})"/><circle cx="262" cy="20" r="46" fill="url(#${I('sun')})"/>`;
+        s += `<polygon points="0,74 50,64 110,72 170,58 230,66 280,56 316,62 316,96 0,96" fill="#c9a888" opacity=".8"/><polygon points="0,86 70,76 140,86 200,74 260,82 316,76 316,104 0,104" fill="#b07a52"/>`;
+        s += `<rect y="100" width="316" height="100" fill="url(#${I('earth')})"/>${tex('<rect y="94" width="316" height="106" fill="#888"/>', 0.8)}`;
+        // terraced pit with a muddy pool at the bottom
+        [[206, 150, 112, 36, '#8a4a2a'], [206, 152, 94, 30, '#a0582f'], [206, 154, 76, 24, '#7a3e22'], [206, 156, 58, 18, '#94502c'], [206, 158, 40, 12, '#6a3420'], [206, 159, 24, 7, '#4a5a48']].forEach(([cx, cy, rx, ry, c]) => { s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}"/><path d="M${cx - rx} ${cy} A${rx} ${ry} 0 0 0 ${cx + rx} ${cy}" stroke="#000" stroke-opacity=".15" fill="none"/>`; });
+        s += `<ellipse cx="200" cy="157" rx="10" ry="2" fill="#a8c0c0" opacity=".5"/>`;
+        // tarps, sacks, a shovel and small hand-dug holes
+        s += `<polygon points="10,112 52,104 66,122 18,130" fill="#2a6ad8"/><polygon points="10,112 52,104 56,110 14,118" fill="#6aa0f0" opacity=".7"/><path d="M52 104 L52 92 M10 112 L10 100" stroke="#5a3a22" stroke-width="2"/>`;
+        [[24, 134], [36, 136], [30, 128], [276, 116], [288, 118]].forEach(([x, y]) => { s += `<g transform="translate(${x},${y})"><path d="M-6 6 Q-7 -4 0 -6 Q7 -4 6 6 Z" fill="#e8e2d4"/><path d="M-6 6 Q-7 -4 0 -6 Q7 -4 6 6 Z" fill="url(#${I('shade')})"/><path d="M-2 -5 L2 -5" stroke="#8a7a5a"/></g>`; });
+        s += `<path d="M298 96 L284 140" stroke="#6a4a2a" stroke-width="2"/><path d="M280 138 l6 4 l-2 4 l-7 -3 Z" fill="#8a9098"/>`;
+        [[92, 186], [140, 176], [40, 170]].forEach(([x, y]) => { s += `<ellipse cx="${x}" cy="${y}" rx="11" ry="3.4" fill="#3a1e10"/><ellipse cx="${x}" cy="${y - 1}" rx="13" ry="4" fill="none" stroke="#c08a5a" stroke-opacity=".6"/>`; });
+        return s + `<rect width="316" height="200" fill="url(#${I('dust')})"/>`;
+      }
+      case 'dock': {
+        let s = `<rect width="316" height="110" fill="url(#${I('seasky')})"/><g filter="url(#${I('soft')})" fill="#fff" opacity=".85"><ellipse cx="60" cy="22" rx="40" ry="9"/><ellipse cx="90" cy="18" rx="26" ry="8"/><ellipse cx="250" cy="30" rx="44" ry="8"/></g>`;
+        s += `<rect y="66" width="316" height="40" fill="url(#${I('sea')})"/>`;
+        for (let k = 0; k < 40; k++) { const y = 68 + r() * 36, x = r() * 316, w = 4 + (y - 66) * 0.35; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} h${w.toFixed(1)}" stroke="#cfe8f6" stroke-opacity="${(0.25 + r() * 0.35).toFixed(2)}" stroke-width=".9"/>`; }
+        s += `<path d="M232 70 l8 -3 l6 3 Z" fill="#7a8a9a"/>`;
+        // wheelhouse at the back of the deck
+        s += `<rect x="86" y="44" width="144" height="60" fill="#e4e8ee"/><rect x="86" y="44" width="144" height="60" fill="url(#${I('shade')})"/><rect x="80" y="38" width="156" height="7" fill="#c43a2a"/><g fill="#1e3a5a"><rect x="96" y="50" width="22" height="12"/><rect x="198" y="50" width="22" height="12"/></g><rect x="96" y="50" width="22" height="5" fill="#9ac8e8" opacity=".5"/><rect x="198" y="50" width="22" height="5" fill="#9ac8e8" opacity=".5"/>`;
+        // wet deck planks converging to the horizon
+        s += `<polygon points="0,200 316,200 262,104 54,104" fill="url(#${I('deck')})"/>`;
+        for (let k = 1; k < 12; k++) { const xb = k * 316 / 12, xt = 54 + k * 208 / 12; s += `<path d="M${xb} 200 L${xt} 104" stroke="#2a2e34" stroke-opacity=".45" stroke-width=".9"/>`; }
+        s += `${tex('<polygon points="0,200 316,200 262,104 54,104" fill="#888"/>', 0.55)}<ellipse cx="160" cy="170" rx="90" ry="14" fill="#fff" opacity=".1"/>`;
+        s += `<g stroke="#e0e8f0" stroke-width="2.2"><path d="M54 104 L0 156 M54 92 L0 140 M262 104 L316 156 M262 92 L316 140"/></g><g stroke="#c8d0d8" stroke-width="2.4">${[0, 1, 2, 3].map((k) => { const t = k / 3, xl = 54 - 54 * t, yl = 92 + 48 * t; return `<path d="M${xl} ${yl} V${yl + 14 + 8 * t}"/><path d="M${316 - xl} ${yl} V${yl + 14 + 8 * t}"/>`; }).join('')}</g>`;
+        // fish crates, buoys, a coiled rope and a net pile
+        [[258, 150], [282, 150], [270, 136]].forEach(([x, y]) => { s += `<g transform="translate(${x},${y})"><rect x="-12" y="-8" width="24" height="15" fill="#2a6ac8"/><path d="M-12 -3 h24 M-12 2 h24 M-4 -8 v15 M4 -8 v15" stroke="#1a4a98" stroke-width="1"/><rect x="-12" y="-8" width="24" height="3" fill="#6aa0f0"/></g>`; });
+        s += `<circle cx="244" cy="120" r="6" fill="#ff6a1a"/><circle cx="242" cy="118" r="2" fill="#fff" opacity=".5"/><circle cx="72" cy="118" r="5" fill="#ff6a1a"/>`;
+        s += `<g fill="none" stroke="#c8a060" stroke-width="1.6"><ellipse cx="34" cy="178" rx="20" ry="7"/><ellipse cx="34" cy="177" rx="14" ry="4.6"/><ellipse cx="34" cy="176.5" rx="8" ry="2.6"/></g>`;
+        s += `<path d="M60 128 Q74 112 96 120 Q104 132 84 136 Q66 138 60 128 Z" fill="#2f7a5a"/><path d="M64 126 L92 132 M68 120 L84 134 M78 116 L76 136" stroke="#1a4a34" stroke-width=".8"/>`;
+        return s;
+      }
+      case 'plantation': {
+        let s = `<rect width="316" height="200" fill="url(#${I('sky')})"/><rect y="98" width="316" height="102" fill="url(#${I('earth')})"/>${tex('<rect y="98" width="316" height="102" fill="#888"/>', 0.7)}`;
+        for (let k = 0; k < 50; k++) { const f = 0.15 + r() * 0.85, x = r() * 316, y = 98 + f * 100; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(8 * f).toFixed(1)} ${(-2 * f).toFixed(1)}" stroke="${['#6a7a2a', '#8a6a2a', '#4a5a22'][k % 3]}" stroke-width="${(1 + f).toFixed(1)}" stroke-dasharray="1 .8"/>`; }
+        const palm = (X, f) => {
+          const x = fx(X, f), yb = fy(f), h = 118 * f, w = 6.5 * f + 1;
+          let p = `<path d="M${x} ${yb} Q${x + 3 * f} ${yb - h / 2} ${x} ${yb - h}" stroke="url(#${I('trunk')})" stroke-width="${w}" fill="none"/><path d="M${x} ${yb} Q${x + 3 * f} ${yb - h / 2} ${x} ${yb - h}" stroke="#2a1a10" stroke-width="${w}" stroke-dasharray="${(1.2 * f).toFixed(2)} ${(2.4 * f).toFixed(2)}" stroke-opacity=".4" fill="none"/>`;
+          for (let q = 0; q < 10; q++) {
+            const a = -Math.PI / 2 + (q - 4.5) * 0.36, len = (34 + (q % 3) * 6) * f, ex = x + Math.cos(a) * len * 1.5, ey = yb - h + Math.sin(a) * len * 0.5 + len * 0.55, cx = x + Math.cos(a) * len * 0.8, cy = yb - h + Math.sin(a) * len * 0.9;
+            p += `<path d="M${x} ${yb - h} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${q % 2 ? '#2f6a2a' : '#3e7a32'}" stroke-width="${(8 * f).toFixed(1)}" stroke-dasharray="${(0.8 * f + 0.3).toFixed(2)} ${(0.9 * f + 0.3).toFixed(2)}" fill="none"/><path d="M${x} ${yb - h} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="#1e4a1c" stroke-width="${(0.9 * f).toFixed(2)}" fill="none"/>`;
+          }
+          return p + `<circle cx="${x - 2 * f}" cy="${yb - h + 5 * f}" r="${3.6 * f}" fill="#8a2a14"/><circle cx="${x + 2.4 * f}" cy="${yb - h + 6 * f}" r="${3 * f}" fill="#c04a1a"/>`;
+        };
+        [0.3, 0.42, 0.58, 0.8, 1.06].forEach((f, k) => {
+          s += [-150, -95, 95, 150].map((X) => palm(X + (k % 2) * 12, f)).join('');
+          if (k < 2) s += `<rect width="316" height="${fy(f)}" fill="url(#${I('sky')})" opacity=".28"/>`;
+        });
+        return s + `<rect width="316" height="200" fill="url(#${I('warm')})"/>`;
+      }
+      case 'ranch': {
+        let s = `<rect width="316" height="200" fill="url(#${I('dusk')})"/><circle cx="252" cy="92" r="60" fill="url(#${I('sun')})"/>`;
+        let trees = ''; for (let k = 0; k < 26; k++) trees += `<circle cx="${k * 12.5 + r() * 6}" cy="${98 + r() * 4}" r="${5 + r() * 6}"/>`;
+        s += `<g fill="#3a4a3a" filter="url(#${I('soft')})" opacity=".85">${trees}</g>`;
+        s += `<rect y="100" width="316" height="100" fill="url(#${I('grass')})"/>${tex('<rect y="100" width="316" height="100" fill="#888"/>', 0.75)}`;
+        for (let k = 0; k < 120; k++) { const f = 0.2 + r() * 0.8, x = r() * 316, y = 100 + f * 100; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${((r() - 0.5) * 2).toFixed(1)} ${(-5 * f).toFixed(1)}" stroke="${['#8ab04a', '#5a7a2a', '#a8c060'][k % 3]}" stroke-width=".8" opacity=".7"/>`; }
+        // white Nelore cattle with a hump, at mid distance
+        [[52, 116, 0.8, 1], [96, 110, 0.6, -1], [228, 114, 0.7, 1], [276, 120, 0.9, -1]].forEach(([x, y, k, d]) => {
+          s += `<g transform="translate(${x},${y}) scale(${k * d},${k})"><ellipse cx="0" cy="8" rx="15" ry="2.4" fill="#000" opacity=".25"/><path d="M-12 -6 Q-12 -12 -4 -12 Q-2 -16 3 -12 L10 -11 Q14 -10 13 -4 L12 2 L-12 2 Z" fill="#e8e4dc"/><path d="M-12 -6 Q-12 -12 -4 -12 Q-2 -16 3 -12 L10 -11 Q14 -10 13 -4 L12 2 L-12 2 Z" fill="url(#${I('shade')})"/><path d="M-10 1v7M-6 2v6M7 2v6M11 1v7" stroke="#5a5048" stroke-width="2"/><path d="M12 -10 l7 2 l1 6 l-5 1 Z" fill="#d8d2c8"/><path d="M14 -9 l-2 -3" stroke="#3a3028" stroke-width="1"/><path d="M17 -8 l3 2" stroke="#b8b0a4" stroke-width="2"/><path d="M-12 -5 q-3 4 -2 9" stroke="#8a8278" stroke-width="1" fill="none"/></g>`;
+        });
+        // fence running back towards the horizon
+        s += `<g stroke="#6a4a2e" stroke-width="2.6" stroke-linecap="round">`;
+        for (let k = 0; k < 7; k++) { const f = 1.05 - k * 0.12, x = fx(-150, f), y = fy(f); s += `<path d="M${x} ${y} V${y - 26 * f}"/>`; }
+        s += `</g><path d="M${fx(-150, 1.05)} ${fy(1.05) - 22} L${fx(-150, 0.33)} ${fy(0.33) - 7} M${fx(-150, 1.05)} ${fy(1.05) - 12} L${fx(-150, 0.33)} ${fy(0.33) - 4}" stroke="#8a6a46" stroke-width="1.8"/>`;
+        return s + `<rect width="316" height="200" fill="url(#${I('warm')})"/>`;
+      }
       default: return '';
     }
   }
-  const SIGNPOS = { mill: [124, 82], farm: [110, 104], mine: [120, 92], dock: [110, 82], plantation: [110, 110], ranch: [120, 92] };
+  // signs sit on a wall or on posts, above head height
+  const SIGNPOS = { mill: [124, 70], farm: [104, 74], mine: [112, 74], dock: [120, 72], plantation: [110, 76], ranch: [120, 82] };
   DD.makePhoto = (scene, card, signs, seed) => {
     const r = rng(seed);
-    const uni = UNI[scene] || UNI.mill;
+    const pid = 'ph' + (seed >>> 0).toString(36), I = (n) => pid + n;
+    const uni = UNI[scene] || UNI.mill, kit = KIT[scene] || KIT.mill;
     const outdoor = scene !== 'mill';
-    const fake = !card.real;
     const tells = [];
     const spots = [[70, 128, 1.05], [158, 104, 0.78], [246, 130, 1.0]];
     let people = '';
     const clone = card.tells.includes('clone');
-    const pose0 = Math.floor(r() * 3), skin0 = DD.pick(SKIN);
+    const look = (i) => ({ pose: Math.floor(r() * 3), skin: SKIN[(i * 2 + Math.floor(r() * 5)) % SKIN.length], shirt: uni[i % uni.length], pants: kit.pants[i % kit.pants.length], hat: kit.hats[i % kit.hats.length], hc: kit.hc[(i + Math.floor(r() * 3)) % kit.hc.length], vest: kit.vest });
+    const first = look(0);
     spots.forEach(([x, y, s], i) => {
       const scale = clone ? 1.0 : s;
-      const pose = clone ? pose0 : (pose0 + i) % 3;
-      const skin = clone ? skin0 : SKIN[(i * 2 + Math.floor(r() * 5)) % SKIN.length];
-      const u = clone ? uni[0] : uni[i % uni.length];
+      const o = clone ? first : Object.assign(look(i), { pose: (first.pose + i) % 3 });
       if (outdoor) {
         const wrong = card.tells.includes('shadow') && i === 2;
         const dx = wrong ? -18 : 14;
-        people += `<ellipse cx="${x + dx * scale}" cy="${y + 60 * scale}" rx="${(wrong ? 22 : 16) * scale}" ry="${4 * scale}" fill="#000" opacity=".35"/>`;
+        people += `<ellipse cx="${x + dx * scale}" cy="${y + 60 * scale}" rx="${(wrong ? 22 : 16) * scale}" ry="${4 * scale}" fill="#000" opacity=".35" filter="url(#${I('b1')})"/>`;
         if (wrong) tells.push({ x: x + dx, y: y + 58, label: 'Shadow points the wrong way' });
       }
-      people += person(x, y, scale, u, skin, pose);
+      people += `<ellipse cx="${x}" cy="${y + 59.5 * scale}" rx="${9 * scale}" ry="${2 * scale}" fill="#000" opacity=".4"/>`;
+      people += person(x, y, scale, o, I);
     });
     if (clone) { tells.push({ x: 158, y: 92, label: 'Same person copied 3 times' }); tells.push({ x: 70, y: 118, label: 'Same size at different distances' }); }
     const garbled = card.tells.includes('sign');
-    const sp = SIGNPOS[scene] || [120, 90];
+    const sp = SIGNPOS[scene] || [120, 76];
     const signTxt = garbled ? signs[1] : signs[0];
-    const sign = `<rect x="${sp[0]}" y="${sp[1] - 10}" width="76" height="13" fill="#e6c34a"/><text x="${sp[0] + 38}" y="${sp[1] - 0.5}" text-anchor="middle" fill="#2a2a2a" font-family="Arial" font-size="7" font-weight="700">${DD.esc(signTxt)}</text>`;
-    if (garbled) tells.push({ x: sp[0] + 38, y: sp[1] - 4, label: 'Garbled sign text' });
-    const svg = `<svg width="316" height="200" viewBox="0 0 316 200" role="img" aria-label="Audit photo: ${DD.esc(card.claim)}">
+    const sw = Math.max(64, signTxt.length * 4.15 + 12), scx = sp[0] + 38, sx = scx - sw / 2;
+    const posts = outdoor && scene !== 'dock' ? `<path d="M${sx + 6} ${sp[1] + 3} V${sp[1] + 30} M${sx + sw - 6} ${sp[1] + 3} V${sp[1] + 30}" stroke="#5a4632" stroke-width="2.2"/>` : '';
+    const sign = `${posts}<rect x="${sx + 1}" y="${sp[1] - 9}" width="${sw}" height="14" fill="#000" opacity=".3"/><rect x="${sx}" y="${sp[1] - 10}" width="${sw}" height="14" rx="1" fill="#e6c34a" stroke="#8a6a1a" stroke-width=".6"/><text x="${scx}" y="${sp[1] - 0.5}" text-anchor="middle" fill="#2a2418" font-family="Arial, Helvetica, sans-serif" font-size="7" font-weight="700">${DD.esc(signTxt)}</text>`;
+    if (garbled) tells.push({ x: scx, y: sp[1] - 4, label: 'Garbled sign text' });
+    const lg = (id, a, b, c) => `<linearGradient id="${I(id)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/>${c ? `<stop offset=".55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/>` : `<stop offset="1" stop-color="${b}"/>`}</linearGradient>`;
+    const svg = `<svg width="316" height="200" viewBox="0 0 316 200" role="img" aria-label="Audit photo: ${DD.esc(card.claim || '')}" style="display:block;filter:contrast(1.06) saturate(1.08)">
       <defs>
-        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1d24"/><stop offset="1" stop-color="#4a505b"/></linearGradient>
-        <linearGradient id="floorg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b6f74"/><stop offset="1" stop-color="#26282c"/></linearGradient>
-        <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9aa3ad"/><stop offset=".5" stop-color="#5b636d"/><stop offset="1" stop-color="#2a2f36"/></linearGradient>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc8e8"/><stop offset="1" stop-color="#e8f0e0"/></linearGradient>
-        <linearGradient id="soilg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a5a32"/><stop offset="1" stop-color="#3e3220"/></linearGradient>
-        <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c8a8"/><stop offset="1" stop-color="#e8d8b8"/></linearGradient>
-        <linearGradient id="seasky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ab0d8"/><stop offset="1" stop-color="#cfe4f2"/></linearGradient>
-        <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8f96"/><stop offset="1" stop-color="#3a3e44"/></linearGradient>
-        <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2a07a"/><stop offset="1" stop-color="#f8d8a8"/></linearGradient>
-        <linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"/><stop offset=".6" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
-        <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>
-        <filter id="bl"><feGaussianBlur stdDeviation="3"/></filter><filter id="b1"><feGaussianBlur stdDeviation=".9"/></filter>
-        <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="${seed % 97}"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .2 0"/></filter>
+        ${lg('wall', '#14171d', '#3c424c', '#4c525c')}${lg('floorg', '#7a7e84', '#3a3d42', '#202226')}${lg('sky', '#8cc0e8', '#e6eee0')}${lg('canopysky', '#d8ead0', '#a8c890')}
+        ${lg('soilg', '#7a5a32', '#4e3820', '#3a2818')}${lg('haze', '#dccaa6', '#efe0c0')}${lg('earth', '#b06a3a', '#8a4a26', '#6a3820')}${lg('seasky', '#6aa4d4', '#d4e6f2')}
+        ${lg('sea', '#3a7a9a', '#1a4a6a')}${lg('deck', '#9a9ea4', '#5a5e64', '#34373c')}${lg('dusk', '#e8906a', '#f4c48e', '#f8dcae')}${lg('grass', '#8aa84a', '#5a7a2e', '#3e5a20')}
+        ${lg('dust', 'rgba(240,220,190,0)', 'rgba(240,220,190,.22)')}
+        <linearGradient id="${I('trunk')}" x1="0" x2="1"><stop offset="0" stop-color="#3a2a1a"/><stop offset=".4" stop-color="#6a5038"/><stop offset="1" stop-color="#2a1e14"/></linearGradient>
+        <linearGradient id="${I('shade')}" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></linearGradient>
+        <radialGradient id="${I('face')}" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+        <radialGradient id="${I('sun')}"><stop offset="0" stop-color="#fff8e0" stop-opacity=".95"/><stop offset=".35" stop-color="#fff0c8" stop-opacity=".45"/><stop offset="1" stop-color="#fff0c8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="${I('glow')}" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#fff6dc" stop-opacity=".16"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${I('warm')}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd890" stop-opacity=".14"/><stop offset=".5" stop-color="#ffd890" stop-opacity="0"/><stop offset="1" stop-color="#402010" stop-opacity=".12"/></linearGradient>
+        <radialGradient id="${I('vig')}" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+        <filter id="${I('bl')}" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+        <filter id="${I('b1')}" x="-20%" y="-100%" width="140%" height="300%"><feGaussianBlur stdDeviation="1.2"/></filter>
+        <filter id="${I('soft')}" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="1.4"/></filter>
+        <filter id="${I('leaf')}" x="-10%" y="-10%" width="120%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="${seed % 53}"/><feDisplacementMap in="SourceGraphic" scale="10" xChannelSelector="R" yChannelSelector="G"/></filter>
+        <filter id="${I('tex')}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="${seed % 89}"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+        <filter id="${I('tex2')}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="3" seed="${seed % 71}"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+        <filter id="${I('grain')}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="${seed % 97}"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .16 0"/></filter>
       </defs>
-      ${bg(scene)}${sign}${people}
-      <rect width="316" height="200" filter="url(#grain)"/><rect width="316" height="200" fill="url(#vig)"/>
+      ${bg(scene, r, I)}${sign}${people}
+      <rect width="316" height="200" filter="url(#${I('grain')})"/><rect width="316" height="200" fill="url(#${I('vig')})"/>
     </svg>`;
-    void fake;
     return { svg, tells };
   };
 })();

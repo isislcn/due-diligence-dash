@@ -168,6 +168,23 @@ DD.screens.stage2 = {
       steps: ['Sensor readings float up, slowly at first, then faster.', 'Swipe through <b style="color:#FF8ACB">tampered or impossible</b> ones (seal opened, extra tonnes).', 'Leave clean ones and grey <b>NO SIGNAL</b> chips alone.'],
       tip: 'Keyboard: press the number shown on a chip to slice it.' });
     if (!root.isConnected) return;
+    // screen guide: what the map, the chips and the panels mean, before the wave starts
+    await DD.screenGuide(root, {
+      label: 'Sensor readings fly up from the shipment route. Swipe through tampered or impossible ones. Leave clean readings and grey no-signal chips. The budget buys re-checks.',
+      foot: { x: pl.offsetLeft + pl.offsetWidth / 2, y: pl.offsetTop + pl.offsetHeight - 80 },
+      html: (R, tag, box) => {
+        const p = R(pl), budEl = root.querySelector('#bud').closest('.glass'), bud = R(budEl), wc = R(budEl.nextElementSibling), tm = R('#hud-time-l');
+        return `${tag(p.x + 330, p.y + 196, 'THE SHIPMENT ROUTE<br><small>sensor readings fly up from here</small>', '#7CFF6B', 'up')}
+        <div class="gchips" style="left:${p.x + p.w / 2}px;top:${p.y + 26}px">
+          <div class="gchip" style="--c:#FF2E9A"><span>SEAL OPENED · 03:12</span><b>✂ SWIPE IT</b></div>
+          <div class="gchip" style="--c:#2EF2FF"><span>TEMP 4 °C · NORMAL</span><b>LEAVE IT</b></div>
+          <div class="gchip" style="--c:#8A93B8"><span>NO SIGNAL…</span><b>LEAVE IT · NOT GUILT</b></div></div>
+        ${box(bud, '#FFC23D')}${tag(bud.x + bud.w / 2, bud.y - 30, 'SPEND TO RE-CHECK A READING', '#FFC23D')}
+        ${box(wc, '#FF8ACB')}${tag(wc.x + wc.w / 2, wc.y - 30, 'THIS ROUND\'S TWIST', '#FF8ACB')}
+        ${tag(tm.x - 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}`;
+      }
+    });
+    if (!root.isConnected) return;
     const T = DUR * (isFinite(DD.timerMult()) ? DD.timerMult() : 1);
     const practice = DD.practice(); let spawned = 0;
     this.stop = DD.loop((dt) => {
@@ -228,7 +245,7 @@ DD.landParcels = (sea) => {
    hexes = which land parcels (see DD.landParcels); different per pack so scenes sit in different places. */
 DD.GROUNDS = {
   cocoa: { hexes: [0, 3, 6], fill: '#2F6A2A', pattern: 'canopy', props: [['cocoaTree', 3]], movers: [['farmer', 1, 9]] },
-  cotton: { hexes: [1, 6, 8, 11], fill: '#5A4632', pattern: 'rows', props: [['cottonBush', 3]], movers: [['harvester', 1, 14]] },
+  cotton: { hexes: [1, 6, 8, 11], skip: [3], fill: '#5A4632', pattern: 'rows', props: [['cottonBush', 3]], movers: [['harvester', 1, 14]] },
   battery: { hexes: [2, 5, 7], fill: '#6A4A30', pattern: 'terraces', props: [['excavator', 1]], movers: [['dumpTruck', 2, 15]] },
   seafood: { hexes: [1, 5, 7], fill: '#0E5A7A', pattern: 'net', props: [['buoy', 3]], movers: [['fishBoat', 1, 12]] },
   palm: { hexes: [0, 3, 5, 6], fill: '#2E5A2A', pattern: 'grid', props: [['palmTree', 3]], movers: [['worker', 1, 9]] },
@@ -243,6 +260,7 @@ DD.landDeco = (pack, sea, calm, lane, ground) => {
   if (!lane) s += `<path d="M0 200 C 150 222, 300 160, ${sea ? '590 190' : '1030 210'}" stroke="rgba(201,212,255,.16)" stroke-width="3" fill="none"/><path d="M250 0 C 262 150, 200 300, 120 440" stroke="rgba(201,212,255,.16)" stroke-width="3" fill="none"/>`;
   if (!sea) s += '<path d="M600 250 L 1030 340" stroke="rgba(201,212,255,.16)" stroke-width="3" fill="none"/>';
   DD.landParcels(sea).forEach(([x, y], i) => {
+    if (ground && ground.skip && ground.skip.includes(i)) return; // left empty so it does not crowd a field
     if (ground && ground.hexes.includes(i)) {
       s += `<polygon points="${hex(x, y, 58)}" fill="${ground.fill}" fill-opacity=".42" stroke="${c1}" stroke-opacity=".5" stroke-width="2"/>`;
       const P = ground.pattern;
@@ -280,9 +298,14 @@ DD.landProps = (pl, pack, sea, routeEl, lane, landIcon, ground) => {
   layer.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:2';
   const parcels = DD.landParcels(sea), gh = ground ? ground.hexes : [];
   let html = '';
-  // floating pack icons on every other parcel that has no themed ground
-  parcels.map((p, i) => i).filter((i) => !gh.includes(i)).forEach((i, k) => {
-    if (k % 2) return;
+  // floating pack icons on every other parcel that has no themed ground; parcel 6 sits under the
+  // middle route label, so its icon moves to the last free parcel instead
+  const skip = (ground && ground.skip) || [];
+  const free = parcels.map((p, i) => i).filter((i) => !gh.includes(i) && !skip.includes(i));
+  const iconAt = free.filter((i) => i !== 6).filter((i, k) => k % 2 === 0);
+  const last = free.filter((i) => i !== 6).pop();
+  if (free.includes(6) && last !== undefined && !iconAt.includes(last)) iconAt.push(last);
+  iconAt.forEach((i) => {
     const [x, y] = parcels[i];
     const p = DD.mapProject(x, y), w = Math.round(40 * p.f), h = Math.round(35 * p.f), lift = Math.round(16 * p.f);
     html += `<div style="position:absolute;left:${p.x.toFixed(1)}px;top:${p.y.toFixed(1)}px">

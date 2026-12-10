@@ -12,13 +12,13 @@ DD.screens.stage4 = {
     <div id="wild" style="position:relative;overflow:hidden;height:26px;background:rgba(255,194,61,.12);border-top:1px solid #FFC23D;border-bottom:1px solid #FFC23D;display:flex;align-items:center">
       <span class="orb" style="position:relative;z-index:1;flex-shrink:0;font-size:10px;font-weight:700;color:#0D0A30;background:#FFC23D;padding:6px 10px">WILDCARD</span>
       <span id="wtxt" class="orb" style="font-size:10px;color:#FFE08A;padding-left:16px;white-space:nowrap"></span></div>
-    <div style="display:flex;gap:14px;flex-grow:1;min-height:0">
-      <div class="play" id="dos" style="position:relative;flex-grow:1;display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;padding:4px"></div>
-      <div style="position:relative;width:220px;display:flex;flex-direction:column;gap:8px">
-        <span class="orb" style="align-self:flex-end;font-size:9px;font-weight:700;letter-spacing:1px;color:#0D0A30;background:#FF8ACB;padding:4px 8px;border-radius:10px;box-shadow:0 0 12px #FF8ACB" id="holdhint">${DD.settings.tap ? '▼ CLICK TO STAMP' : '▼ HOLD TO STAMP'}</span>
-        <button class="btn lime" data-dec="release" style="display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:12px"><svg width="26" height="26" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="rgba(124,255,107,.3)" stroke-width="3"/><circle class="ring" cx="22" cy="22" r="20" fill="none" stroke="#7CFF6B" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126" transform="rotate(-90 22 22)"/></svg>RELEASE<span class="kbd">R</span></button>
+    <div style="position:relative;display:flex;flex-grow:1;min-height:0">
+      <div class="play" id="dos" style="position:relative;flex-grow:1;display:grid;grid-template-columns:1fr 232px 1fr;grid-template-rows:auto auto auto;align-content:center;gap:14px 18px;padding:4px"></div>
+      <div id="deskc" style="position:absolute;left:50%;top:0;bottom:0;transform:translateX(-50%);width:224px;display:flex;flex-direction:column;justify-content:center;gap:8px;z-index:3">
+        <span class="orb" style="align-self:center;font-size:9px;font-weight:700;letter-spacing:1px;color:#0D0A30;background:#FF8ACB;padding:4px 8px;border-radius:10px;box-shadow:0 0 12px #FF8ACB" id="holdhint">${DD.settings.tap ? '▼ CLICK TO STAMP' : '▼ HOLD TO STAMP'}</span>
+        <button class="btn lime" data-dec="release" style="display:flex;align-items:center;gap:10px;padding:14px 14px;font-size:15px;justify-content:center"><svg width="34" height="34" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="rgba(124,255,107,.3)" stroke-width="3"/><circle class="ring" cx="22" cy="22" r="20" fill="none" stroke="#7CFF6B" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126" transform="rotate(-90 22 22)"/></svg>RELEASE<span class="kbd">R</span></button>
         ${analyst ? `<button class="btn amber" data-dec="conditional" style="display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:10px"><svg width="26" height="26" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="rgba(255,194,61,.3)" stroke-width="3"/><circle class="ring" cx="22" cy="22" r="20" fill="none" stroke="#FFC23D" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126" transform="rotate(-90 22 22)"/></svg>CONDITIONAL RELEASE<span class="kbd">C</span></button>` : ''}
-        <button class="btn pink" data-dec="detain" style="display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:12px"><svg width="26" height="26" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="rgba(255,46,154,.3)" stroke-width="3"/><circle class="ring" cx="22" cy="22" r="20" fill="none" stroke="#FF2E9A" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126" transform="rotate(-90 22 22)"/></svg>DETAIN<span class="kbd">D</span></button>
+        <button class="btn pink" data-dec="detain" style="display:flex;align-items:center;gap:10px;padding:14px 14px;font-size:15px;justify-content:center"><svg width="34" height="34" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="none" stroke="rgba(255,46,154,.3)" stroke-width="3"/><circle class="ring" cx="22" cy="22" r="20" fill="none" stroke="#FF2E9A" stroke-width="3" stroke-dasharray="126" stroke-dashoffset="126" transform="rotate(-90 22 22)"/></svg>DETAIN<span class="kbd">D</span></button>
         <button class="btn" data-more style="padding:9px 12px;font-size:10px;display:flex;justify-content:space-between"><span>MORE EVIDENCE<span class="kbd">E</span></span><span style="color:var(--amber)">−$300</span></button>
         <div class="glass" style="padding:8px 10px;display:flex;flex-direction:column;gap:6px;border-color:rgba(161,92,255,.6)">
           <span class="lbl" style="color:var(--violet);font-size:8px;letter-spacing:1px">EVIDENCE FROM STAGES 1–3 · CLICK TO USE</span>
@@ -82,7 +82,7 @@ DD.screens.stage4 = {
         <span class="tilt" style="font-size:22px;line-height:1;color:${s.track.gap > 4 ? '#FFC6E4' : '#D6FDFF'};text-shadow:0 0 6px ${s.track.gap > 4 ? '#FF2E9A' : '#2EF2FF'}">${s.track.gap ? s.track.gap + ' HOURS DARK' : 'NO GAPS'}</span>
         <span style="font-size:13px;line-height:1.1;color:#C9D4FF">${DD.esc(s.track.note)}</span><div id="v-log"></div></div>
       </div>
-      <div id="morebox" style="position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);"></div>`;
+      <div id="morebox" style="grid-column:1 / 2;grid-row:3"></div>`;
       decided = false; moreBought = false; t = 0;
       T = (15 + (inspector ? 2 : 0)) * DD.timerMult();
       drawTokens();
@@ -127,11 +127,11 @@ DD.screens.stage4 = {
       const ambiguous = s.zk.ok === null || (s.track.gap > 2 && s.track.gap < 8);
       if (right) {
         DD.addScore(400 + (moreBought && ambiguous ? 150 : 0) + Math.round(Math.max(0, 1 - t / T) * 150)); DD.addTrust(3); DD.audio.sfx('good');
-        DD.pop(dos, 330, 30, 'CORRECT CALL', '#7CFF6B');
+        DD.pop(dos, dos.clientWidth / 2, 40, 'CORRECT CALL', '#7CFF6B');
       } else {
         DD.audio.sfx('bad');
-        if (s.answer === 'detain') { DD.addTrust(-8); DD.run.expose += 30; DD.run.memo.push(`Stage 4: released ${s.goods} that should have been detained (${s.why})`); DD.pop(dos, 330, 30, 'RISKY RELEASE · ' + s.why.toUpperCase().slice(0, 40), '#FF2E9A'); }
-        else { DD.addHarm(1); DD.addTrust(-3); DD.run.memo.push(`Stage 4: detained a legitimate ${s.goods} shipment.`); DD.pop(dos, 330, 30, 'HONEST SHIPMENT BLOCKED', '#FF2E9A'); }
+        if (s.answer === 'detain') { DD.addTrust(-8); DD.run.expose += 30; DD.run.memo.push(`Stage 4: released ${s.goods} that should have been detained (${s.why})`); DD.pop(dos, dos.clientWidth / 2, 40, 'RISKY RELEASE · ' + s.why.toUpperCase().slice(0, 40), '#FF2E9A'); }
+        else { DD.addHarm(1); DD.addTrust(-3); DD.run.memo.push(`Stage 4: detained a legitimate ${s.goods} shipment.`); DD.pop(dos, dos.clientWidth / 2, 40, 'HONEST SHIPMENT BLOCKED', '#FF2E9A'); }
       }
       DD.run.expose += 8;
       root.querySelector('#exp').style.width = Math.min(100, DD.run.expose) + '%';
@@ -203,11 +203,29 @@ DD.screens.stage4 = {
       tip: 'Then a reporter asks 3 questions about your choices.' });
     if (!root.isConnected) return;
     draw();
+    // screen guide: what each dossier card proves, where to stamp, before the clock starts
+    await DD.screenGuide(root, {
+      label: 'Left and right cards are the shipment dossier: bill of lading, digital credential, zero-knowledge proof and tracking. Hold release or detain in the centre. Evidence tokens from earlier stages help. A reporter questions you at the end.',
+      foot: (() => { const w = root.querySelector('#wild'); return { x: root.offsetWidth / 2, y: w.offsetTop + 13 }; })(),
+      html: (R, tag, box) => {
+        const k = [...dos.children].slice(0, 4).map(R), rl = R('[data-dec="release"]'), dt = R('[data-dec="detain"]'), tk = R(root.querySelector('#tok').parentElement), ex = R('#exp'), tm = R('#hud-time-l');
+        const at = (c, text, col) => tag(c.x + c.w / 2, c.y + c.h - 12, text, col);
+        return `${at(k[0], 'WHAT IS SHIPPED, AND FROM WHERE', '#FF8A3D')}
+        ${at(k[1], 'DIGITAL CERTIFICATE<br><small>valid · revoked · unknown issuer</small>', '#FF8ACB')}
+        ${at(k[2], 'PROVES A CLAIM<br><small>without showing private data</small>', '#FFC23D')}
+        ${at(k[3], 'TRACKING<br><small>hours dark = hidden stops?</small>', '#2EF2D0')}
+        ${box({ x: rl.x, y: rl.y, w: rl.w, h: dt.y + dt.h - rl.y }, '#7CFF6B', 6)}${tag(rl.x + rl.w / 2, rl.y - 36, 'HOLD TO STAMP YOUR CALL', '#7CFF6B')}
+        ${box(tk, '#A15CFF')}${tag(tk.x + tk.w / 2, tk.y + tk.h + 8, 'EVIDENCE FROM STAGES 1–3', '#C9A0FF')}
+        ${tag(ex.x + ex.w / 2, ex.y - 34, 'A REPORTER QUESTIONS YOU AT THE END', '#FF8ACB')}
+        ${tag(tm.x - 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}`;
+      }
+    });
+    if (!root.isConnected) return;
     this.stop = DD.loop((dt) => {
       if (done || decided || boss) return;
       if (!isFinite(T)) { DD.setTime(1, 'PRACTICE'); return; }
       t += dt; DD.setTime(1 - t / T, Math.max(0, T - t).toFixed(0) + ' SEC');
-      if (t >= T) { decided = true; DD.stat('s4', false); DD.addTrust(-4); DD.run.expose += 10; DD.audio.sfx('bad'); DD.pop(dos, 330, 30, 'TIME · SHIPMENT STUCK AT PORT', '#FFC23D'); setTimeout(() => { idx++; if (idx >= ships.length) startBoss(); else draw(); }, 1100); }
+      if (t >= T) { decided = true; DD.stat('s4', false); DD.addTrust(-4); DD.run.expose += 10; DD.audio.sfx('bad'); DD.pop(dos, dos.clientWidth / 2, 40, 'TIME · SHIPMENT STUCK AT PORT', '#FFC23D'); setTimeout(() => { idx++; if (idx >= ships.length) startBoss(); else draw(); }, 1100); }
     });
   },
   bossSVG(w, h) {

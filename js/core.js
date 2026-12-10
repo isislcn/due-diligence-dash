@@ -299,6 +299,31 @@ window.DD = (function () {
   DD.cfDots = (size) => `<span style="display:inline-flex;gap:2px" aria-hidden="true">${DD.PACKS.map((k) => { const on = DD.unlocked.includes(k.id); return `<svg width="${size}" height="${Math.round(size * 0.78)}" viewBox="2 5 20 15.5"><path d="M3 6.5h6.5l2 2H21v11H3z" fill="${on ? k.c1 : 'none'}" stroke="${on ? k.c1 : 'rgba(201,212,255,.5)'}" stroke-width="1.6" stroke-linejoin="round" style="${on ? `filter:drop-shadow(0 0 2px ${k.c1})` : ''}"/></svg>`; }).join('')}</span>`;
 
   /* stage intro: instructions + ghost demo, then 3-2-1 */
+  /* Screen guide: a short labelled overlay shown after a stage intro and before its clock starts.
+     o.html(R, tag, box) returns the labels; R(el) gives el's box inside root, tag() a pointer label,
+     box() an outlined region. It stays o.ms (default 6 s); SKIP, Esc or Enter ends it sooner. */
+  DD.screenGuide = (root, o) => new Promise((resolve) => {
+    if (!root.isConnected) { resolve(); return; }
+    const ms = o.ms || 6000;
+    // measured on screen (so transforms count), then mapped back into root's unscaled coordinates
+    const rb = root.getBoundingClientRect(), sc = rb.width / (root.offsetWidth || rb.width || 1);
+    const R = (el) => { if (typeof el === 'string') el = root.querySelector(el); if (!el) return { x: 0, y: 0, w: 0, h: 0 }; const b = el.getBoundingClientRect(); return { x: (b.left - rb.left) / sc, y: (b.top - rb.top) / sc, w: b.width / sc, h: b.height / sc }; };
+    const tag = (x, y, text, col, dir) => `<div class="gtag ${dir || ''}" style="left:${x}px;top:${y}px;--c:${col}">${text}</div>`;
+    const box = (r, col, pad) => { const p = pad == null ? 4 : pad; return `<div class="gbox" style="left:${r.x - p}px;top:${r.y - p}px;width:${r.w + p * 2}px;height:${r.h + p * 2}px;--c:${col}"></div>`; };
+    const g = document.createElement('div'); g.className = 'guide'; g.setAttribute('role', 'note'); g.setAttribute('aria-label', 'Screen guide. ' + (o.label || ''));
+    const f = o.foot || { x: root.offsetWidth / 2, y: root.offsetHeight - 30 };
+    g.innerHTML = o.html(R, tag, box) + `<div class="gfoot" style="left:${f.x}px;top:${f.y}px"><span class="orb">SCREEN GUIDE</span><div class="gbar"><span style="animation-duration:${ms}ms"></span></div><button class="btn gskip" type="button">SKIP ▸<span class="kbd">ESC</span></button></div>`;
+    let over = false, tm = null;
+    const end = () => { if (over) return; over = true; clearTimeout(tm); window.removeEventListener('keydown', key, true); g.classList.add('out'); setTimeout(() => g.remove(), 300); resolve(); };
+    const key = (e) => { if (!g.isConnected) { end(); return; } if (DD.overlayEl) return; e.stopPropagation(); if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); DD.audio.sfx('click'); end(); } };
+    window.addEventListener('keydown', key, true);
+    g.querySelector('.gskip').onclick = (e) => { e.stopPropagation(); DD.audio.sfx('click'); end(); };
+    root.appendChild(g);
+    if (o.label) DD.announce('Screen guide. ' + o.label + ' Press Escape to skip.');
+    g.querySelector('.gskip').focus({ preventScroll: true });
+    tm = setTimeout(end, ms);
+  });
+
   DD.intro = (o) => new Promise((resolve) => {
     const ov = DD.overlay(`${DD.accBtn('position:absolute;left:24px;top:18px')}<div class="glass panel" style="width:560px;align-items:center;text-align:center;border-color:${o.color}">
       <span class="lbl" style="color:${o.color}">STAGE ${o.num} · ${o.step}</span>
