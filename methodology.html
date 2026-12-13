@@ -62,9 +62,16 @@
   .bars{display:grid;grid-template-columns:120px 1fr 64px;gap:4px 10px;align-items:center;font-size:16px;margin:6px 0 12px}
   .bar{height:12px;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 6px rgba(46,242,255,.5)}
   .refs li{margin-bottom:8px}
+  .read{font-size:10.5px;letter-spacing:1px;color:var(--amber);border:1px solid rgba(255,194,61,.6);padding:2px 6px;margin-left:8px;vertical-align:middle}
+  details.sector{border-left:3px solid var(--c);background:rgba(255,255,255,.03);margin:8px 0;padding:0 14px}
+  details.sector summary{cursor:pointer;font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:1px;color:var(--c);padding:10px 0;list-style:none}
+  details.sector summary::-webkit-details-marker{display:none}
+  details.sector summary::before{content:"▸";display:inline-block;margin-right:8px;transition:transform .15s}
+  details.sector[open] summary::before{transform:rotate(90deg)}
+  details.sector p{margin:0 0 12px}
   footer{margin-top:30px;font-size:15px;color:var(--muted);text-align:center}
   @media (max-width:640px){h1{font-size:30px} td:first-child{white-space:normal} .bars{grid-template-columns:90px 1fr 54px}}
-  @media print{body{background:#fff;color:#000} body::before{display:none} section{background:none;border:1px solid #999;box-shadow:none} h1,h2,h3,th,b,strong{color:#000;text-shadow:none} a{color:#004} .back,nav.toc{display:none}}
+  @media print{body{background:#fff;color:#000} body::before{display:none} section{background:none;border:1px solid #999;box-shadow:none} h1,h2,h3,th,b,strong{color:#000;text-shadow:none} a{color:#004} .back,nav.toc{display:none} details.sector p{display:block}}
 </style>
 </head>
 <body>
@@ -77,8 +84,30 @@
   <h1>METHODOLOGY <span>&amp;</span> SOURCES</h1>
   <p class="lede">How <b>Due Diligence Dash</b> turns real supply-chain due diligence into a 4–5 minute arcade game: what it models, what it simplifies, where its facts come from, and where it falls short.</p>
   <nav class="toc" aria-label="On this page">
-    <a href="#purpose">PURPOSE</a><a href="#model">WHAT IS MODELLED</a><a href="#scoring">SCORING</a><a href="#real">REAL VS INVENTED</a><a href="#facts">FACT SHEET</a><a href="#data">TRADE DATA</a><a href="#limits">LIMITATIONS</a><a href="#refs">REFERENCES</a>
+    <a href="#context">WHY IT MATTERS</a><a href="#purpose">PURPOSE</a><a href="#model">WHAT IS MODELLED</a><a href="#scoring">SCORING</a><a href="#real">REAL VS INVENTED</a><a href="#facts">FACT SHEET</a><a href="#data">TRADE DATA</a><a href="#limits">LIMITATIONS</a><a href="#refs">REFERENCES</a>
   </nav>
+
+  <section id="context">
+    <h2>WHY SUPPLY-CHAIN RISK MATTERS <span class="read">~2 MIN READ</span></h2>
+    <p>Most harm linked to consumer goods happens not in the brand's own factories but several tiers upstream: on the farm, in the mine or on the fishing vessel. These tiers are the least visible to buyers and the most exposed to informal work, insecure land rights and weak enforcement.</p>
+    <p>The ILO and UNICEF estimate <b>138 million children</b> in child labour in 2024, most of them in agriculture. The ILO counts <b>27.6 million people</b> in forced labour, generating about <b>US$236 billion</b> in illegal profits a year. Agricultural expansion drove nearly <b>90% of global deforestation</b> from 2000 to 2018 (FAO).</p>
+    <p>Law has moved from voluntary reporting to <b>mandatory due diligence and import controls</b>: the EU Deforestation Regulation requires plot geolocation, and the US Uyghur Forced Labor Prevention Act puts the burden of proof on the importer. Companies must now <i>evidence</i> where materials came from, not just assert it.</p>
+    <p>That evidence increasingly comes from satellites, sensors, photo provenance, AI and digital credentials, and each has blind spots. The risk also runs the other way: if buyers react to weak signals by dropping whole regions, honest smallholders lose income and the harm moves elsewhere. Good due diligence is <b>accurate and proportionate</b>, the balance the game asks you to strike.</p>
+    <h3>THE SIX SECTORS IN THE GAME</h3>
+    <details class="sector" style="--c:#FFB347"><summary>COCOA · deforestation and child labour</summary>
+      <p>Most cocoa comes from small farms in Côte d'Ivoire and Ghana, where farms have spread into protected forest and child labour remains widespread. Co-ops and traders mix lots, so origin is easily lost. The EUDR requires traceability to plots not deforested after 31 December 2020. <span class="muted">In the game: the plot from space, then the co-op.</span></p></details>
+    <details class="sector" style="--c:#F4F1FF"><summary>COTTON · forced labour and hidden origin</summary>
+      <p>Cotton is ginned, spun and sewn in different countries and blended into one yarn, so fibre picked under state-imposed forced labour can reach a garment labelled with another origin. Under the UFLPA, goods with Xinjiang inputs are presumed tainted unless the importer proves otherwise. <span class="muted">In the game: the claimed fields, then blending at the mill.</span></p></details>
+    <details class="sector" style="--c:#2EF2FF"><summary>BATTERY · cobalt, unsafe mining and child labour</summary>
+      <p>The DR Congo supplies about three quarters of the world's mined cobalt. Some is dug by hand in unsafe pits, sometimes by children, and mixed into industrial supply. The EU Battery Regulation adds due diligence for cobalt, lithium, nickel and graphite, plus a digital battery passport. <span class="muted">In the game: hand-dug pits, then the ore route.</span></p></details>
+    <details class="sector" style="--c:#2EF2D0"><summary>SEAFOOD · illegal fishing and forced labour at sea</summary>
+      <p>Vessels can stay at sea for months, switch off their trackers and pass catch to carrier ships, hiding illegal fishing and isolating crews trapped by debt. Researchers found over 55,000 suspected deliberate shut-offs in 2017–2019. The EU requires digital catch certificates; US Customs can block seafood made with forced labour. <span class="muted">In the game: dark vessels, then at-sea transfers.</span></p></details>
+    <details class="sector" style="--c:#4CFF8F"><summary>PALM OIL · peatland clearing and land rights</summary>
+      <p>Plantations have spread into forest, peatland and community land. Millions of smallholders with few records are easier to exclude than support. Palm oil is covered by the EUDR. <span class="muted">In the game: new clearing, then the estate audit.</span></p></details>
+    <details class="sector" style="--c:#FF6B8B"><summary>CATTLE · deforestation through indirect suppliers</summary>
+      <p>Grazing drove about 38% of global deforestation from 2000 to 2018. Cattle pass through several ranches, so a calf raised on cleared land can be sold through a clean fattening ranch, the only one the slaughterhouse sees. The EUDR requires tracing every holding where the animal lived. <span class="muted">In the game: new pasture, then the calf ranch.</span></p></details>
+    <p class="muted small" style="margin-top:12px">Sources: <a target="_blank" rel="noopener" href="https://www.unicef.org/press-releases/despite-progress-child-labour-still-affects-138-million-children-globally-ilo-unicef">ILO &amp; UNICEF, Child Labour: Global estimates 2024</a>; <a target="_blank" rel="noopener" href="https://www.ilo.org/topics-and-sectors/forced-labour-modern-slavery-and-trafficking-persons">ILO, Global Estimates of Modern Slavery (2022) and Profits and Poverty (2024)</a>; <a target="_blank" rel="noopener" href="https://www.fao.org/documents/card/en/c/cb7449en">FAO, Remote Sensing Survey (2021)</a>; <a target="_blank" rel="noopener" href="https://www.oecd.org/en/publications/2023/07/oecd-fao-business-handbook-on-deforestation-and-due-diligence-in-agricultural-supply-chains_4489399b.html">OECD-FAO Business Handbook on Deforestation and Due Diligence (2023)</a>; <a target="_blank" rel="noopener" href="https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-cobalt.pdf">USGS, Mineral Commodity Summaries: Cobalt</a>; laws and the AIS study as cited in sections 5 and 8.</p>
+  </section>
 
   <section id="purpose">
     <h2>1 · PURPOSE</h2>
@@ -89,7 +118,7 @@
       <li>feel the trade-off between catching bad actors and <b>harming honest producers</b> through false flags;</li>
       <li>link each scenario to the real law that makes the evidence matter.</li>
     </ul>
-    <p class="muted small">Play time: Arcade mode is designed for about 4–5 minutes (5 plots, a 40-second transit stage, 5 audit photos, 4 shipments and 3 boss questions). Analyst mode adds one more item to stages 1, 3 and 4, gives 25% more time on every timer, and adds a written memo.</p>
+    <p class="muted small">Play time: Arcade mode is designed for about 4–5 minutes (5 plots, a 40-second transit stage, 5 audit photos, 4 shipments and 3–4 reporter questions). Analyst mode adds one more item to stages 1, 3 and 4, gives 25% more time on every timer, and adds a written memo.</p>
   </section>
 
   <section id="model">

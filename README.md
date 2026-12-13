@@ -71,7 +71,8 @@ Built-in features:
 - **Screen guide**: the first time a player reaches each stage on a device, an 8-second overlay labels what each part of the screen shows; SKIP (or Esc) ends it early, and the clock only starts afterwards. Later visits skip it, and the intro card offers "Show the screen guide first". Add `?guide=1` to the URL to always show it (handy for class demos). There is no 3-2-1 countdown: READY starts the stage.
 - **Stage practice**: click any stage box on the landing page to play just that stage. Practice runs are graded but not ranked, and they do not unlock the Case File (a full run starts with a fresh budget and carries tokens between stages).
 - **Case Files**: a real-world briefing with sourced links, unlocked per pack.
-- **Methodology page** (`methodology.html`): what each stage models, a fact sheet with sources, real trade data from Sayari, limitations and references. Linked from the bottom-right corner of the landing and results screens.
+- **Mission briefing** (`js/screens/brief.js`): why supply-chain risk matters, what players practise, the 4 stages and one or two lines per sector. Shown the first time a player presses START, and any time from "WHY IT MATTERS" under the tagline.
+- **Methodology page** (`methodology.html`): a ~2-minute "why it matters" context with an expandable section per sector, then what each stage models, a fact sheet with sources, real trade data from Sayari, limitations and references. Linked from the bottom-right corner of the landing and results screens.
 - **Debrief prompt**: based on the player's weakest stage.
 - **Analyst mode**: tighter budget, conditional release option, and a downloadable memo.
 - **Player profile**: callsign, avatar (no photo uploads) and role perks.
