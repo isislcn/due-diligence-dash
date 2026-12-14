@@ -336,15 +336,15 @@ window.DD = (function () {
   });
 
   DD.intro = (o) => new Promise((resolve) => {
-    const ov = DD.overlay(`${DD.accBtn('position:absolute;left:24px;top:18px')}<div class="glass panel" style="width:560px;align-items:center;text-align:center;border-color:${o.color}">
+    const ov = DD.overlay(`${DD.accBtn('position:absolute;left:24px;top:18px')}<div class="glass panel" style="width:auto;min-width:420px;max-width:560px;padding:18px 30px 16px;gap:10px;align-items:center;text-align:center;border-color:${o.color}">
       <span class="lbl" style="color:${o.color}">STAGE ${o.num} · ${o.step}</span>
       ${DD.neon(o.title, o.color, '#fff', 40)}
-      <div style="position:relative;width:260px;height:90px;margin:6px 0">
-        <div style="position:absolute;inset:10px 40px;border:1px dashed ${o.color}88;border-radius:6px"></div>
-        <img class="ghost ${o.gesture}" src="assets/cursors/${o.cursor}.svg" alt="" style="left:110px;top:25px">
+      <div style="position:relative;width:260px;height:70px;margin:0">
+        <div style="position:absolute;inset:4px 50px;border:1px dashed ${o.color}88;border-radius:6px"></div>
+        <img class="ghost ${o.gesture}" src="assets/cursors/${o.cursor}.svg" alt="" style="left:110px;top:15px">
       </div>
-      ${o.steps ? `<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;text-align:left;width:100%">${o.steps.map((st, k) => `<li style="display:flex;align-items:center;gap:12px;font-size:17px;line-height:1.2"><span class="orb" aria-hidden="true" style="flex-shrink:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#0D0A30;background:${o.color};box-shadow:0 0 10px ${o.color}">${k + 1}</span><span>${st}</span></li>`).join('')}</ol>` : `<p style="margin:0;font-size:18px;line-height:1.25">${o.how}</p>`}
-      <p class="muted" style="margin:0;font-size:15px">${o.tip || ''}</p>
+      ${o.steps ? `<ol style="list-style:none;margin:2px 0;padding:0;display:flex;flex-direction:column;gap:7px;text-align:left;width:auto;align-self:center">${o.steps.map((st, k) => `<li style="display:flex;align-items:center;gap:12px;font-size:17px;line-height:1.2"><span class="orb" aria-hidden="true" style="flex-shrink:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#0D0A30;background:${o.color};box-shadow:0 0 10px ${o.color}">${k + 1}</span><span>${st}</span></li>`).join('')}</ol>` : `<p style="margin:0;font-size:18px;line-height:1.25">${o.how}</p>`}
+      ${o.tip ? `<p class="muted" style="margin:0;font-size:15px">${o.tip}</p>` : ''}
       <button class="btn go" data-go style="width:240px">READY ▷</button>
       ${DD.guideSeen() ? '<button class="guidelink" data-guide type="button">▸ Show the screen guide first</button>' : ''}
     </div>`, { label: 'Stage ' + o.num + ' instructions' });
