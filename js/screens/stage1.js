@@ -217,21 +217,21 @@ DD.screens.stage1 = {
       guiding = true;
       const P = plots[0];
       const px = P.plot.reduce((a, p) => a + p[0], 0) / 4, py = P.plot.reduce((a, p) => a + p[1], 0) / 4;
-      let m = { x: 0, y: 0, w: 600, h: 420 };
-      for (let n = map; n && n !== root; n = n.offsetParent) { m.x += n.offsetLeft; m.y += n.offsetTop; }
-      m.h = map.offsetHeight;
+      // the map's box on screen, mapped back into the screen's own pixels (it is scaled up on phones)
+      const rb = root.getBoundingClientRect(), mb = map.getBoundingClientRect(), rk = rb.width / (root.offsetWidth || rb.width);
+      const m = { x: (mb.left - rb.left) / rk, y: (mb.top - rb.top) / rk, w: mb.width / rk, h: mb.height / rk }, mk = m.w / 600;
       await DD.screenGuide(root, {
         label: 'Left of the divider is before, right is now. The yellow plot is the supplier\'s land. Buy better evidence on the right. Press pass if nothing changed.',
-        foot: { x: m.x + 300, y: m.y + m.h - 72 },
+        foot: { x: m.x + m.w / 2, y: m.y + m.h - 72 },
         html: (R, tag, box) => {
-          const sp = R('#spendbox'), pb = R('[data-pass]'), hb = R('#howbar'), tm = R('#hud-time-l');
+          const sp = R(DD.phone ? '#p1tools' : '#spendbox'), pb = R(DD.phone ? '#p1pass' : '[data-pass]'), hb = R('#howbar'), tm = R('#hud-time-l');
           return `
-        <div class="ghalf" style="left:${m.x}px;top:${m.y}px;width:300px;height:${m.h}px;border-color:#fff"><span>BEFORE<br><small>${S.before.replace('BEFORE · ', '')}</small></span></div>
-        <div class="ghalf" style="left:${m.x + 300}px;top:${m.y}px;width:300px;height:${m.h}px;border-color:#FF2E9A"><span style="color:#FF8ACB">NOW</span></div>
-        ${tag(m.x + 300, m.y + 228 - 44, '◂▸ DRAG TO COMPARE', '#fff', 'up')}
-        ${tag(m.x + px, m.y + py + 36, 'YELLOW PLOT = SUPPLIER\'S LAND<br><small>tap changes inside it</small>', '#FFC23D')}
-        ${box(sp, '#FFC23D')}${tag(sp.x + sp.w / 2, sp.y - 30, 'SPEND BUDGET ON BETTER EVIDENCE', '#FFC23D')}
-        ${box(pb, '#7CFF6B')}${tag(pb.x + pb.w / 2, pb.y - 32, 'NO CHANGE? PASS', '#7CFF6B')}
+        <div class="ghalf" style="left:${m.x}px;top:${m.y}px;width:${m.w / 2}px;height:${m.h}px;border-color:#fff"><span>BEFORE<br><small>${S.before.replace('BEFORE · ', '')}</small></span></div>
+        <div class="ghalf" style="left:${m.x + m.w / 2}px;top:${m.y}px;width:${m.w / 2}px;height:${m.h}px;border-color:#FF2E9A"><span style="color:#FF8ACB">NOW</span></div>
+        ${tag(m.x + m.w / 2, m.y + 184 * mk, '◂▸ DRAG TO COMPARE', '#fff', 'up')}
+        ${tag(m.x + px * mk, m.y + py * mk + 36, 'YELLOW PLOT = SUPPLIER\'S LAND<br><small>tap changes inside it</small>', '#FFC23D')}
+        ${box(sp, '#FFC23D')}${DD.phone ? tag(sp.x - 12, sp.y + sp.h / 2, 'BETTER EVIDENCE<br><small>costs budget</small>', '#FFC23D', 'lt') : tag(sp.x + sp.w / 2, sp.y - 30, 'SPEND BUDGET ON BETTER EVIDENCE', '#FFC23D')}
+        ${box(pb, '#7CFF6B')}${DD.phone ? tag(pb.x - 12, pb.y + pb.h / 2, 'NO CHANGE? TAP ✓', '#7CFF6B', 'lt') : tag(pb.x + pb.w / 2, pb.y - 32, 'NO CHANGE? PASS', '#7CFF6B')}
         ${tag(tm.x - 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}
         ${DD.phone ? '' : box(hb, '#7CFF6B', 2) + tag(hb.x + 92, hb.y - 28, 'STEPS ARE ALWAYS HERE', '#7CFF6B')}`;
         }
@@ -239,6 +239,7 @@ DD.screens.stage1 = {
       guiding = false;
     };
 
+    if (DD.phone) DD.phoneGame.s1(root);
     setDivider(300); applyView(); drawPlot();
     await DD.intro({ num: 1, step: STEP, title: S.title.toUpperCase(), color: C, gesture: 'tap', cursor: 'reticle', how: S.mission,
       steps: ['Drag <b>◂▸</b>: before vs now', `Change in the <b style="color:#FFC23D">yellow plot</b>? Tap it`, `No change? <b style="color:#7CFF6B">PASS</b>`], });

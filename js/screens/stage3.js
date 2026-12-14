@@ -54,6 +54,7 @@ DD.screens.stage3 = {
           <span style="color:${c.issuer ? '#A8FF9C' : '#FF8ACB'}">◆ AUDITOR · ${c.issuer ? 'IN PUBLIC REGISTRY' : 'NOT IN REGISTRY'}</span></div>
         <span class="muted" id="c2note" style="font-size:13px">Missing credentials alone don't prove a fake: many real phones don't add C2PA yet.</span>
         <div id="finds" aria-live="polite" style="display:flex;flex-direction:column;gap:4px"></div>`;
+      if (DD.phone) DD.phoneGame.card(root, card, c);
       root.querySelector('#aitxt').textContent = 'Tap to scan. Detectors make mistakes.';
       root.querySelector('#needle').style.transform = 'rotate(0deg)';
       root.querySelector('#aicost').textContent = role === 'ANALYST' ? 'FREE ×1' : '−$50';
@@ -197,6 +198,7 @@ DD.screens.stage3 = {
       bud();
     };
     DD.$$('[data-tool]', root).forEach((b) => b.onclick = () => tool(b.dataset.tool));
+    if (DD.phone) DD.phoneGame.s3(root);
     this.key = (e) => {
       if (DD.overlayEl || done) return;
       const k = e.key.toLowerCase();
@@ -214,7 +216,7 @@ DD.screens.stage3 = {
     await DD.screenGuide(root, {
       label: 'The card shows a supplier photo and its claim. Move the lens over the photo for clues. Drag the card left if fake or staged, right if real. Tools below cost budget.',
       foot: { x: root.offsetWidth / 2, y: deckEl.offsetTop + 12 },
-      html: (R, tag, box) => {
+      html: DD.phone ? (R, tag, box) => DD.phoneGame.guide3(R, tag, box, root) : (R, tag, box) => {
         const ph = R('#photo'), tl = R('#tells') , cd = R('#card'), f = R('[data-ans="fake"]'), r = R('[data-ans="real"]'), ai = R('[data-tool="ai"]'), budEl = root.querySelector('#bud').closest('.glass'), bud = R(budEl), lk = R(budEl.nextElementSibling), tm = R('#hud-time-l');
         return `${box(ph, '#2EF2FF')}${tag(ph.x + ph.w / 2, ph.y + ph.h / 2 - 16, (DD.phone ? 'TOUCH THE PHOTO' : 'MOVE THE LENS OVER THE PHOTO') + '<br><small>hidden clues light up</small>', '#2EF2FF')}
         ${tag(cd.x + cd.w / 2, ph.y + ph.h + 8, 'THE SUPPLIER\'S CLAIM + PROOF LINES', '#FFC23D')}

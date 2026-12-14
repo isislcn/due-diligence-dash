@@ -83,6 +83,7 @@ DD.screens.stage4 = {
         <span style="font-size:13px;line-height:1.1;color:#C9D4FF">${DD.esc(s.track.note)}</span><div id="v-log"></div></div>
       </div>
       <div id="morebox" style="grid-column:1 / 2;grid-row:3"></div>`;
+      if (DD.phone) DD.phoneGame.dossier(root, s, sea, idx);
       decided = false; moreBought = false; t = 0;
       T = (15 + (inspector ? 2 : 0)) * DD.timerMult();
       drawTokens();
@@ -153,6 +154,7 @@ DD.screens.stage4 = {
       if (decided || done || DD.paused) return;
       decided = true; const s = ships[idx];
       stampAnim(dec);
+      if (DD.phone) DD.phoneGame.stamped(root, idx, dec);
       let right;
       if (dec === 'conditional') right = s.answer === 'release' || !!s.cond;
       else right = dec === s.answer;
@@ -185,6 +187,7 @@ DD.screens.stage4 = {
       b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); decide(b.dataset.dec); } });
     });
     root.querySelector('[data-more]').onclick = more;
+    if (DD.phone) DD.phoneGame.s4(root, ships.length);
     const keyHeld = {};
     this.key = (e) => {
       if (DD.overlayEl || done || boss) return;
@@ -204,7 +207,7 @@ DD.screens.stage4 = {
       const ov = DD.overlay('', { label: 'Boss: The Exposé' });
       const drawQ = () => {
         const q = qs[qi]; answeredQ = false; bt = 0;
-        ov.innerHTML = `<div class="glass panel" style="width:640px;border-color:#FF2E9A;box-shadow:0 0 30px rgba(255,46,154,.4)">
+        ov.innerHTML = DD.phone ? DD.phoneGame.question(q, qi, qs.length) : `<div class="glass panel" style="width:640px;border-color:#FF2E9A;box-shadow:0 0 30px rgba(255,46,154,.4)">
           <div style="display:flex;align-items:center;gap:14px"><div style="position:relative">${DD.screens.stage4.bossSVG(90, 78)}<span class="orb blink" style="position:absolute;left:-4px;top:-2px;font-size:8px;font-weight:900;color:#fff;background:#FF3D5A;padding:2px 5px">● LIVE</span></div>
           <div style="display:flex;flex-direction:column;gap:2px"><span class="lbl" style="color:#FF5AB4;font-size:9px">BOSS · QUESTION ${qi + 1} / ${qs.length}</span>${DD.neon('THE EXPOSÉ', '#FF2E9A', '#FFD0EA', 34)}<span class="muted" style="font-size:14px">An investigative reporter wants answers about your supply chain.</span></div></div>
           <div style="height:6px;background:rgba(255,194,61,.15);border-radius:3px"><div id="bq" style="height:100%;width:100%;background:#FFC23D;border-radius:3px"></div></div>
@@ -240,7 +243,7 @@ DD.screens.stage4 = {
     await DD.screenGuide(root, {
       label: 'Left and right cards are the shipment dossier: bill of lading, digital credential, zero-knowledge proof and tracking. Hold release or detain in the centre. The wildcard bar at the top shows breaking news or a new rule. Evidence tokens from earlier stages help. A reporter questions you at the end.',
       foot: { x: root.offsetWidth * 0.74, y: root.offsetHeight - 43 },
-      html: (R, tag, box) => {
+      html: DD.phone ? (R, tag, box) => DD.phoneGame.guide4(R, tag, box, root) : (R, tag, box) => {
         const k = [...dos.children].slice(0, 4).map(R), rl = R('[data-dec="release"]'), dt = R('[data-dec="detain"]'), tk = R(root.querySelector('#tok').parentElement), ex = R('#exp'), wl = R('#wild'), tm = R('#hud-time-l');
         const at = (c, text, col) => tag(c.x + c.w / 2, c.y + c.h - 12, text, col);
         return `${at(k[0], 'WHAT IS SHIPPED, AND FROM WHERE', '#FF8A3D')}

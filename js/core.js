@@ -32,9 +32,11 @@ window.DD = (function () {
   DD.HEX = '30,2 90,2 118,52 90,102 30,102 2,52';
 
   /* convert a pointer event to coordinates inside an element, in game pixels */
+  // the scale is measured on the element itself, so it also works inside extra CSS transforms (phone layouts)
   DD.local = (e, el) => {
     const r = el.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / DD.scale, y: (e.clientY - r.top) / DD.scale };
+    const k = el.offsetWidth ? r.width / el.offsetWidth : DD.scale;
+    return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k };
   };
 
   /* broken-tube neon text */
