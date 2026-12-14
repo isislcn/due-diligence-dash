@@ -101,6 +101,8 @@
     const mid = Math.round((DD.W - 316 * k) / 4);
     fake.style.left = real.style.right = Math.max(4, mid - 75) + 'px';
     tl.style.left = tr.style.right = Math.max(70, mid) + 'px';
+    // the tool column starts under the ✕ / ✓ (canvas pixels, from the top of the screen)
+    tl.style.top = tr.style.top = '176px';
     tl.querySelector('#p3ai').onclick = () => press(root, '[data-tool="ai"]');
     tr.querySelector('#p3rev').onclick = () => press(root, '[data-tool="rev"]');
     tr.querySelector('#p3int').onclick = () => press(root, '[data-tool="int"]');
@@ -143,10 +145,11 @@
     if (sub) sub.innerHTML = `<span class="p4boxes" role="img" aria-label="Shipment progress">${Array.from({ length: n }, (_, i) => `<i data-i="${i}"></i>`).join('')}</span><span hidden>${sub.innerHTML}</span>`;
     // evidence bar under the cargo boxes: the seal, MORE EVIDENCE and the tokens from stages 1–3
     const dos = root.querySelector('#dos'), desk = root.querySelector('#deskc');
-    const bar = el('div', 'p4bar', '<div class="p4sealslot"></div>');
+    const bar = el('div', 'p4bar');
     const more = desk.querySelector('[data-more]'), tk = root.querySelector('#tok');
-    if (more) { more.classList.add('p4more'); bar.appendChild(more); }
     if (tk && tk.parentElement) { const g = tk.parentElement, l = g.querySelector('.lbl'); g.classList.add('p4toks'); if (l) l.textContent = 'VERIFICATION TOKENS'; bar.appendChild(g); }
+    if (more) { more.classList.add('p4more'); bar.appendChild(more); }
+    bar.appendChild(el('div', 'p4sealslot'));
     dos.parentElement.appendChild(bar);
     // wildcard bar becomes a LIVE ticker
     const wild = root.querySelector('#wild'), wt = root.querySelector('#wtxt');
@@ -159,6 +162,12 @@
       b.className = r ? 'r-' + r : i === cur ? 'cur' : '';
       b.textContent = r === 'detain' ? '✕' : r === 'late' ? '·' : r ? '✓' : '';
     });
+  };
+  // largest text that still fits the container (36px headline at most)
+  const fit = (d) => {
+    let f = 1;
+    d.style.setProperty('--f', f);
+    while (f > 0.5 && d.scrollHeight > d.clientHeight + 1) { f -= 0.04; d.style.setProperty('--f', f.toFixed(2)); }
   };
   const hook = (dos) => { const h = el('div', 'p4hook'); h.setAttribute('aria-hidden', 'true'); dos.appendChild(h); return h; };
   G.dossier = (root, s, sea, idx) => {
@@ -173,7 +182,7 @@
     const code = 'CI-' + (2200 + ((idx * 37 + s.goods.length * 13) % 700));
     dos.innerHTML = `<div class="p4grid">
         ${box('SHIPMENT', '#2EF2FF', '▣', `${DD.esc(s.goods)} · ${DD.esc(s.qty)}`, `from ${DD.esc(s.origin)}`, '<div id="v-origin"></div>')}
-        ${box('CREDENTIAL', cc, mark(cc), DD.esc(s.cred.name), `<b style="color:${cc}">${s.cred.status.toUpperCase()}</b> · ${DD.esc(s.cred.issuer)}`, '<div id="v-audit"></div>')}
+        ${box('CREDENTIAL', cc, mark(cc), DD.esc(s.cred.name), `<b style="color:${cc}">${s.cred.status.toUpperCase()}</b> · ${DD.esc(String(s.cred.issuer).replace(/^did:web:/, ''))}`, '<div id="v-audit"></div>')}
         ${box('PROOF', zc, mark(zc), `"${DD.esc(s.zk.claim)}"`, s.zk.ok === true ? 'ZK proof: proven ✓' : s.zk.ok === false ? 'ZK proof: failed ✗' : 'No proof supplied')}
         ${box(sea ? 'SHIP TRACKING' : 'TRUCK GPS', tc, mark(tc), s.track.gap ? `${s.track.gap} hours dark` : 'No gaps', DD.esc(s.track.note), '<div id="v-log"></div>')}
       </div>
@@ -183,6 +192,7 @@
     if (slot) slot.innerHTML = `<div class="p4seal" data-st="sealed"><svg width="30" height="34" viewBox="0 0 34 38" aria-hidden="true"><g class="shackle"><path d="M9 17V11a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g><rect x="4" y="16" width="26" height="19" rx="4" fill="currentColor"/><path class="face" d="M17 22v6" fill="none" stroke="#0D0A30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span><b class="orb">SEALED</b><small>${code}</small></span></div>`;
     boxes(root, idx);
+    DD.$$('.p4doc', dos).forEach((d) => { fit(d); const v = d.querySelector('[id^="v-"]'); if (v) new MutationObserver(() => fit(d)).observe(v, { childList: true }); });
     dos.getAnimations().forEach((a) => a.cancel());
     // the crane lowers each new shipment in (the first one is already on the quay)
     if (idx > 0 && !calm() && dos.animate) {
@@ -210,7 +220,7 @@
   };
   // the reporter's questions: a see-through pop-up with big answer buttons
   G.question = (q, qi, n) => `<div class="p4q" role="document">
-      <div class="p4q-h"><span class="p4mic">${DD.icon('M9 3h6v11H9zM5 11a7 7 0 0 0 14 0M12 18v3', '#fff', 24, 2.4)}</span><span class="orb" style="font-size:15px;font-weight:700;letter-spacing:1px;color:#FF8AC6">REPORTER · QUESTION ${qi + 1} OF ${n}</span><span class="orb p4live"><i class="p4rec"></i>LIVE</span></div>
+      <div class="p4q-h"><span class="p4mic">${DD.icon('M9 3h6v11H9zM5 11a7 7 0 0 0 14 0M12 18v3', '#fff', 26, 2.4)}</span><span class="orb" style="font-size:18px;font-weight:700;letter-spacing:1px;color:#FF8AC6">REPORTER · QUESTION ${qi + 1} OF ${n}</span><span class="orb p4live"><i class="p4rec"></i>LIVE</span></div>
       <div class="p4q-bar" style="height:6px;background:rgba(255,194,61,.15);border-radius:3px"><div id="bq" style="height:100%;width:100%;background:#FFC23D;border-radius:3px"></div></div>
       <p class="p4q-q">"${DD.esc(q.q)}"</p>
       ${q.a.map((a, i) => `<button class="p4q-a" data-a="${i}"><span class="orb">${'ABC'[i]}</span>${DD.esc(a)}</button>`).join('')}

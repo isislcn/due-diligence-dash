@@ -162,18 +162,18 @@
     const [ok, tot] = R.stats['s' + n] || [0, 0];
     const pts = R.score - (S0.score || 0);
     const earned = DD.TOKENS.map(([k, l, c, d]) => ({ k, l, c, d, n: (R.tokens[k] || 0) - ((S0.tokens || {})[k] || 0) })).filter((t) => t.n > 0);
-    const tokens = earned.length ? earned.map((t) => `<div class="ptok" style="--c:${t.c}">${DD.tokenHex(t.c, t.d, 52)}<div><div class="orb" style="font-size:19px;font-weight:700;color:${t.c}">${t.l} × ${t.n}</div><div style="font-size:21px;line-height:1.2">${TOKEN_USE[t.k]}</div></div></div>`).join('')
-      : '<div style="font-size:21px;line-height:1.25;color:#E0E6FF">No token this time. Right calls earn them.</div>';
+    const tokens = earned.length ? earned.map((t) => `<div class="ptok" style="--c:${t.c}">${DD.tokenHex(t.c, t.d, 60)}<div><div class="orb" style="font-size:23px;font-weight:700;color:${t.c}">${t.l} × ${t.n}</div><div style="font-size:26px;line-height:1.15">${TOKEN_USE[t.k]}</div></div></div>`).join('')
+      : '<div style="font-size:26px;line-height:1.2;color:#E0E6FF">No token this time. Right calls earn them.</div>';
     const bar = [1, 2, 3, 4].map((i) => `<span style="width:52px;height:8px;background:${i <= n ? STAGES[i].c : i === nx ? '#2EF2FF' : 'rgba(255,255,255,.2)'};${i === nx ? 'box-shadow:0 0 8px #2EF2FF;opacity:.6' : ''}"></span>`).join('');
     const ov = DD.overlay(`<div class="ptrans" style="--c:${S.c}">
       <div class="ptrans-l">
-        <span class="orb" style="font-size:18px;letter-spacing:2px;color:#E0E6FF">STAGE ${n} · ${S.step}</span>
+        <span class="orb" style="font-size:24px;letter-spacing:2px;color:#E0E6FF">STAGE ${n} · ${S.step}</span>
         <span class="orb ptrans-clear">CLEAR ✓</span>
         <div style="display:flex;gap:10px">
           <div class="pstat" style="--c:#FFC23D"><b class="orb">${pts >= 0 ? '+' : ''}${pts.toLocaleString('en-US')}</b><span>points</span></div>
           <div class="pstat" style="--c:#7CFF6B"><b class="orb">${ok}/${tot}</b><span>right calls</span></div>
         </div>
-        <span class="orb" style="font-size:17px;letter-spacing:2px;color:#E0E6FF">${earned.length ? 'TOKEN EARNED' : 'TOKENS'}</span>
+        <span class="orb" style="font-size:22px;letter-spacing:2px;color:#E0E6FF">${earned.length ? 'TOKEN EARNED' : 'TOKENS'}</span>
         ${tokens}
         <div style="display:flex;gap:6px" role="img" aria-label="Stage ${n} of 4 done">${bar}</div>
       </div>
