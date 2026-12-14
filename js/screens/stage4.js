@@ -232,8 +232,8 @@ DD.screens.stage4 = {
     };
 
     await DD.intro({ num: 4, step: 'BORDER', title: 'BORDER CONTROL', color: C, gesture: 'hold', cursor: 'stamp', how: 'Read each dossier, then hold RELEASE or DETAIN to stamp it.',
-      steps: ['Read the shipment dossier: credential, proof and tracking.', 'Unsure? Spend evidence tokens from earlier stages first.', 'Hold <b style="color:#7CFF6B">RELEASE</b> or <b style="color:#FF8ACB">DETAIN</b> to stamp it.'],
-      tip: `Then a reporter asks ${pack.boss.length} questions about your choices.` });
+      steps: ['Read the dossier', 'Unsure? Spend a token', 'Hold <b style="color:#7CFF6B">RELEASE</b> or <b style="color:#FF8ACB">DETAIN</b>'],
+      tip: `Then: ${pack.boss.length} reporter questions.` });
     if (!root.isConnected) return;
     draw();
     // screen guide: what each dossier card proves, where to stamp, before the clock starts

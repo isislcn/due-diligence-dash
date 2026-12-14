@@ -43,18 +43,18 @@ DD.screens.stage1 = {
       </div>
       <div style="flex-grow:1;height:420px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0">
         <div class="glass tipbox" id="wild"></div>
+        <button class="btn lime passbtn" data-pass style="padding:20px 4px">${passName} · PASS ▷<span class="kbd">C</span></button>
         <div class="glass" id="spendbox" style="padding:9px 10px;display:flex;flex-direction:column;gap:6px;border-color:rgba(255,194,61,.6)">
           <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="lbl" style="color:var(--amber)">BUY BETTER EVIDENCE</span><span class="orb" id="bud" style="font-size:15px;font-weight:900;color:#FFE08A;text-shadow:0 0 8px #FFC23D"></span></div>
           ${opt('radar', 'RADAR PASS', 'Sees through cloud', '−$200', '#2EF2FF', 'R')}
           ${opt('sharp', 'SHARPER IMAGE', '50 cm detail, not 10 m', '−$500', '#C49BFF', 'S')}
           ${opt('field', 'FIELD AUDITOR', 'Circles any change · +3 s', '−$2,000', '#FFC23D', 'F')}
         </div>
-        <button class="btn lime passbtn" data-pass style="padding:20px 4px">${passName} · PASS ▷<span class="kbd">C</span></button>
       </div>
     </div>
     <div class="glass howbar" id="howbar" style="border-color:rgba(124,255,107,.6)">
       <span class="lbl" style="color:var(--lime);white-space:nowrap">HOW TO PLAY<br><span style="color:#E6F6FF">PLOT <span id="pn">1</span>/${N}</span></span>
-      ${['Drag <b>◂▸</b> to compare <b>before</b> and <b>now</b>', `Tap a change <b style="color:#FFC23D">inside the yellow plot</b>`, `No change inside? Press <b style="color:var(--lime)">PASS</b>`].map((x, k) => `<span class="howstep"><span class="orb howno" aria-hidden="true">${k + 1}</span><span>${x}</span></span>`).join('')}
+      ${['Drag <b>◂▸</b>: <b>before</b> vs <b>now</b>', `Change in the <b style="color:#FFC23D">yellow plot</b>? Tap it`, `No change? <b style="color:var(--lime)">PASS</b>`].map((x, k) => `<span class="howstep"><span class="orb howno" aria-hidden="true">${k + 1}</span><span>${x}</span></span>`).join('')}
     </div>`;
     DD.bindHud(root); DD.updateHud();
     const map = root.querySelector('#map'), ca = root.querySelector('#ca'), cb = root.querySelector('#cb'), cc = root.querySelector('#cc'), ov = root.querySelector('#ov');
@@ -241,8 +241,7 @@ DD.screens.stage1 = {
 
     setDivider(300); applyView(); drawPlot();
     await DD.intro({ num: 1, step: STEP, title: S.title.toUpperCase(), color: C, gesture: 'tap', cursor: 'reticle', how: S.mission,
-      steps: ['Drag the <b>◂▸ divider</b>: left is <b>before</b>, right is <b>now</b>.', `See a change inside the <b style="color:#FFC23D">yellow plot</b>? Tap it.`, `No change inside? Press <b style="color:#7CFF6B">PASS</b>.`],
-      tip: S.mission.replace(/^Drag the divider\.\s*/, '') });
+      steps: ['Drag <b>◂▸</b>: before vs now', `Change in the <b style="color:#FFC23D">yellow plot</b>? Tap it`, `No change? <b style="color:#7CFF6B">PASS</b>`], });
     if (!root.isConnected) return;
     await showGuide();
     if (!root.isConnected) return;

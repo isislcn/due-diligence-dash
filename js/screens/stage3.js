@@ -205,7 +205,7 @@ DD.screens.stage3 = {
     window.addEventListener('keydown', this.key);
 
     await DD.intro({ num: 3, step: 'AUDIT', title: 'REAL OR AI?', color: C, gesture: 'drag', cursor: 'lens', how: 'Suppliers send photos as proof. Drag each one left if it is fake or staged, right if it is real.',
-      steps: ['Read the supplier\'s claim and the proof lines under the photo.', 'Move the lens over the photo to reveal clues.', 'Fake or staged? Drag <b style="color:#FF8ACB">left</b>. Real? Drag <b style="color:#7CFF6B">right</b>.'],
+      steps: ['Read the claim', 'Hover the lens for clues', 'Fake? Drag <b style="color:#FF8ACB">left</b>. Real? Drag <b style="color:#7CFF6B">right</b>'],
       tip: 'Keyboard: ← fake · → real.' });
     if (!root.isConnected) return;
     show();

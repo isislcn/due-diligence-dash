@@ -166,7 +166,7 @@ DD.screens.stage2 = {
     window.addEventListener('keydown', this.key);
 
     await DD.intro({ num: 2, step: 'TRANSIT', title: 'SENSOR SPIKE', color: C, gesture: 'swipe', cursor: 'blade', how: 'Readings fly up from the route. Swipe through the impossible or tampered ones.',
-      steps: ['Sensor readings float up, slowly at first, then faster.', 'Swipe through <b style="color:#FF8ACB">tampered or impossible</b> ones (seal opened, extra tonnes).', 'Leave clean ones and grey <b>NO SIGNAL</b> chips alone.'],
+      steps: ['Swipe <b style="color:#FF8ACB">tampered or impossible</b> readings', 'Let clean ones pass', 'Grey <b>NO SIGNAL</b>? Leave it'],
       tip: 'Keyboard: press the number shown on a chip to slice it.' });
     if (!root.isConnected) return;
     // screen guide: what the map, the chips and the panels mean, before the wave starts
