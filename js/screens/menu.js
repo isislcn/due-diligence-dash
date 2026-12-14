@@ -37,7 +37,6 @@ DD.screens.menu = {
             <h1 class="orb" style="white-space:nowrap;font-weight:900;font-size:34px;line-height:1.1;letter-spacing:1px;color:var(--cyan);text-shadow:0 0 12px rgba(46,242,255,.8)">DUE DILIGENCE</h1>
             ${DD.neon('DASH', '#FF2E9A', '#FFD0EA', 76, 'flick')}
             <span style="font-size:18px;font-weight:600;color:#B9C8FF;letter-spacing:1px">Trace it. Prove it. Don't break it.</span>
-            <button data-brief style="align-self:flex-start;margin-top:4px;font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;color:#FF2E9A;text-shadow:0 0 6px rgba(255,46,154,.7);border-bottom:1px solid rgba(255,46,154,.6);padding:2px 0">WHY IT MATTERS ▸</button>
           </div>
           <button class="btn go" data-start style="font-size:30px">START ▷<span class="kbd">ENTER</span></button>
           <div role="radiogroup" aria-label="Game mode" style="display:grid;grid-template-columns:1fr 1fr;border:1px solid rgba(46,242,255,.45)">
@@ -74,7 +73,6 @@ DD.screens.menu = {
       DD.$$('[data-pack]', root).forEach((b) => b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') DD.tileFlair(b); }));
       DD.$$('[data-mode]', root).forEach((b) => b.onclick = () => { DD.audio.sfx('click'); DD.state.mode = b.dataset.mode; DD.store.set('mode', DD.state.mode); draw(); });
       root.querySelector('[data-start]').onclick = start;
-      root.querySelector('[data-brief]').onclick = () => { DD.audio.init(); DD.audio.sfx('click'); DD.go('brief'); };
       // stage boxes: practise from that stage to the end; the run is not ranked and collects no Case File
       DD.$$('[data-stagego]', root).forEach((b) => b.onclick = () => { DD.audio.init(); DD.audio.sfx('click'); DD.newRun(); DD.run.partial = +b.dataset.stagego; DD.go('stage' + b.dataset.stagego); });
       root.querySelector('[data-profile]').onclick = () => { DD.audio.init(); DD.go('profile'); };
@@ -89,7 +87,7 @@ DD.screens.menu = {
       };
       root.querySelector('[data-codex]').onclick = () => DD.modal('TECH CODEX', DD.CODEX.map(([t, x]) => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)"><div class="orb" style="font-size:11px;color:var(--cyan)">${t}</div><div style="font-size:15px;line-height:1.25">${x}</div></div>`).join(''));
     };
-    const start = () => { DD.audio.init(); DD.audio.sfx('click'); if (DD.store.get('briefSeen', false)) DD.go('profile', { thenPlay: true }); else DD.go('brief'); };
+    const start = () => { DD.audio.init(); DD.audio.sfx('click'); DD.go('brief'); };
     this.key = (e) => {
       if (DD.overlayEl) return;
       const i = DD.PACKS.findIndex((p) => p.id === DD.state.packId);
