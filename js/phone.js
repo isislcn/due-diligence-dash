@@ -133,7 +133,7 @@
       ['Drag fake or staged photos left, real ones right.', 'Check the clues first. Detectors make mistakes.'],
       ['Read the dossier, then hold RELEASE or DETAIN.', 'Unsure? Spend a token. Then answer the reporter.']][n];
   };
-  const TOKEN_USE = { sat: 'Spend it at the border to re-check where a shipment came from.', sensor: 'Spend it at the border to check a shipment’s sensor log.', audit: 'Spend it at the border to check the supplier’s audit.' };
+  const TOKEN_USE = { sat: 'Use at the border to re-check origin.', sensor: 'Use at the border to check a sensor log.', audit: 'Use at the border to check an audit.' };
   // countdown ring; calls done() after s seconds unless stopped
   const countdown = (el, s, color, done) => {
     el.innerHTML = `<svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="5"/><circle class="pcd-arc" cx="28" cy="28" r="24" fill="none" stroke="${color}" stroke-width="5" stroke-dasharray="151" transform="rotate(-90 28 28)" style="animation:pcount ${s}s linear both"/><text x="28" y="34" text-anchor="middle" fill="#fff" font-family="Orbitron" font-size="18" font-weight="700">${s}</text></svg>`;
@@ -162,18 +162,18 @@
     const [ok, tot] = R.stats['s' + n] || [0, 0];
     const pts = R.score - (S0.score || 0);
     const earned = DD.TOKENS.map(([k, l, c, d]) => ({ k, l, c, d, n: (R.tokens[k] || 0) - ((S0.tokens || {})[k] || 0) })).filter((t) => t.n > 0);
-    const tokens = earned.length ? earned.map((t) => `<div class="ptok" style="--c:${t.c}">${DD.tokenHex(t.c, t.d, 44)}<div><div class="orb" style="font-size:15px;font-weight:700;color:${t.c}">${t.l} × ${t.n}</div><div style="font-size:16px;line-height:1.2">${TOKEN_USE[t.k]}</div></div></div>`).join('')
-      : '<div style="font-size:16px;color:#B9C3E8">No token this time. Right calls earn evidence for the border.</div>';
+    const tokens = earned.length ? earned.map((t) => `<div class="ptok" style="--c:${t.c}">${DD.tokenHex(t.c, t.d, 52)}<div><div class="orb" style="font-size:19px;font-weight:700;color:${t.c}">${t.l} × ${t.n}</div><div style="font-size:21px;line-height:1.2">${TOKEN_USE[t.k]}</div></div></div>`).join('')
+      : '<div style="font-size:21px;line-height:1.25;color:#E0E6FF">No token this time. Right calls earn them.</div>';
     const bar = [1, 2, 3, 4].map((i) => `<span style="width:52px;height:8px;background:${i <= n ? STAGES[i].c : i === nx ? '#2EF2FF' : 'rgba(255,255,255,.2)'};${i === nx ? 'box-shadow:0 0 8px #2EF2FF;opacity:.6' : ''}"></span>`).join('');
     const ov = DD.overlay(`<div class="ptrans" style="--c:${S.c}">
       <div class="ptrans-l">
-        <span class="orb" style="font-size:13px;letter-spacing:2px;color:#B9C3E8">STAGE ${n} · ${S.step}</span>
+        <span class="orb" style="font-size:18px;letter-spacing:2px;color:#E0E6FF">STAGE ${n} · ${S.step}</span>
         <span class="orb ptrans-clear">CLEAR ✓</span>
         <div style="display:flex;gap:10px">
           <div class="pstat" style="--c:#FFC23D"><b class="orb">${pts >= 0 ? '+' : ''}${pts.toLocaleString('en-US')}</b><span>points</span></div>
           <div class="pstat" style="--c:#7CFF6B"><b class="orb">${ok}/${tot}</b><span>right calls</span></div>
         </div>
-        <span class="orb" style="font-size:12px;letter-spacing:2px;color:#B9C3E8">${earned.length ? 'TOKEN EARNED' : 'TOKENS'}</span>
+        <span class="orb" style="font-size:17px;letter-spacing:2px;color:#E0E6FF">${earned.length ? 'TOKEN EARNED' : 'TOKENS'}</span>
         ${tokens}
         <div style="display:flex;gap:6px" role="img" aria-label="Stage ${n} of 4 done">${bar}</div>
       </div>

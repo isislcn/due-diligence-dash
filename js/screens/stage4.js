@@ -119,7 +119,14 @@ DD.screens.stage4 = {
       setTimeout(() => impact(dec), 200);
     };
     // the verdict sits above the dossier (outside it, so the next shipment does not wipe it) and fades slowly
-    const verdict = (text, col, size) => { const host = dos.parentElement; DD.pop(host, host.clientWidth / 2, 26, text, col, size || 26, 2600); };
+    const verdict = (text, col, size) => {
+      const host = dos.parentElement;
+      if (!DD.phone) { DD.pop(host, host.clientWidth / 2, 26, text, col, size || 26, 2600); return; }
+      // phones: a solid banner across the cargo, held long enough to read
+      const hr = host.getBoundingClientRect(), dr = dos.getBoundingClientRect(), z = hr.width / host.offsetWidth || 1;
+      DD.pop(host, Math.round((dr.left - hr.left + dr.width / 2) / z), Math.round((dr.top - hr.top + dr.height * 0.2) / z), text, col, Math.max(36, (size || 26) + 8), 3200);
+      const b = host.lastElementChild; b.classList.add('pverdict'); b.style.borderColor = col; b.style.boxShadow = `0 0 26px ${col}`;
+    };
     // a different landing for each call: RELEASE opens outward in green rings and sparks,
     // DETAIN slams down with a red flash, hazard tape and a padlock
     const impact = (dec) => {
@@ -171,7 +178,7 @@ DD.screens.stage4 = {
       DD.run.expose += 8;
       root.querySelector('#exp').style.width = Math.min(100, DD.run.expose) + '%';
       root.querySelector('#expl').textContent = Math.min(100, DD.run.expose) + '% · the reporter is closing in';
-      setTimeout(() => { idx++; if (idx >= ships.length) startBoss(); else draw(); }, 1800);
+      setTimeout(() => { idx++; if (idx >= ships.length) startBoss(); else draw(); }, DD.phone ? 2500 : 1800);
     };
     // hold-to-stamp
     DD.$$('[data-dec]', root).forEach((b) => {

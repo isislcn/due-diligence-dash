@@ -8,7 +8,7 @@
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
   const press = (root, sel) => { const b = root.querySelector(sel); if (b) b.click(); };
   // round icon button with a small caption underneath
-  const rb = (id, icon, col, label, cost, aria) => `<button class="pround" id="${id}" style="--c:${col}" aria-label="${aria}"><span class="pround-i">${DD.icon(icon, col, 28, 2.2)}</span><span class="orb pround-l">${label}${cost ? `<b>${cost}</b>` : ''}</span></button>`;
+  const rb = (id, icon, col, label, cost, aria, side) => `<button class="pround${side ? ' side' : ''}" id="${id}" style="--c:${col}" aria-label="${aria}"><span class="pround-i">${DD.icon(icon, col, 28, 2.2)}</span><span class="orb pround-l">${label}${cost ? `<b>${cost}</b>` : ''}</span></button>`;
   // keep a phone control in step with the hidden laptop one while the stage is on screen
   const every = (root, ms, fn) => { const iv = setInterval(() => { if (!root.isConnected) { clearInterval(iv); return; } fn(); }, ms); fn(); };
   const ICO = {
@@ -34,10 +34,10 @@
     rail.style.left = (off + mw) + 'px'; rail.style.width = rw + 'px';
     rail.innerHTML = `<div class="p1tip" id="p1tip"></div>
       <div class="p1tools" id="p1tools">
-        ${rb('p1view', ICO.leaf, '#7CFF6B', 'PLANT HEALTH', '', 'Switch to the plant health layer')}
-        ${rb('p1radar', ICO.radar, '#2EF2FF', 'RADAR', '<span id="p1rc">−$200</span>', 'Radar pass, sees through cloud')}
-        ${rb('p1sharp', DD.ICON.lens, '#C49BFF', 'SHARPER', '−$500', 'Sharper image, 50 centimetre detail')}
-        ${rb('p1field', DD.ICON.pin, '#FFC23D', 'AUDITOR', '−$2,000', 'Field auditor, circles any change')}
+        ${rb('p1view', ICO.leaf, '#7CFF6B', 'PLANT<br>HEALTH', '', 'Switch to the plant health layer', 1)}
+        ${rb('p1radar', ICO.radar, '#2EF2FF', 'RADAR', '<span id="p1rc">−$200</span>', 'Radar pass, sees through cloud', 1)}
+        ${rb('p1sharp', DD.ICON.lens, '#C49BFF', 'SHARPER', '−$500', 'Sharper image, 50 centimetre detail', 1)}
+        ${rb('p1field', DD.ICON.pin, '#FFC23D', 'AUDITOR', '−$2,000', 'Field auditor, circles any change', 1)}
       </div>
       <button class="p1pass" id="p1pass" aria-label="No change: pass this plot">${DD.icon(ICO.check, '#7CFF6B', 34, 3)}<span class="orb">NO CHANGE</span></button>`;
     root.appendChild(rail);
@@ -77,7 +77,7 @@
       <div class="p2veh" style="top:${y - 20}px;--x0:${x0}px;--x1:${x1 - 50}px"><svg width="50" height="34" viewBox="0 0 44 30" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round" style="filter:drop-shadow(0 0 6px #2EF2FF)"><path d="${S.sea ? SHIP : TRUCK}"/></svg></div>
       <div class="p2top">Swipe <b>tampered or impossible</b> readings.</div>`;
     pl.insertBefore(sc, pl.firstChild);
-    const tools = el('div', 'p2tools', rb('p2ping', ICO.ping, '#2EF2FF', 'RE-PING', '−$150', 'Re-ping sensors, 150 dollars') + rb('p2open', ICO.box, '#FFC23D', 'OPEN', '−$800', 'Open the container, 800 dollars'));
+    const tools = el('div', 'p2tools', rb('p2ping', ICO.ping, '#2EF2FF', 'RE-PING', '−$150', 'Re-ping sensors, 150 dollars', 1) + rb('p2open', ICO.box, '#FFC23D', 'OPEN', '−$800', 'Open the container, 800 dollars', 1));
     tools.id = 'p2tools';
     pl.appendChild(tools);
     tools.querySelector('#p2ping').onclick = (e) => { e.stopPropagation(); press(root, '[data-tool="ping"]'); };
@@ -146,7 +146,7 @@
     const bar = el('div', 'p4bar', '<div class="p4sealslot"></div>');
     const more = desk.querySelector('[data-more]'), tk = root.querySelector('#tok');
     if (more) { more.classList.add('p4more'); bar.appendChild(more); }
-    if (tk && tk.parentElement) { const g = tk.parentElement, l = g.querySelector('.lbl'); g.classList.add('p4toks'); if (l) l.textContent = 'VERIFICATION TOKENS · TAP TO USE'; bar.appendChild(g); }
+    if (tk && tk.parentElement) { const g = tk.parentElement, l = g.querySelector('.lbl'); g.classList.add('p4toks'); if (l) l.textContent = 'VERIFICATION TOKENS'; bar.appendChild(g); }
     dos.parentElement.appendChild(bar);
     // wildcard bar becomes a LIVE ticker
     const wild = root.querySelector('#wild'), wt = root.querySelector('#wtxt');
@@ -172,16 +172,16 @@
       <div class="p4line">${line}</div><div class="p4small">${small}</div>${extra || ''}</div>`;
     const code = 'CI-' + (2200 + ((idx * 37 + s.goods.length * 13) % 700));
     dos.innerHTML = `<div class="p4grid">
-        ${box('SHIPMENT', '#2EF2FF', '▣', `${DD.esc(s.goods)} · ${DD.esc(s.qty)}`, `${DD.esc(s.carrier)} · from ${DD.esc(s.origin)}`, '<div id="v-origin"></div>')}
-        ${box('CREDENTIAL', cc, mark(cc), DD.esc(s.cred.name), `${DD.esc(s.cred.issuer)} · <b style="color:${cc}">${s.cred.status.toUpperCase()}</b>`, '<div id="v-audit"></div>')}
-        ${box('PROOF', zc, mark(zc), `"${DD.esc(s.zk.claim)}"`, s.zk.ok === true ? 'Zero-knowledge proof: proven ✓' : s.zk.ok === false ? 'Zero-knowledge proof: failed ✗' : 'No proof supplied')}
+        ${box('SHIPMENT', '#2EF2FF', '▣', `${DD.esc(s.goods)} · ${DD.esc(s.qty)}`, `from ${DD.esc(s.origin)}`, '<div id="v-origin"></div>')}
+        ${box('CREDENTIAL', cc, mark(cc), DD.esc(s.cred.name), `<b style="color:${cc}">${s.cred.status.toUpperCase()}</b> · ${DD.esc(s.cred.issuer)}`, '<div id="v-audit"></div>')}
+        ${box('PROOF', zc, mark(zc), `"${DD.esc(s.zk.claim)}"`, s.zk.ok === true ? 'ZK proof: proven ✓' : s.zk.ok === false ? 'ZK proof: failed ✗' : 'No proof supplied')}
         ${box(sea ? 'SHIP TRACKING' : 'TRUCK GPS', tc, mark(tc), s.track.gap ? `${s.track.gap} hours dark` : 'No gaps', DD.esc(s.track.note), '<div id="v-log"></div>')}
       </div>
 
       <div id="morebox"></div>`;
     const slot = root.querySelector('.p4sealslot');
     if (slot) slot.innerHTML = `<div class="p4seal" data-st="sealed"><svg width="30" height="34" viewBox="0 0 34 38" aria-hidden="true"><g class="shackle"><path d="M9 17V11a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g><rect x="4" y="16" width="26" height="19" rx="4" fill="currentColor"/><path class="face" d="M17 22v6" fill="none" stroke="#0D0A30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span><b class="orb">SEALED</b><small>Container ${code}</small></span></div>`;
+        <span><b class="orb">SEALED</b><small>${code}</small></span></div>`;
     boxes(root, idx);
     dos.getAnimations().forEach((a) => a.cancel());
     // the crane lowers each new shipment in (the first one is already on the quay)
@@ -202,7 +202,7 @@
       seal.dataset.st = cut ? 'cut' : 'ok';
       seal.querySelector('.face').setAttribute('d', cut ? 'M12 21l10 9M22 21l-10 9' : 'M11 25l4 4 8-8');
       seal.querySelector('b').textContent = cut ? 'SEAL CUT' : 'SEAL OK';
-      seal.querySelector('small').textContent = cut ? 'Container opened for inspection' : 'Container goes through intact';
+      seal.querySelector('small').textContent = cut ? 'Opened' : 'Intact';
     }
     // after the stamp, the crane lifts the dossier away
     const dos = root.querySelector('#dos');

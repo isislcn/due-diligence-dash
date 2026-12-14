@@ -190,7 +190,7 @@ window.DD = (function () {
     e.className = 'pop';
     e.style.left = x + 'px'; e.style.top = y + 'px';
     if (ms) e.style.animationDuration = ms + 'ms';
-    e.innerHTML = DD.neon(text, color, '#fff', size || 22);
+    e.innerHTML = DD.neon(text, color, '#fff', size || (DD.phone ? 28 : 22));
     parent.appendChild(e);
     setTimeout(() => e.remove(), (ms || 1200) + 100);
   };

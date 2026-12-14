@@ -165,12 +165,12 @@ DD.screens.stage2 = {
         back.forEach(online);
         pingT = 5;
         const ring = document.createElement('div'); ring.className = 'p2pulse'; ring.setAttribute('aria-hidden', 'true'); pl.appendChild(ring); setTimeout(() => ring.remove(), 1200);
-        DD.pop(pl, pl.clientWidth / 2, 90, back.length ? `${back.length} SENSOR${back.length > 1 ? 'S' : ''} BACK ONLINE` : 'SENSORS RE-PINGED · 5 S', '#2EF2FF');
+        DD.pop(pl, DD.phone ? pl.clientWidth / 2 - 90 : pl.clientWidth / 2, DD.phone ? 200 : 90, back.length ? `${back.length} SENSOR${back.length > 1 ? 'S' : ''} BACK ONLINE` : 'SENSORS RE-PINGED · 5 S', '#2EF2FF', DD.phone ? 34 : 22, DD.phone ? 2200 : 0);
         DD.toast('Sensors re-pinged: offline readings come back normal for 5 seconds', '#2EF2FF');
       }
       if (k === 'open' && DD.spend(800, 'Open container')) {
         highlight = 5; pl.classList.add('p2open'); setTimeout(() => pl.classList.remove('p2open'), 5000);
-        DD.pop(pl, pl.clientWidth / 2, 90, 'CONTAINER OPEN · TAMPERED READINGS FLAGGED', '#FFC23D');
+        DD.pop(pl, DD.phone ? pl.clientWidth / 2 - 90 : pl.clientWidth / 2, DD.phone ? 200 : 90, DD.phone ? 'TAMPERED READINGS FLAGGED' : 'CONTAINER OPEN · TAMPERED READINGS FLAGGED', '#FFC23D', DD.phone ? 34 : 22, DD.phone ? 2200 : 0);
         DD.toast('Container opened: tampered readings are flagged for 5 seconds', '#FFC23D');
       }
       bud();
