@@ -257,6 +257,8 @@ window.DD = (function () {
   DD.accBtn = (extra) => `<button class="accbtn" data-acc aria-label="Accessibility, text size and sound settings" title="Accessibility · text size · sound"${extra ? ' style="' + extra + '"' : ''}>${DD.icon(DD.ICON.acc, '#2EF2FF', 20)}</button>`;
   // small link pinned to the bottom-right corner of a screen (landing and results)
   DD.methodLink = (kind) => `<a class="methodlink${kind ? ' ' + kind : ''}" href="methodology.html" target="_blank" rel="noopener" aria-label="Methodology, sources and limitations (opens in a new tab)">${DD.icon(DD.ICON.book, '#2EF2FF', kind ? 16 : 12)}METHODOLOGY &amp; SOURCES ↗</a>`;
+  // each sector's full Case File lives on the methodology page (risk, law, stages, trade data, sources)
+  DD.caseFile = (k, label) => `<a class="cflink orb" href="methodology.html#sector-${k.id}" target="_blank" rel="noopener" style="--c:${k.c1}" aria-label="${label || 'Read the case file'}: ${k.name} (opens a new tab)">${label || 'READ THE CASE FILE'} ↗</a>`;
   DD.bindAcc = (root, paused) => { DD.$$('[data-acc]', root).forEach((b) => { b.onclick = () => { DD.audio.sfx('click'); DD.openPause(!paused); }; }); };
   DD.modal = (title, body) => {
     const o = DD.overlay(`<div class="glass panel" style="width:640px;max-height:520px;overflow:auto">

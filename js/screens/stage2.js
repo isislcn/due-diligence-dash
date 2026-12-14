@@ -92,9 +92,10 @@ DD.screens.stage2 = {
       // chips start slow and speed up: s scales launch speed, s² scales gravity, so they rise to the same height but spend less time in the air
       const s = speed();
       // on phones the play area is taller, so chips are thrown higher (same time in the air)
-      const lift = DD.phone ? Math.max(1, (H - 60) / 300) : 1;
-      const x = DD.rand(30, W - w - 30), vx = (W / 2 - x) * DD.rand(0.05, 0.12) * s, vy = -DD.rand(360, 425) * s * lift;
-      const ch = { r, el, x, y: H + 10, vx, vy, g: 260 * s * s * lift, w, h, rot: DD.rand(-8, 8), vr: DD.rand(-20, 20) * s, dead: false, n };
+      // and stay up about 20% longer (slower throw and gravity: same height and drift, more time)
+      const lift = DD.phone ? Math.max(1, (H - 60) / 300) : 1, slow = DD.phone ? 1.2 : 1;
+      const x = DD.rand(30, W - w - 30), vx = (W / 2 - x) * DD.rand(0.05, 0.12) * s / slow, vy = -DD.rand(360, 425) * s * lift / slow;
+      const ch = { r, el, x, y: H + 10, vx, vy, g: 260 * s * s * lift / (slow * slow), w, h, rot: DD.rand(-8, 8), vr: DD.rand(-20, 20) * s, dead: false, n };
       chips.push(ch);
       if (DD.settings.reader) DD.announce(`${r.t}: ${r.v}`);
     };

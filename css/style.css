@@ -207,3 +207,8 @@ body.phone .s1tool::after{display:none}
 .s1pass .orb{font-size:10px;font-weight:700;letter-spacing:1px;text-align:center;line-height:1.2}
 .s1pass:hover{box-shadow:0 0 30px rgba(124,255,107,.7)}
 .s1pass:active{transform:scale(.95)}
+
+/* link to a sector's Case File on the methodology page */
+.cflink{display:inline-flex;align-items:center;align-self:flex-start;min-height:32px;margin-top:6px;padding:4px 12px;border:1px solid var(--c);border-radius:14px;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--c);text-decoration:none}
+.cflink:hover{background:color-mix(in srgb,var(--c) 18%,transparent)}
+body.phone .cflink{min-height:40px}
