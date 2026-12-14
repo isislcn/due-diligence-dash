@@ -79,6 +79,9 @@
   nav.cfchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
   nav.cfchips a{font-family:'Orbitron',sans-serif;font-size:10.5px;letter-spacing:1px;text-decoration:none;padding:5px 10px;border:1px solid var(--c);color:var(--c)}
   nav.cfchips a:hover{background:rgba(255,255,255,.08)}
+  details.sector:not(.unl) .cf,details.sector:not(.unl) .cft-on,details.sector.unl .cfsimple,details.sector.unl .cflock,details.sector.unl .cft-off{display:none}
+  .cflock{font-size:16px;color:var(--muted);border:1px dashed var(--c);padding:8px 12px;margin:0 0 12px}
+  .cflock b{color:var(--c)}
   @media print{details.sector .cf{display:block}}
   footer{margin-top:30px;font-size:15px;color:var(--muted);text-align:center}
   @media (max-width:640px){.cfst li{grid-template-columns:1fr;gap:0} h1{font-size:30px} td:first-child{white-space:normal} .bars{grid-template-columns:90px 1fr 54px}}
@@ -110,9 +113,11 @@
 
   <section id="casefiles">
     <h2>CASE FILES BY SECTOR <span class="read">ONE PER SECTOR</span></h2>
-    <p class="small">Finish a run in the game to collect a sector's Case File. Everything about a sector is in one place here: the risk, the law and its dates, what each stage of the game shows, real trade data and where to read more. Companies, farms and vessels in the stage lines are invented; the laws, places and figures are real (see sections 5 and 6).</p>
+    <p class="small">Play a full run of a sector in the game to unlock its Case File here. Until then, each sector shows a short summary. An unlocked Case File keeps everything about a sector in one place: the risk, the law and its dates, what each stage of the game shows, real trade data and where to read more. Companies, farms and vessels in the stage lines are invented; the laws, places and figures are real (see sections 5 and 6).</p>
     <nav class="cfchips" aria-label="Case Files"><a href="#sector-cocoa" style="--c:#FFB347">COCOA</a><a href="#sector-cotton" style="--c:#F4F1FF">COTTON</a><a href="#sector-battery" style="--c:#2EF2FF">BATTERY</a><a href="#sector-seafood" style="--c:#2EF2D0">SEAFOOD</a><a href="#sector-palm" style="--c:#4CFF8F">PALM OIL</a><a href="#sector-cattle" style="--c:#FF6B8B">CATTLE</a></nav>
-    <details class="sector" id="sector-cocoa" style="--c:#FFB347"><summary>COCOA · deforestation and child labour<span class="cft">CASE FILE · COCOA &amp; THE DEFORESTATION CUT-OFF</span></summary>
+    <details class="sector" id="sector-cocoa" style="--c:#FFB347"><summary>COCOA · deforestation and child labour<span class="cft"><span class="cft-on">CASE FILE · COCOA &amp; THE DEFORESTATION CUT-OFF</span><span class="cft-off">CASE FILE · LOCKED</span></span></summary>
+      <p class="cfsimple">Most cocoa comes from small farms in Côte d'Ivoire and Ghana, where farms have spread into protected forest and child labour remains widespread. Co-ops and traders mix lots, so origin is easily lost. The EUDR requires traceability to plots not deforested after 31 December 2020. <span class="muted">In the game: the plot from space, then the co-op.</span></p>
+      <p class="cflock">🔒 Locked. Finish a full run of the <b>cocoa</b> sector in the game to unlock this Case File: the law and its dates, what each stage shows, real trade data and sources.</p>
       <div class="cf">
         <h4>THE RISK</h4><p>Most cocoa comes from small farms in Côte d'Ivoire and Ghana, where farms have spread into protected forest and child labour remains widespread. Co-ops and traders mix lots, so origin is easily lost.</p>
         <h4>THE LAW</h4><p>The <b>EU Deforestation Regulation (EUDR)</b> covers cocoa, coffee, cattle, oil palm, rubber, soya and wood. Operators must show their products were not grown on land deforested after <b>31 December 2020</b>, and plots must be geolocated. After two delays (the latest is Regulation (EU) 2025/2650), large and medium operators must comply from <b>30 December 2026</b>, and micro and small enterprises from <b>30 June 2027</b>. The Commission's May 2026 review kept those dates.</p>
@@ -121,7 +126,9 @@
         <h4>THINK ABOUT</h4><p><b>What happens to a farmer if their plot is wrongly flagged?</b> They can lose their buyer. Every false flag has a cost.</p>
         <h4>GO DEEPER</h4><ul class="cfl"><li><a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng">Regulation (EU) 2023/1115 on EUR-Lex ↗</a></li><li><a target="_blank" rel="noopener" href="https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation">EU Access2Markets: EUDR delay until December 2026 ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.globalforestwatch.org/">Global Forest Watch: forest-loss maps ↗</a></li></ul>
       </div></details>
-    <details class="sector" id="sector-cotton" style="--c:#F4F1FF"><summary>COTTON · forced labour and hidden origin<span class="cft">CASE FILE · COTTON &amp; THE BURDEN OF PROOF</span></summary>
+    <details class="sector" id="sector-cotton" style="--c:#F4F1FF"><summary>COTTON · forced labour and hidden origin<span class="cft"><span class="cft-on">CASE FILE · COTTON &amp; THE BURDEN OF PROOF</span><span class="cft-off">CASE FILE · LOCKED</span></span></summary>
+      <p class="cfsimple">Cotton is ginned, spun and sewn in different countries and blended into one yarn, so fibre picked under state-imposed forced labour can reach a garment labelled with another origin. Under the UFLPA, goods with Xinjiang inputs are presumed tainted unless the importer proves otherwise. <span class="muted">In the game: the claimed fields, then blending at the mill.</span></p>
+      <p class="cflock">🔒 Locked. Finish a full run of the <b>cotton</b> sector in the game to unlock this Case File: the law and its dates, what each stage shows, real trade data and sources.</p>
       <div class="cf">
         <h4>THE RISK</h4><p>Cotton is ginned, spun and sewn in different countries and blended into one yarn, so fibre picked under state-imposed forced labour can reach a garment labelled with another origin.</p>
         <h4>THE LAW</h4><p>The <b>US Uyghur Forced Labor Prevention Act (UFLPA)</b>, in force since <b>21 June 2022</b>, presumes that goods made wholly or partly in Xinjiang, or by entities on the UFLPA Entity List, are made with forced labour. The <b>importer</b> must rebut that presumption with evidence, which is why traceability down to the fibre matters. The <b>EU Forced Labour Regulation</b> applies from <b>December 2027</b>: EU authorities will be able to ban such products, but they must build each case, with no region-wide presumption.</p>
@@ -130,7 +137,9 @@
         <h4>THINK ABOUT</h4><p><b>Why can a yarn-blending step hide risk?</b> Untraced fibre can be mixed in, so the origin of the whole batch becomes unclear.</p>
         <h4>GO DEEPER</h4><ul class="cfl"><li><a target="_blank" rel="noopener" href="https://www.dhs.gov/uflpa">US DHS: UFLPA strategy and Entity List ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.cbp.gov/newsroom/stats/trade/uyghur-forced-labor-prevention-act-statistics">US CBP: UFLPA enforcement statistics ↗</a></li><li><a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2024/3015/oj/eng">EU Forced Labour Regulation (EU) 2024/3015 ↗</a></li></ul>
       </div></details>
-    <details class="sector" id="sector-battery" style="--c:#2EF2FF"><summary>BATTERY · cobalt, unsafe mining and child labour<span class="cft">CASE FILE · BATTERIES &amp; THE DIGITAL PASSPORT</span></summary>
+    <details class="sector" id="sector-battery" style="--c:#2EF2FF"><summary>BATTERY · cobalt, unsafe mining and child labour<span class="cft"><span class="cft-on">CASE FILE · BATTERIES &amp; THE DIGITAL PASSPORT</span><span class="cft-off">CASE FILE · LOCKED</span></span></summary>
+      <p class="cfsimple">The DR Congo supplies about three quarters of the world's mined cobalt. Some is dug by hand in unsafe pits, sometimes by children, and mixed into industrial supply. The EU Battery Regulation adds due diligence for cobalt, lithium, nickel and graphite, plus a digital battery passport. <span class="muted">In the game: hand-dug pits, then the ore route.</span></p>
+      <p class="cflock">🔒 Locked. Finish a full run of the <b>battery</b> sector in the game to unlock this Case File: the law and its dates, what each stage shows, real trade data and sources.</p>
       <div class="cf">
         <h4>THE RISK</h4><p>The DR Congo supplies about three quarters of the world's mined cobalt. Some is dug by hand in unsafe pits, sometimes by children, and mixed into industrial supply.</p>
         <h4>THE LAW</h4><p>The <b>EU Battery Regulation</b> (2023/1542) adds supply-chain due diligence for cobalt, natural graphite, lithium and nickel, and a <b>digital battery passport</b>. Passports for EV, light-transport and large industrial batteries become mandatory from <b>18 February 2027</b>. The due diligence duties were postponed by Regulation (EU) 2025/1561 and now apply from <b>18 August 2027</b>.</p>
@@ -139,7 +148,9 @@
         <h4>THINK ABOUT</h4><p><b>Why not simply ban all hand-dug cobalt?</b> It could push miners into worse, hidden work. Many programmes aim to make artisanal mining safer instead.</p>
         <h4>GO DEEPER</h4><ul class="cfl"><li><a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2023/1542/oj/eng">Regulation (EU) 2023/1542 on EUR-Lex ↗</a></li><li><a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2025/1561/oj/eng">Regulation (EU) 2025/1561: due-diligence postponement ↗</a></li><li><a target="_blank" rel="noopener" href="https://trade.gov/market-intelligence/eu-batteries-regulation-2023">US Trade.gov: EU Batteries Regulation explainer ↗</a></li></ul>
       </div></details>
-    <details class="sector" id="sector-seafood" style="--c:#2EF2D0"><summary>SEAFOOD · illegal fishing and forced labour at sea<span class="cft">CASE FILE · GOING DARK AT SEA</span></summary>
+    <details class="sector" id="sector-seafood" style="--c:#2EF2D0"><summary>SEAFOOD · illegal fishing and forced labour at sea<span class="cft"><span class="cft-on">CASE FILE · GOING DARK AT SEA</span><span class="cft-off">CASE FILE · LOCKED</span></span></summary>
+      <p class="cfsimple">Vessels can stay at sea for months, switch off their trackers and pass catch to carrier ships, hiding illegal fishing and isolating crews trapped by debt. Researchers found over 55,000 suspected deliberate shut-offs in 2017–2019. The EU requires digital catch certificates; US Customs can block seafood made with forced labour. <span class="muted">In the game: dark vessels, then at-sea transfers.</span></p>
+      <p class="cflock">🔒 Locked. Finish a full run of the <b>seafood</b> sector in the game to unlock this Case File: the law and its dates, what each stage shows, real trade data and sources.</p>
       <div class="cf">
         <h4>THE RISK</h4><p>Vessels can stay at sea for months, switch off their location transponders (AIS) and pass catch to carrier ships, hiding illegal fishing and isolating crews trapped by debt. A study of 2017–2019 data found more than <b>55,000</b> suspected deliberate shut-offs, hiding almost <b>5 million hours</b> of activity.</p>
         <h4>THE LAW</h4><p>Since <b>10 January 2026</b> the EU has required <b>digital catch certificates</b> (the CATCH IT system) for imported fishery products. <b>US Customs</b> can block seafood suspected of forced labour with Withhold Release Orders. From <b>December 2027</b> the EU Forced Labour Regulation will let EU authorities order such products off the market.</p>
@@ -148,7 +159,9 @@
         <h4>THINK ABOUT</h4><p><b>A vessel goes dark for 14 hours. Is that always illegal?</b> No, but near a known transfer hotspot it needs explaining.</p>
         <h4>GO DEEPER</h4><ul class="cfl"><li><a target="_blank" rel="noopener" href="https://globalfishingwatch.org/research-project-disabled-signals">Global Fishing Watch: Disabled Signals research ↗</a></li><li><a target="_blank" rel="noopener" href="https://doi.org/10.1126/sciadv.abq2109">Welch et al. 2022, Science Advances ↗</a></li><li><a target="_blank" rel="noopener" href="https://oceans-and-fisheries.ec.europa.eu/fisheries/rules/illegal-fishing_en">European Commission: illegal fishing and catch certificates ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.cbp.gov/trade/forced-labor/withhold-release-orders-and-findings">US CBP: Withhold Release Orders and Findings ↗</a></li></ul>
       </div></details>
-    <details class="sector" id="sector-palm" style="--c:#4CFF8F"><summary>PALM OIL · peatland clearing and land rights<span class="cft">CASE FILE · PALM OIL &amp; SMALLHOLDERS</span></summary>
+    <details class="sector" id="sector-palm" style="--c:#4CFF8F"><summary>PALM OIL · peatland clearing and land rights<span class="cft"><span class="cft-on">CASE FILE · PALM OIL &amp; SMALLHOLDERS</span><span class="cft-off">CASE FILE · LOCKED</span></span></summary>
+      <p class="cfsimple">Plantations have spread into forest, peatland and community land. Millions of smallholders with few records are easier to exclude than support. Palm oil is covered by the EUDR. <span class="muted">In the game: new clearing, then the estate audit.</span></p>
+      <p class="cflock">🔒 Locked. Finish a full run of the <b>palm oil</b> sector in the game to unlock this Case File: the law and its dates, what each stage shows, real trade data and sources.</p>
       <div class="cf">
         <h4>THE RISK</h4><p>Plantations have spread into forest, peatland and community land. Millions of smallholders with few records are easier to exclude than support.</p>
         <h4>THE LAW</h4><p>Oil palm is one of the seven commodities in the <b>EU Deforestation Regulation</b>, alongside cattle, cocoa, coffee, rubber, soya and wood. Plots must be geolocated and free of deforestation after <b>31 December 2020</b>, which is hard for smallholders without help to map their land. Large and medium operators must comply from <b>30 December 2026</b>.</p>
@@ -157,7 +170,9 @@
         <h4>THINK ABOUT</h4><p><b>What harm can strict rules cause smallholders?</b> They can be dropped by buyers if they cannot afford to map their land.</p>
         <h4>GO DEEPER</h4><ul class="cfl"><li><a target="_blank" rel="noopener" href="https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng">Regulation (EU) 2023/1115 on EUR-Lex ↗</a></li><li><a target="_blank" rel="noopener" href="https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation">EU Access2Markets: EUDR timeline ↗</a></li><li><a target="_blank" rel="noopener" href="https://www.globalforestwatch.org/">Global Forest Watch: forest-loss maps ↗</a></li></ul>
       </div></details>
-    <details class="sector" id="sector-cattle" style="--c:#FF6B8B"><summary>CATTLE · deforestation through indirect suppliers<span class="cft">CASE FILE · CATTLE &amp; INDIRECT SUPPLIERS</span></summary>
+    <details class="sector" id="sector-cattle" style="--c:#FF6B8B"><summary>CATTLE · deforestation through indirect suppliers<span class="cft"><span class="cft-on">CASE FILE · CATTLE &amp; INDIRECT SUPPLIERS</span><span class="cft-off">CASE FILE · LOCKED</span></span></summary>
+      <p class="cfsimple">Grazing drove about 38% of global deforestation from 2000 to 2018. Cattle pass through several ranches, so a calf raised on cleared land can be sold through a clean fattening ranch, the only one the slaughterhouse sees. The EUDR requires tracing every holding where the animal lived. <span class="muted">In the game: new pasture, then the calf ranch.</span></p>
+      <p class="cflock">🔒 Locked. Finish a full run of the <b>cattle</b> sector in the game to unlock this Case File: the law and its dates, what each stage shows, real trade data and sources.</p>
       <div class="cf">
         <h4>THE RISK</h4><p>Grazing drove about 38% of global deforestation from 2000 to 2018. Cattle pass through several ranches, so a calf raised on cleared land can be sold through a clean fattening ranch, the only one the slaughterhouse sees.</p>
         <h4>THE LAW</h4><p>Cattle are covered by the <b>EU Deforestation Regulation</b>. Beef and leather must not come from land deforested after <b>31 December 2020</b>, and every holding where the animal lived must be traced, not just the last ranch. Large and medium operators must comply from <b>30 December 2026</b>.</p>
@@ -325,6 +340,17 @@
     <a target="_blank" rel="noopener" href="https://github.com/isislcn/due-diligence-dash">source on GitHub</a>
   </footer>
 </main>
+<script>
+// Case Files unlocked in the game (same browser) show in full; ?all=1 shows every file (for teaching)
+(function () {
+  var got = [];
+  try { got = JSON.parse(localStorage.getItem('dd_casefiles') || '[]') || []; } catch (e) { got = []; }
+  var all = /[?&]all=1/.test(location.search);
+  Array.prototype.forEach.call(document.querySelectorAll('details.sector'), function (d) {
+    if (all || got.indexOf(d.id.replace('sector-', '')) > -1) d.classList.add('unl');
+  });
+})();
+</script>
 <script>
 // a link such as methodology.html#sector-cocoa (from the game's Case File) opens that sector
 (function () {

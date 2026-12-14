@@ -52,10 +52,11 @@ DD.screens.menu = {
         <div style="flex-grow:1;display:flex;flex-direction:column;gap:10px">
           <span class="lbl" style="color:var(--cyan);font-size:11px;letter-spacing:3px">SELECT SCENARIO PACK<span class="kbd">← →</span></span>
           <div style="position:relative;height:240px">${hex}<span class="orb" style="position:absolute;left:${pos[i][0] + 26}px;top:${pos[i][1] + 96}px;z-index:2;font-size:7px;font-weight:700;letter-spacing:1px;color:#0D0A30;background:${p.c1};padding:2px 6px;box-shadow:0 0 8px ${p.c1}">SELECTED</span></div>
-          <div class="glass" style="margin-top:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;border-color:${p.c1}AA;box-shadow:0 0 18px ${p.c1}44">
+          <div class="glass" style="position:relative;margin-top:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;border-color:${p.c1}AA;box-shadow:0 0 18px ${p.c1}44">
             ${DD.hexIcon(p, 52, 45)}
             <div style="display:flex;flex-direction:column;gap:3px"><span class="orb" style="font-size:11px;font-weight:700;color:${p.c1}">${p.name} · ${p.theme} · ${p.region}</span>
-            <span style="font-size:16px;line-height:1.2;color:#D6DEFF">Risks: ${p.risks}<br>Rules in play: ${p.rules}</span>${DD.caseFile(p, 'CASE FILE')}</div>
+            <span style="font-size:16px;line-height:1.2;color:#D6DEFF">Risks: ${p.risks}<br>Rules in play: ${p.rules}</span></div>
+            ${DD.unlocked.includes(p.id) ? `<span class="cftab">${DD.caseFile(p, 'CASE FILE')}</span>` : ''}
           </div>
         </div>
       </div>
@@ -82,7 +83,7 @@ DD.screens.menu = {
       root.querySelector('[data-cf]').onclick = () => {
         DD.modal('CASE FILES', `<div style="display:flex;align-items:center;gap:12px;font-size:16px">${DD.cfDots(18)}<span><b>${DD.unlocked.length} / ${DD.PACKS.length} collected</b> · <span style="color:#FFE08A">${DD.nextReward().text}</span></span></div><p class="muted" style="margin:0;font-size:15px">Finish a run with a pack to unlock its real-world briefing. Collecting files unlocks new avatars.</p>` + DD.PACKS.map((k) => {
           const open = DD.unlocked.includes(k.id);
-          return `<div class="glass" style="padding:10px 12px;border-color:${open ? k.c1 : 'rgba(255,255,255,.2)'}"><div class="orb" style="font-size:11px;color:${k.c1}">${k.name} · ${open ? k.cf.title : 'LOCKED: finish this pack to unlock'}</div>${open ? `<p style="margin:6px 0;font-size:15px;line-height:1.25">${k.cf.text}</p>` : ''}${DD.caseFile(k, open ? 'READ THE FULL CASE FILE' : 'READ THE BACKGROUND')}</div>`;
+          return `<div class="glass" style="padding:10px 12px;border-color:${open ? k.c1 : 'rgba(255,255,255,.2)'}"><div class="orb" style="font-size:11px;color:${k.c1}">${k.name} · ${open ? k.cf.title : 'LOCKED'}</div>${open ? `<p style="margin:6px 0;font-size:15px;line-height:1.25">${k.cf.text}</p>${DD.caseFile(k, 'READ THE FULL CASE FILE')}` : `<p style="margin:6px 0 4px;font-size:15px;line-height:1.25;color:#D6DEFF">${k.cfShort}</p><span class="cflocked orb">🔒 UNLOCK BY PLAYING A FULL RUN</span>`}</div>`;
         }).join('') + `<div style="text-align:right;padding-top:4px">${DD.methodLink('inline')}</div>`);
       };
       root.querySelector('[data-codex]').onclick = () => DD.modal('TECH CODEX', DD.CODEX.map(([t, x]) => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)"><div class="orb" style="font-size:11px;color:var(--cyan)">${t}</div><div style="font-size:15px;line-height:1.25">${x}</div></div>`).join(''));

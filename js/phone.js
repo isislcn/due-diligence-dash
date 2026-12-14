@@ -261,7 +261,7 @@
       root.querySelector('[data-codex]').onclick = () => DD.modal('TECH CODEX', DD.CODEX.map(([t, x]) => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)"><div class="orb" style="font-size:11px;color:var(--cyan)">${t}</div><div style="font-size:16px;line-height:1.25">${x}</div></div>`).join(''));
       root.querySelector('[data-cf]').onclick = () => DD.modal('CASE FILES', `<p style="margin:0;font-size:16px"><b>${DD.unlocked.length} / ${DD.PACKS.length} collected</b> · <span style="color:#FFE08A">${DD.nextReward().text}</span></p>` + DD.PACKS.map((k) => {
         const open = DD.unlocked.includes(k.id);
-        return `<div class="glass" style="padding:10px 12px;border-color:${open ? k.c1 : 'rgba(255,255,255,.2)'}"><div class="orb" style="font-size:11px;color:${k.c1}">${k.name} · ${open ? k.cf.title : 'LOCKED: finish this sector to unlock'}</div>${open ? `<p style="margin:6px 0;font-size:16px;line-height:1.25">${k.cf.text}</p>` : ''}${DD.caseFile(k, open ? 'READ THE FULL CASE FILE' : 'READ THE BACKGROUND')}</div>`;
+        return `<div class="glass" style="padding:10px 12px;border-color:${open ? k.c1 : 'rgba(255,255,255,.2)'}"><div class="orb" style="font-size:11px;color:${k.c1}">${k.name} · ${open ? k.cf.title : 'LOCKED'}</div>${open ? `<p style="margin:6px 0;font-size:16px;line-height:1.25">${k.cf.text}</p>${DD.caseFile(k, 'READ THE FULL CASE FILE')}` : `<p style="margin:6px 0 4px;font-size:16px;line-height:1.25;color:#D6DEFF">${k.cfShort}</p><span class="cflocked orb">🔒 UNLOCK BY PLAYING A FULL RUN</span>`}</div>`;
       }).join(''));
     };
     self.orient = draw;
@@ -373,7 +373,7 @@
             <div class="orb" style="font-size:16px;font-weight:700;color:${p.c1}">${p.name} · ${p.region}</div>
             <div style="font-size:18px;line-height:1.25">Risk: ${p.risks}</div>
             <div style="font-size:18px;line-height:1.25;color:#B9C8FF">Rule: ${p.rules}</div>
-            ${DD.caseFile(p, 'CASE FILE')}
+            ${DD.unlocked.includes(p.id) ? DD.caseFile(p, 'CASE FILE') : ''}
           </div>
           <button class="pgo" data-go>BRIEFING ▷</button></div>`;
         DD.$$('[data-pack]', root).forEach((b) => b.onclick = () => { DD.audio.sfx('neon'); DD.state.packId = b.dataset.pack; DD.store.set('pack', DD.state.packId); draw(); if (!calm()) { const h = root.querySelector('.psec-hex.on'); if (h) h.classList.add('jig'); } sparkle(); });

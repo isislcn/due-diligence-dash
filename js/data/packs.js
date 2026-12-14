@@ -42,6 +42,7 @@ DD.PACKS = [
     { q: 'A GPS tracker shows no signal. What does that prove?', a: ['Nothing yet: missing data is not guilt', 'The shipment is illegal', 'The farm is deforested'], c: 0 },
     { q: 'What happens to a farmer if you wrongly flag their plot?', a: ['They can lose their buyer', 'Nothing at all', 'They get a bonus'], c: 0 }
   ],
+  cfShort: 'Most cocoa comes from small farms in Côte d\'Ivoire and Ghana, where farms have spread into protected forest and child labour remains widespread. Co-ops and traders mix lots, so origin is easily lost. The EUDR requires traceability to plots not deforested after 31 December 2020.',
   cf: { title: 'COCOA & THE DEFORESTATION CUT-OFF', text: 'The EU Deforestation Regulation covers cocoa, coffee, cattle, oil palm, rubber, soya and wood. Operators must show their products were not grown on land deforested after 31 December 2020. After two delays (the latest is Regulation (EU) 2025/2650), large and medium operators must comply from 30 December 2026, and micro and small enterprises from 30 June 2027. The Commission\'s May 2026 review kept those dates.',
     links: [
       { t: 'EU Access2Markets: EUDR delay until December 2026', u: 'https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation' },
@@ -89,6 +90,7 @@ DD.PACKS = [
     { q: 'Why can a yarn-blending step hide risk?', a: ['Untraced fibre can be mixed in', 'Blending removes all fibre IDs legally', 'It changes the cotton colour'], c: 0 },
     { q: 'How will the EU Forced Labour Regulation (from Dec 2027) differ from the UFLPA?', a: ['EU authorities must build the case; there is no region-wide presumption', 'It will only cover cotton', 'Importers will never have to answer questions'], c: 0 }
   ],
+  cfShort: 'Cotton is ginned, spun and sewn in different countries and blended into one yarn, so fibre picked under state-imposed forced labour can reach a garment labelled with another origin. Under the UFLPA, goods with Xinjiang inputs are presumed tainted unless the importer proves otherwise.',
   cf: { title: 'COTTON & THE BURDEN OF PROOF', text: 'The US Uyghur Forced Labor Prevention Act, in force since June 2022, presumes that goods made wholly or partly in Xinjiang, or by listed entities, are made with forced labour. Importers must rebut that presumption with evidence, which is why traceability down to the fibre matters.',
     links: [
       { t: 'US CBP: UFLPA enforcement statistics', u: 'https://www.cbp.gov/newsroom/stats/trade/uyghur-forced-labor-prevention-act-statistics' },
@@ -135,6 +137,7 @@ DD.PACKS = [
     { q: 'A weight sensor jumps +4 tonnes at the port. What might it mean?', a: ['Untraced ore was added', 'The ship is faster', 'Nothing, sensors always drift that much'], c: 0 },
     { q: 'Why not simply ban all artisanal cobalt?', a: ['It could push miners into worse, hidden work', 'Artisanal cobalt is not real cobalt', 'Bans are always easy to enforce'], c: 0 }
   ],
+  cfShort: 'The DR Congo supplies about three quarters of the world\'s mined cobalt. Some is dug by hand in unsafe pits, sometimes by children, and mixed into industrial supply. The EU Battery Regulation adds due diligence for cobalt, lithium, nickel and graphite, plus a digital battery passport.',
   cf: { title: 'BATTERIES & THE DIGITAL PASSPORT', text: 'The EU Battery Regulation (2023/1542) adds supply-chain due diligence for cobalt, natural graphite, lithium and nickel, and a digital battery passport. Battery passports for EV, light-transport and large industrial batteries become mandatory from 18 February 2027. The due diligence duties were postponed by Regulation (EU) 2025/1561 and now apply from 18 August 2027.',
     links: [
       { t: 'Regulation (EU) 2023/1542 on EUR-Lex', u: 'http://data.europa.eu/eli/reg/2023/1542/oj/eng' },
@@ -181,6 +184,7 @@ DD.PACKS = [
     { q: 'What does a zero-knowledge proof let a fishing company do?', a: ['Prove it fished legally without revealing exact spots', 'Hide its catch from customs', 'Skip all certificates'], c: 0 },
     { q: 'Fish caught by crews in forced labour: what can the EU do from December 2027?', a: ['Order it off the EU market under the Forced Labour Regulation', 'Nothing, the rule only covers factories', 'Only send the captain a warning'], c: 0 }
   ],
+  cfShort: 'Vessels can stay at sea for months, switch off their trackers and pass catch to carrier ships, hiding illegal fishing and isolating crews trapped by debt. Researchers found over 55,000 suspected deliberate shut-offs in 2017–2019. The EU requires digital catch certificates; US Customs can block seafood made with forced labour.',
   cf: { title: 'GOING DARK AT SEA', text: 'Fishing vessels can switch off their location transponders (AIS). A study of 2017–2019 data found more than 55,000 suspected deliberate shut-offs, hiding almost 5 million hours of activity. Since 10 January 2026 the EU has required digital catch certificates for imported fishery products.',
     links: [
       { t: 'Global Fishing Watch: Disabled Signals research', u: 'https://globalfishingwatch.org/research-project-disabled-signals' },
@@ -228,6 +232,7 @@ DD.PACKS = [
     { q: 'Why do mills mixing many small farms make tracing hard?', a: ['Untraced fruit can enter the batch', 'Small farms never sell to mills', 'Mixing is illegal everywhere'], c: 0 },
     { q: 'What harm can strict rules cause smallholders?', a: ['They can be dropped if they cannot afford mapping', 'None at all', 'They always earn more'], c: 0 }
   ],
+  cfShort: 'Plantations have spread into forest, peatland and community land. Millions of smallholders with few records are easier to exclude than support. Palm oil is covered by the EUDR.',
   cf: { title: 'PALM OIL & SMALLHOLDERS', text: 'Oil palm is one of the seven commodities in the EU Deforestation Regulation, alongside cattle, cocoa, coffee, rubber, soya and wood. Plots must be geolocated and free of deforestation after 2020, which is hard for smallholders without help to map their land.',
     links: [
       { t: 'Regulation (EU) 2023/1115 on EUR-Lex', u: 'https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng' },
@@ -273,6 +278,7 @@ DD.PACKS = [
     { q: 'A transit permit is reused three times. Why is that suspicious?', a: ['It may be "laundering" cattle from other ranches', 'It saves paper', 'Permits never expire'], c: 0 },
     { q: 'Why map every ranch, not just the last one?', a: ['Clearing often happens earlier in the chain', 'The last ranch is always guilty', 'Maps are just for decoration'], c: 0 }
   ],
+  cfShort: 'Grazing drove about 38% of global deforestation from 2000 to 2018. Cattle pass through several ranches, so a calf raised on cleared land can be sold through a clean fattening ranch, the only one the slaughterhouse sees. The EUDR requires tracing every holding where the animal lived.',
   cf: { title: 'CATTLE & INDIRECT SUPPLIERS', text: 'Cattle are covered by the EU Deforestation Regulation. Cattle often pass through several ranches before slaughter, so forest cleared on an early calf ranch can stay hidden unless every ranch in the chain is mapped and checked.',
     links: [
       { t: 'Regulation (EU) 2023/1115 on EUR-Lex', u: 'https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng' },
