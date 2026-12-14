@@ -25,10 +25,13 @@
 
   /* ---------- Stage 1 · map: scaled up to full height, round tools and a big ✓ on the right ---------- */
   G.s1 = (root) => {
-    const map = root.querySelector('#map'), k = DD.H / 420;
+    const map = root.querySelector('#map'), k = DD.H / 420, mw = Math.round(600 * k);
+    // map and button rail sit together in the middle of wide screens, with no gap between them
+    const rw = Math.min(360, Math.max(300, DD.W - mw)), off = Math.max(0, Math.round((DD.W - mw - rw) / 2));
     map.style.transform = `scale(${k})`;
+    map.style.left = off + 'px';
     const rail = el('div', 'p1rail');
-    rail.style.left = Math.round(600 * k) + 'px';
+    rail.style.left = (off + mw) + 'px'; rail.style.width = rw + 'px';
     rail.innerHTML = `<div class="p1tip" id="p1tip"></div>
       <div class="p1tools" id="p1tools">
         ${rb('p1view', ICO.leaf, '#7CFF6B', 'PLANT HEALTH', '', 'Switch to the plant health layer')}
@@ -93,6 +96,10 @@
     const tr = el('div', 'p3tools right', rb('p3rev', ICO.search, '#2EF2FF', 'SEARCH', '−$100', 'Reverse image search, 100 dollars') + rb('p3int', ICO.talk, '#FFC23D', 'INTERVIEW', '−$1,000', 'Worker interview, 1000 dollars'));
     tl.id = 'p3toolsL'; tr.id = 'p3toolsR';
     root.append(tl, tr);
+    // ✕ / ✓ and the tools sit in the middle of the space between the screen edge and the photo
+    const mid = Math.round((DD.W - 316 * k) / 4);
+    fake.style.left = real.style.right = Math.max(4, mid - 75) + 'px';
+    tl.style.left = tr.style.right = Math.max(70, mid) + 'px';
     tl.querySelector('#p3ai').onclick = () => press(root, '[data-tool="ai"]');
     tr.querySelector('#p3rev').onclick = () => press(root, '[data-tool="rev"]');
     tr.querySelector('#p3int').onclick = () => press(root, '[data-tool="int"]');
@@ -139,6 +146,13 @@
     // shipment progress: one container icon per shipment in the HUD pill
     const sub = root.querySelector('.phud-sub');
     if (sub) sub.innerHTML = `<span class="p4boxes" role="img" aria-label="Shipment progress">${Array.from({ length: n }, (_, i) => `<i data-i="${i}"></i>`).join('')}</span><span hidden>${sub.innerHTML}</span>`;
+    // evidence bar under the cargo boxes: the seal, MORE EVIDENCE and the tokens from stages 1–3
+    const dos = root.querySelector('#dos'), desk = root.querySelector('#deskc');
+    const bar = el('div', 'p4bar', '<div class="p4sealslot"></div>');
+    const more = desk.querySelector('[data-more]'), tk = root.querySelector('#tok');
+    if (more) { more.classList.add('p4more'); bar.appendChild(more); }
+    if (tk && tk.parentElement) { const g = tk.parentElement, l = g.querySelector('.lbl'); g.classList.add('p4toks'); if (l) l.textContent = 'TOKENS FROM STAGES 1–3'; bar.appendChild(g); }
+    dos.parentElement.appendChild(bar);
     // wildcard bar becomes a LIVE ticker
     const wild = root.querySelector('#wild'), wt = root.querySelector('#wtxt');
     if (wild && wt) { wild.firstElementChild.innerHTML = '<i class="p4rec"></i>LIVE'; const win = el('div', 'p4tick'); wt.parentNode.insertBefore(win, wt); win.appendChild(wt); }
@@ -168,9 +182,11 @@
         ${box('PROOF', zc, mark(zc), `"${DD.esc(s.zk.claim)}"`, s.zk.ok === true ? 'Zero-knowledge proof: proven ✓' : s.zk.ok === false ? 'Zero-knowledge proof: failed ✗' : 'No proof supplied')}
         ${box(sea ? 'SHIP TRACKING' : 'TRUCK GPS', tc, mark(tc), s.track.gap ? `${s.track.gap} hours dark` : 'No gaps', DD.esc(s.track.note), '<div id="v-log"></div>')}
       </div>
-      <div class="p4seal" data-st="sealed"><svg width="30" height="34" viewBox="0 0 34 38" aria-hidden="true"><g class="shackle"><path d="M9 17V11a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g><rect x="4" y="16" width="26" height="19" rx="4" fill="currentColor"/><path class="face" d="M17 22v6" fill="none" stroke="#0D0A30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span><b class="orb">SEALED</b><small>Container ${code}</small></span></div>
+
       <div id="morebox"></div>`;
+    const slot = root.querySelector('.p4sealslot');
+    if (slot) slot.innerHTML = `<div class="p4seal" data-st="sealed"><svg width="30" height="34" viewBox="0 0 34 38" aria-hidden="true"><g class="shackle"><path d="M9 17V11a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></g><rect x="4" y="16" width="26" height="19" rx="4" fill="currentColor"/><path class="face" d="M17 22v6" fill="none" stroke="#0D0A30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span><b class="orb">SEALED</b><small>Container ${code}</small></span></div>`;
     boxes(root, idx);
     dos.getAnimations().forEach((a) => a.cancel());
     // the crane lowers each new shipment in (the first one is already on the quay)
@@ -227,15 +243,14 @@
       ${tag(tm.x + 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}`;
   };
   G.guide4 = (R, tag, box, root) => {
-    const dos = root.querySelector('#dos'), d = [...dos.querySelectorAll('.p4doc')].map(R), rl = R('[data-dec="release"]'), dt = R('[data-dec="detain"]'), tk = R(root.querySelector('#tok').parentElement), wl = R('#wild'), sl = R('.p4seal');
+    const dos = root.querySelector('#dos'), d = [...dos.querySelectorAll('.p4doc')].map(R), rl = R('[data-dec="release"]'), dt = R('[data-dec="detain"]'), tk = R(root.querySelector('#tok').parentElement), wl = R('#wild');
     const at = (c, text, col) => tag(c.x + c.w / 2, c.y + c.h - 16, text, col);
     return `${at(d[0], 'WHAT IS SHIPPED, AND FROM WHERE', '#2EF2FF')}
       ${at(d[1], 'DIGITAL CERTIFICATE<br><small>valid · revoked · unknown issuer</small>', '#FF8ACB')}
       ${at(d[2], 'PROVES A CLAIM<br><small>without showing private data</small>', '#FFC23D')}
       ${at(d[3], 'TRACKING<br><small>hours dark = hidden stops?</small>', '#2EF2D0')}
       ${box({ x: rl.x, y: rl.y, w: rl.w, h: dt.y + dt.h - rl.y }, '#7CFF6B', 6)}${tag(rl.x - 12, rl.y + 30, 'HOLD TO STAMP', '#7CFF6B', 'lt')}
-      ${box(tk, '#A15CFF')}${tag(tk.x - 12, tk.y + tk.h / 2, 'TOKENS FROM STAGES 1–3', '#C9A0FF', 'lt')}
-      ${tag(sl.x + sl.w / 2, sl.y + sl.h + 8, 'A REPORTER QUESTIONS YOU AT THE END', '#FF8ACB')}
-      ${box(wl, '#FFC23D', 2)}${tag(wl.x + wl.w / 2, wl.y + wl.h + 8, 'BREAKING NEWS OR A NEW RULE', '#FFC23D')}`;
+      ${box(tk, '#A15CFF')}${tag(tk.x + tk.w / 2, tk.y - 30, 'TOKENS FROM STAGES 1–3', '#C9A0FF')}
+      ${box(wl, '#FFC23D', 2)}${tag(wl.x + wl.w * 0.62, wl.y + 1, 'NEWS · NEW RULES · A REPORTER QUESTIONS YOU AT THE END', '#FFC23D')}`;
   };
 })();

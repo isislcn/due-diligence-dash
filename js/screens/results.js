@@ -95,6 +95,7 @@ DD.screens.results = {
           <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl" style="font-size:10px;color:var(--amber)">${partial ? 'CASE FILE PREVIEW · PLAY A FULL RUN TO COLLECT IT' : `CASE FILE UNLOCKED · ${DD.unlocked.length} / ${DD.PACKS.length}`}</span><span class="orb" style="font-size:9px;color:#7CFF6B;border:1px solid #7CFF6B;padding:3px 7px;box-shadow:0 0 8px rgba(124,255,107,.4)">DECLASSIFIED</span></div>
           <h2 class="orb" style="font-size:20px;font-weight:900;line-height:1.15;color:#FFE08A;text-shadow:0 0 12px rgba(255,194,61,.6)">${pack.cf.title}</h2>
           <p style="margin:0;${big}">${pack.cf.text}</p>
+          <a href="methodology.html#sector-${pack.id}" target="_blank" rel="noopener" class="orb" style="align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:1px;color:#FFB347;border:1px solid #FFB347;border-radius:14px;padding:5px 12px;text-decoration:none;margin-top:2px">READ THE ${pack.name} CASE FILE ↗</a>
           <span class="lbl" style="font-size:10px;color:var(--cyan);margin-top:2px">GO DEEPER · OPENS SOURCE</span>
           ${pack.cf.links.map((l) => `<a href="${l.u}" target="_blank" rel="noopener" style="font-size:1.05em;font-weight:600;line-height:1.2">▸ ${l.t} ↗</a>`).join('')}
         </div>

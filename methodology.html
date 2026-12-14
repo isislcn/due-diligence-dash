@@ -63,7 +63,7 @@
   .bar{height:12px;background:linear-gradient(90deg,var(--cyan),var(--violet));box-shadow:0 0 6px rgba(46,242,255,.5)}
   .refs li{margin-bottom:8px}
   .read{font-size:10.5px;letter-spacing:1px;color:var(--amber);border:1px solid rgba(255,194,61,.6);padding:2px 6px;margin-left:8px;vertical-align:middle}
-  details.sector{border-left:3px solid var(--c);background:rgba(255,255,255,.03);margin:8px 0;padding:0 14px}
+  details.sector{scroll-margin-top:16px;border-left:3px solid var(--c);background:rgba(255,255,255,.03);margin:8px 0;padding:0 14px}
   details.sector summary{cursor:pointer;font-family:'Orbitron',sans-serif;font-size:13px;letter-spacing:1px;color:var(--c);padding:10px 0;list-style:none}
   details.sector summary::-webkit-details-marker{display:none}
   details.sector summary::before{content:"▸";display:inline-block;margin-right:8px;transition:transform .15s}
@@ -94,17 +94,17 @@
     <p>Laws are moving from voluntary reporting towards <b>mandatory due diligence and import controls</b>. Some already apply: since 2022 the US Uyghur Forced Labor Prevention Act has put the burden of proof on the importer. Others are being phased in, such as the EU Deforestation Regulation, which requires plot geolocation from December 2026. More and more, companies must <i>evidence</i> where materials came from, not just assert it.</p>
     <p>That evidence increasingly comes from satellites, sensors, photo provenance, AI and digital credentials, and each has blind spots. The risk also runs the other way: if buyers react to weak signals by dropping whole regions, honest smallholders lose income and the harm moves elsewhere. Good due diligence is <b>accurate and proportionate</b>, the balance the game asks you to strike.</p>
     <h3>THE SIX SECTORS IN THE GAME</h3>
-    <details class="sector" style="--c:#FFB347"><summary>COCOA · deforestation and child labour</summary>
+    <details class="sector" id="sector-cocoa" style="--c:#FFB347"><summary>COCOA · deforestation and child labour</summary>
       <p>Most cocoa comes from small farms in Côte d'Ivoire and Ghana, where farms have spread into protected forest and child labour remains widespread. Co-ops and traders mix lots, so origin is easily lost. The EUDR requires traceability to plots not deforested after 31 December 2020. <span class="muted">In the game: the plot from space, then the co-op.</span></p></details>
-    <details class="sector" style="--c:#F4F1FF"><summary>COTTON · forced labour and hidden origin</summary>
+    <details class="sector" id="sector-cotton" style="--c:#F4F1FF"><summary>COTTON · forced labour and hidden origin</summary>
       <p>Cotton is ginned, spun and sewn in different countries and blended into one yarn, so fibre picked under state-imposed forced labour can reach a garment labelled with another origin. Under the UFLPA, goods with Xinjiang inputs are presumed tainted unless the importer proves otherwise. <span class="muted">In the game: the claimed fields, then blending at the mill.</span></p></details>
-    <details class="sector" style="--c:#2EF2FF"><summary>BATTERY · cobalt, unsafe mining and child labour</summary>
+    <details class="sector" id="sector-battery" style="--c:#2EF2FF"><summary>BATTERY · cobalt, unsafe mining and child labour</summary>
       <p>The DR Congo supplies about three quarters of the world's mined cobalt. Some is dug by hand in unsafe pits, sometimes by children, and mixed into industrial supply. The EU Battery Regulation adds due diligence for cobalt, lithium, nickel and graphite, plus a digital battery passport. <span class="muted">In the game: hand-dug pits, then the ore route.</span></p></details>
-    <details class="sector" style="--c:#2EF2D0"><summary>SEAFOOD · illegal fishing and forced labour at sea</summary>
+    <details class="sector" id="sector-seafood" style="--c:#2EF2D0"><summary>SEAFOOD · illegal fishing and forced labour at sea</summary>
       <p>Vessels can stay at sea for months, switch off their trackers and pass catch to carrier ships, hiding illegal fishing and isolating crews trapped by debt. Researchers found over 55,000 suspected deliberate shut-offs in 2017–2019. The EU requires digital catch certificates; US Customs can block seafood made with forced labour. <span class="muted">In the game: dark vessels, then at-sea transfers.</span></p></details>
-    <details class="sector" style="--c:#4CFF8F"><summary>PALM OIL · peatland clearing and land rights</summary>
+    <details class="sector" id="sector-palm" style="--c:#4CFF8F"><summary>PALM OIL · peatland clearing and land rights</summary>
       <p>Plantations have spread into forest, peatland and community land. Millions of smallholders with few records are easier to exclude than support. Palm oil is covered by the EUDR. <span class="muted">In the game: new clearing, then the estate audit.</span></p></details>
-    <details class="sector" style="--c:#FF6B8B"><summary>CATTLE · deforestation through indirect suppliers</summary>
+    <details class="sector" id="sector-cattle" style="--c:#FF6B8B"><summary>CATTLE · deforestation through indirect suppliers</summary>
       <p>Grazing drove about 38% of global deforestation from 2000 to 2018. Cattle pass through several ranches, so a calf raised on cleared land can be sold through a clean fattening ranch, the only one the slaughterhouse sees. The EUDR requires tracing every holding where the animal lived. <span class="muted">In the game: new pasture, then the calf ranch.</span></p></details>
     <p class="muted small" style="margin-top:12px">Sources: <a target="_blank" rel="noopener" href="https://www.unicef.org/press-releases/despite-progress-child-labour-still-affects-138-million-children-globally-ilo-unicef">ILO &amp; UNICEF, Child Labour: Global estimates 2024</a>; <a target="_blank" rel="noopener" href="https://www.ilo.org/topics-and-sectors/forced-labour-modern-slavery-and-trafficking-persons">ILO, Global Estimates of Modern Slavery (2022) and Profits and Poverty (2024)</a>; <a target="_blank" rel="noopener" href="https://www.fao.org/documents/card/en/c/cb7449en">FAO, Remote Sensing Survey (2021)</a>; <a target="_blank" rel="noopener" href="https://www.oecd.org/en/publications/2023/07/oecd-fao-business-handbook-on-deforestation-and-due-diligence-in-agricultural-supply-chains_4489399b.html">OECD-FAO Business Handbook on Deforestation and Due Diligence (2023)</a>; <a target="_blank" rel="noopener" href="https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-cobalt.pdf">USGS, Mineral Commodity Summaries: Cobalt</a>; laws and the AIS study as cited in sections 5 and 8.</p>
   </section>
@@ -266,5 +266,12 @@
     <a target="_blank" rel="noopener" href="https://github.com/isislcn/due-diligence-dash">source on GitHub</a>
   </footer>
 </main>
+<script>
+// a link such as methodology.html#sector-cocoa (from the game's Case File) opens that sector
+(function () {
+  var open = function () { var d = location.hash && document.getElementById(location.hash.slice(1)); if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView(); } };
+  open(); window.addEventListener('hashchange', open);
+})();
+</script>
 </body>
 </html>

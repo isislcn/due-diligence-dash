@@ -182,3 +182,28 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0}
 #app.reduce-motion .praise{animation:none!important}
 @media (prefers-reduced-motion:reduce){.btn.spend.want{animation:none;box-shadow:0 0 14px var(--c)}}
 .gtag.lt{transform:translate(-100%,-50%)}
+
+/* round icon buttons with a caption (stage 1, and the phone games) */
+.pround{display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;color:#fff;-webkit-tap-highlight-color:transparent}
+.pround-i{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(13,10,48,.88);border:2px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent);transition:transform .12s,background .2s}
+.pround:active .pround-i{transform:scale(.92)}
+.pround.on .pround-i{background:color-mix(in srgb,var(--c) 32%,#0D0A30)}
+.pround.want .pround-i{animation:want 1s ease-in-out infinite}
+.pround-l{font-size:9px;font-weight:700;letter-spacing:1px;color:var(--c);text-align:center;line-height:1.25;white-space:nowrap;text-shadow:0 1px 3px #000}
+.pround-l b{display:block;color:#FFE08A;font-size:10px}
+
+@media (prefers-reduced-motion:reduce){.pround.want .pround-i{animation:none;box-shadow:0 0 18px var(--c)}}
+.pround-l .kbd{margin-left:4px}
+/* stage 1 on laptops: round tools with a hover bubble, big pass button */
+.s1tools{display:flex;flex-direction:column;align-items:center;gap:10px}
+.s1bud{display:flex;gap:10px;align-items:baseline}
+.s1bud #bud{font-size:15px;font-weight:900;color:#FFE08A;text-shadow:0 0 8px #FFC23D}
+.s1row{display:flex;gap:18px}
+.s1tool{position:relative}
+.s1tool::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);transform:translate(-50%,-4px);white-space:nowrap;padding:6px 10px;border-radius:8px;background:rgba(13,10,48,.97);border:1px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;letter-spacing:0;color:#fff;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:20}
+.s1tool:hover::after,.s1tool:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+body.phone .s1tool::after{display:none}
+.s1pass{width:118px;height:118px;flex:none;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle,rgba(124,255,107,.25),rgba(13,10,48,.9) 70%);border:3px solid #7CFF6B;box-shadow:0 0 22px rgba(124,255,107,.45);color:#7CFF6B;padding:0 8px}
+.s1pass .orb{font-size:10px;font-weight:700;letter-spacing:1px;text-align:center;line-height:1.2}
+.s1pass:hover{box-shadow:0 0 30px rgba(124,255,107,.7)}
+.s1pass:active{transform:scale(.95)}

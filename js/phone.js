@@ -43,7 +43,56 @@
       guard(land);
     }
     lastLand = land;
+    if (DD.fitFlow) DD.fitFlow();
   };
+  // upright pages shrink to fit the screen, so the first screenful never needs scrolling.
+  // Pages with a fold (landing, debrief) fit the fold; the extras below it still scroll.
+  const fitFlow = () => {
+    const sc = DD.$('#screen'), pp = sc && sc.firstElementChild;
+    if (!pp || !pp.classList.contains('pp')) return;
+    const fold = pp.querySelector(':scope > .pfold');
+    pp.style.zoom = ''; pp.style.minHeight = ''; if (fold) fold.style.minHeight = '';
+    if (!body.classList.contains('pflow') || !body.classList.contains('port')) return;
+    pp.style.minHeight = '0px'; if (fold) fold.style.minHeight = '0px';
+    const avail = sc.clientHeight;
+    // rendered height of the first screenful at a given zoom (text re-wraps as the page shrinks)
+    const tall = (z) => {
+      pp.style.zoom = z < 1 ? z.toFixed(3) : '';
+      if (!fold) return pp.getBoundingClientRect().height;
+      const cs = getComputedStyle(pp);
+      return fold.getBoundingClientRect().height + (parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)) * z;
+    };
+    let z = 1;
+    if (tall(1) > avail + 1) {
+      let lo = 0.6, hi = 1;
+      for (let k = 0; k < 7; k++) { const m = (lo + hi) / 2; if (tall(m) > avail + 1) hi = m; else lo = m; }
+      z = lo; tall(z);
+    }
+    pp.style.minHeight = z < 1 ? (avail / z) + 'px' : '';
+    if (fold) fold.style.minHeight = z < 1 ? `calc((var(--vh) - 40px) / ${z.toFixed(3)})` : '';
+  };
+  let fitQ = 0;
+  DD.fitFlow = () => { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(fitFlow); };
+  // pages redraw themselves (sector picks, avatar changes, turning the phone), so fit again whenever they do
+  new MutationObserver(() => DD.fitFlow()).observe(DD.$('#screen'), { childList: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => DD.fitFlow());
+
+  /* ---------- full screen: hide the browser bars where the browser allows it ---------- */
+  const fsOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  DD.standalone = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches));
+  DD.iOS = /iPhone|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1 && Math.min(screen.width, screen.height) <= 540);
+  DD.goFull = () => {
+    if (DD.standalone || isFull() || !fsOK() || q.get('phone') === '1' && !coarse) return;
+    const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+    try { const r = f.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) { /* not allowed here */ }
+  };
+  // browsers only allow full screen from a tap, so ask on taps (once it is refused or closed, a game tap asks again)
+  let asked = false;
+  document.addEventListener('click', () => { if (isFull() || (asked && !isGame(DD.currentName) && DD.currentName !== 'gate')) return; asked = true; DD.goFull(); }, true);
+  // iPhone Safari has no full screen for pages: playing from a Home Screen icon hides the bars instead
+  DD.fullTip = () => DD.iOS && !DD.standalone ? `<div class="pfull"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true" fill="none" stroke="#2EF2FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V2M5 6l5-4 5 4M3 10v10h14V10"/></svg><span><b>Full screen:</b> tap Share, then <b>Add to Home Screen</b>, and play from the icon.</span></div>` : '';
+
   // a game turned upright pauses behind a rotate prompt and resumes when turned back
   const rg = document.createElement('div');
   rg.id = 'rotguard'; rg.setAttribute('role', 'alert');
@@ -62,6 +111,7 @@
     autoPaused = false;
     DD.nextName = name; DD.fit(); DD.nextName = null;
     go0(name, params);
+    fitFlow(); setTimeout(DD.fitFlow, 400);
     if (DD.run && DD.run.stageStart && isGame(name)) DD.run.stageStart.score = DD.run.score;
     DD.$('#screen').scrollTop = 0;
   };
@@ -195,6 +245,7 @@
         <section id="pmore" style="display:flex;flex-direction:column;gap:12px;padding:22px 0 10px">
           <div class="pgrid2">${menuBtns(false)}</div>
           <a class="pbtn orb" href="methodology.html" target="_blank" rel="noopener" style="height:56px;text-decoration:none">METHODOLOGY &amp; MORE INFO ↗</a>
+          ${DD.fullTip()}
         </section></div>`;
         root.querySelector('[data-more]').onclick = () => root.querySelector('#pmore').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' });
       }
@@ -324,9 +375,20 @@
             <div style="font-size:18px;line-height:1.25;color:#B9C8FF">Rule: ${p.rules}</div>
           </div>
           <button class="pgo" data-go>BRIEFING ▷</button></div>`;
-        DD.$$('[data-pack]', root).forEach((b) => b.onclick = () => { DD.audio.sfx('neon'); DD.state.packId = b.dataset.pack; DD.store.set('pack', DD.state.packId); draw(); });
+        DD.$$('[data-pack]', root).forEach((b) => b.onclick = () => { DD.audio.sfx('neon'); DD.state.packId = b.dataset.pack; DD.store.set('pack', DD.state.packId); draw(); sparkle(); });
         root.querySelector('[data-back]').onclick = () => DD.go('profile', { thenPlay: true });
         root.querySelector('[data-go]').onclick = () => { DD.audio.sfx('click'); DD.go('brief'); };
+      };
+      // the laptop's themed sparkles burst from the chosen hex (outside its clipped shape)
+      const sparkle = () => {
+        const h = root.querySelector('.psec-hex.on'), grid = root.querySelector('.psec'); if (!h || !grid || !DD.tileFlair) return;
+        const host = document.createElement('span');
+        host.className = 'psparks'; host.dataset.pack = h.dataset.pack;
+        host.style.cssText = `left:${h.offsetLeft}px;top:${h.offsetTop}px;width:${h.offsetWidth}px;height:${h.offsetHeight}px`;
+        grid.appendChild(host);
+        if (DD.flairAt) delete DD.flairAt[h.dataset.pack];
+        DD.tileFlair(host);
+        setTimeout(() => host.remove(), 3000);
       };
       draw();
     }
@@ -390,6 +452,7 @@
             <div class="pinfo" style="border-color:${p.c1};background:${p.c1}22;width:100%"><span class="orb" style="font-size:13px;letter-spacing:2px;color:${p.c1}">HOW TO WIN</span><span style="font-size:20px;font-weight:600;line-height:1.25;color:#fff">${h[0]}</span></div>
             <p style="margin:0;font-size:18px;line-height:1.3;color:#D6DEFF;text-align:center">The stage starts as soon as you turn.</p>
             <div style="font-size:15px;color:#B9C3E8;text-align:center">Rotation lock on? Turn it off in your phone's control centre.</div>
+            ${DD.fullTip()}
           </div>`;
           root.querySelector('[data-back]').onclick = () => { left = true; DD.go(n === 1 ? 'brief' : 'menu'); };
         }
@@ -424,7 +487,7 @@
     const stats = `<div class="pstats"><div style="--c:#2EF2FF"><b class="orb">${Math.round(R.trust)}</b><span>Trust</span></div><div style="--c:#FF5AB4"><b class="orb">${R.harm}</b><span>Harm</span></div><div style="--c:#7CFF6B"><b class="orb">${tot[0]}/${tot[1]}</b><span>Right calls</span></div></div>`;
     const xpBar = `<div style="display:flex;flex-direction:column;gap:4px"><div class="orb" style="display:flex;justify-content:space-between;font-size:12px;color:#C9A6FF"><span>RANK ${lvl + 1} · ${RANKS[lvl]}</span><span>${gain ? '+' + gain.toLocaleString('en-US') + ' XP' : 'PRACTICE · NO XP'}</span></div><div style="height:10px;background:rgba(255,255,255,.12)"><div class="pxp" style="width:${Math.round(frac * 100)}%"></div></div></div>`;
     const spark = `<div class="pspark"><div class="orb" style="font-size:11px;letter-spacing:1px;color:#B9C3E8;margin-bottom:2px">YOUR RUN, STAGE BY STAGE · <span style="color:var(--trust)">TRUST</span> · <span style="color:var(--harm)">HARM</span></div>${D.spark}</div>`;
-    const cf = (wide) => `<div class="pcf"><svg width="${wide ? 28 : 34}" height="${wide ? 28 : 34}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="${p.c1}" stroke-width="2"><path d="M3 6h7l2 2h9v11H3z"/></svg><div style="min-width:0"><div class="orb" style="font-size:13px;font-weight:700;color:${p.c1}">${cfLbl}</div><div style="font-size:16px">${p.cf.title}</div></div></div>`;
+    const cf = (wide) => `<a class="pcf" href="methodology.html#sector-${p.id}" target="_blank" rel="noopener" aria-label="${cfLbl}: ${DD.esc(p.cf.title)}. Read the ${DD.esc(p.name)} case file (opens a new tab)"><svg width="${wide ? 28 : 34}" height="${wide ? 28 : 34}" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="${p.c1}" stroke-width="2"><path d="M3 6h7l2 2h9v11H3z"/></svg><div style="min-width:0"><div class="orb" style="font-size:13px;font-weight:700;color:${p.c1}">${cfLbl}</div><div style="font-size:16px">${p.cf.title}</div></div><span class="pcf-go orb" aria-hidden="true">READ ↗</span></a>`;
     const btns = (three) => `<div class="pbtns${three ? ' three' : ''}"><button class="pgo" data-replay>PLAY AGAIN</button><button class="pgo cyan" data-sector>NEW SECTOR</button>${three ? '<a class="pbtn orb" href="methodology.html" target="_blank" rel="noopener" style="text-decoration:none">SOURCES ↗</a>' : ''}</div>`;
     const draw = () => {
       if (DD.land()) {
