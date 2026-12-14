@@ -172,7 +172,7 @@ DD.screens.stage2 = {
     // screen guide: what the map, the chips and the panels mean, before the wave starts
     await DD.screenGuide(root, {
       label: 'Sensor readings fly up from the shipment route. Swipe through tampered or impossible ones. Leave clean readings and grey no-signal chips. The budget buys re-checks.',
-      foot: { x: pl.offsetLeft + pl.offsetWidth / 2, y: pl.offsetTop + pl.offsetHeight - 80 },
+      foot: { x: pl.offsetLeft + pl.offsetWidth / 2, y: pl.offsetTop + pl.offsetHeight - (DD.phone ? 150 : 80) },
       html: (R, tag, box) => {
         const p = R(pl), budEl = root.querySelector('#bud').closest('.glass'), bud = R(budEl), wc = R(budEl.nextElementSibling), hw = R(budEl.nextElementSibling.nextElementSibling), tm = R('#hud-time-l');
         return `${tag(p.x + 330, p.y + 196, 'THE SHIPMENT ROUTE<br><small>sensor readings fly up from here</small>', '#7CFF6B', 'up')}
@@ -181,8 +181,7 @@ DD.screens.stage2 = {
           <div class="gchip" style="--c:#2EF2FF"><span>TEMP 4 °C · NORMAL</span><b>LEAVE IT</b></div>
           <div class="gchip" style="--c:#8A93B8"><span>NO SIGNAL…</span><b>LEAVE IT · NOT GUILT</b></div></div>
         ${box(bud, '#FFC23D')}${tag(bud.x + bud.w / 2, bud.y - 30, 'SPEND TO RE-CHECK A READING', '#FFC23D')}
-        ${box(wc, '#FF8ACB')}${tag(wc.x + wc.w / 2, wc.y - 30, 'THIS ROUND\'S TWIST', '#FF8ACB')}
-        ${box(hw, '#7CFF6B')}${tag(hw.x + hw.w / 2, hw.y - 30, 'STEPS ARE ALWAYS HERE', '#7CFF6B')}
+        ${DD.phone ? '' : box(wc, '#FF8ACB') + tag(wc.x + wc.w / 2, wc.y - 30, 'THIS ROUND\'S TWIST', '#FF8ACB') + box(hw, '#7CFF6B') + tag(hw.x + hw.w / 2, hw.y - 30, 'STEPS ARE ALWAYS HERE', '#7CFF6B')}
         ${tag(tm.x - 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}`;
       }
     });

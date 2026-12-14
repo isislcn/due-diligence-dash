@@ -233,7 +233,7 @@ DD.screens.stage1 = {
         ${box(sp, '#FFC23D')}${tag(sp.x + sp.w / 2, sp.y - 30, 'SPEND BUDGET ON BETTER EVIDENCE', '#FFC23D')}
         ${box(pb, '#7CFF6B')}${tag(pb.x + pb.w / 2, pb.y - 32, 'NO CHANGE? PASS', '#7CFF6B')}
         ${tag(tm.x - 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}
-        ${box(hb, '#7CFF6B', 2)}${tag(hb.x + 92, hb.y - 28, 'STEPS ARE ALWAYS HERE', '#7CFF6B')}`;
+        ${DD.phone ? '' : box(hb, '#7CFF6B', 2) + tag(hb.x + 92, hb.y - 28, 'STEPS ARE ALWAYS HERE', '#7CFF6B')}`;
         }
       });
       guiding = false;

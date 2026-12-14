@@ -72,6 +72,7 @@ Built-in features:
 - **Stage practice**: click any stage box on the landing page to play just that stage. Practice runs are graded but not ranked, and they do not unlock the Case File (a full run starts with a fresh budget and carries tokens between stages).
 - **Case Files**: a real-world briefing with sourced links, unlocked per pack.
 - **Mission briefing** (`js/screens/brief.js`): Shown after START on every new game, for the selected sector only: what is at stake, the rule in play, and the 4 missions with why the tech matters. How to play sits on each stage's intro card.
+- **Phone version** (`js/phone.js`, `css/phone.css`): Turns on by itself on phones (add `?phone=1` to try it on a laptop, `?phone=0` to turn it off). Menus run upright as scrolling pages: landing, avatar ring, sector, short briefing. Each stage starts from a rotate prompt (or a ready card if the phone is already sideways) that shows how to win, and the games run sideways with a small HUD and a corner pause button. Between stages a card shows the result, the token earned and how to win the next stage. Turning the phone upright mid-game pauses it. The debrief has an upright and a sideways layout.
 - **Methodology page** (`methodology.html`): a ~2-minute "why it matters" context with an expandable section per sector, then what each stage models, a fact sheet with sources, real trade data from Sayari, limitations and references. Linked from the bottom-right corner of the landing and results screens.
 - **Debrief prompt**: based on the player's weakest stage.
 - **Analyst mode**: tighter budget, conditional release option, and a downloadable memo.
@@ -98,12 +99,14 @@ index.html              entry point
 methodology.html        methodology, sources, trade data, limitations (static page)
 css/fonts.css           self-hosted @font-face rules (no Google Fonts request)
 css/style.css           theme, HUD, neon text, accessibility modes, cursors
+css/phone.css           phone layouts (only used when the phone version is on)
 js/core.js              state, router, HUD, overlays, budget, hints, helpers
 js/audio.js             sound effects + generative music
 js/scenes.js            procedural satellite imagery + audit photo scenes
 js/data/packs.js        ALL pack content (edit this to change the game)
 js/data/avatars.js      avatars, roles, Tech Codex text
-js/screens/*.js         menu, profile, stage1–4, results, pause
+js/screens/*.js         menu, profile, brief, stage1–4, results, pause
+js/phone.js             phone version: fit, rotate gate, transitions, phone screens
 assets/cursors/*.svg    game cursors
 assets/fonts/           Orbitron, Rajdhani, Tilt Neon (woff2) + their OFL licences
 assets/social/          link-preview images (Open Graph 1200×630, GitHub 1280×640)
@@ -135,7 +138,7 @@ To add a pack, copy an existing object, give it a new `id`, and edit it.
 
 - **Leaderboard**: stored on each device only. Class and school boards need a small backend, such as Supabase, Firebase or a Google Sheet endpoint, keyed by a class code.
 - **Fonts**: Orbitron, Rajdhani and Tilt Neon are bundled in `assets/fonts/`, so the game works fully offline. They cover Latin and Latin Extended characters.
-- **Touch**: works on tablets. Phones in landscape work best.
+- **Touch**: works on tablets. Phones get their own version (see above); the games need the phone turned sideways.
 
 ## Licence
 

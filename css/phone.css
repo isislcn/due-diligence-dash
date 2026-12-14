@@ -1,0 +1,197 @@
+/* ===== Phone version (js/phone.js adds body.phone, plus pflow/pgame and port/land) ===== */
+@keyframes hive{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes pbob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@keyframes pblink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes pspin{to{transform:rotate(360deg)}}
+@keyframes pnudge{0%,100%{transform:rotate(0)}40%{transform:rotate(-16deg)}70%{transform:rotate(6deg)}}
+@keyframes psway{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@keyframes pturn{0%,15%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@keyframes pcount{from{stroke-dashoffset:0}to{stroke-dashoffset:151}}
+@keyframes pslide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes ppop{0%{transform:scale(1.6);opacity:0}60%{transform:scale(.95);opacity:1}100%{transform:scale(1)}}
+@keyframes prise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pstamp{0%{transform:scale(2.2) rotate(-14deg);opacity:0}60%{transform:scale(.94) rotate(-8deg);opacity:1}100%{transform:scale(1) rotate(-8deg)}}
+@keyframes pfill{from{width:0}}
+
+body.phone{-webkit-text-size-adjust:100%}
+body.phone #app,body.phone #app *{cursor:auto!important}
+body.phone .kbd{display:none!important}
+body.phone .methodlink{display:none}
+
+/* ---------- flow pages: real size, the screen scrolls ---------- */
+body.pflow #app{touch-action:pan-y}
+body.pflow #screen{padding:0;display:block;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pp{position:relative;box-sizing:border-box;min-height:100%;max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 22px);display:flex;flex-direction:column;gap:14px}
+body.land .pp{max-width:620px;padding-left:max(52px,env(safe-area-inset-left));padding-right:max(52px,env(safe-area-inset-right))}
+.pfold{min-height:calc(var(--vh) - 40px);display:flex;flex-direction:column;gap:14px}
+.phex{position:relative;display:inline-block;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.phex-in{position:absolute;inset:2px;background:#16103F;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.phive{position:relative;align-self:center;width:190px;height:164px;flex:none}
+.phive.wide{width:276px;height:74px;align-self:flex-start}
+.phive .phex{animation:hive 3.6s ease-in-out infinite}
+.ptitle{margin:0;font-weight:900;letter-spacing:1px;color:var(--cyan);text-shadow:0 0 14px rgba(46,242,255,.8);white-space:nowrap}
+.ptag{margin:6px 0 0;font-size:20px;font-weight:600;color:#B9C8FF}
+.pblurb{margin:0;font-size:18px;line-height:1.3;text-align:center;color:#D6DEFF}
+.pwho{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,46,154,.6);padding:5px 12px 5px 6px;background:rgba(18,14,58,.6);min-height:44px}
+.pgo{min-height:60px;display:flex;align-items:center;justify-content:center;border:2px solid var(--lime);background:rgba(124,255,107,.08);box-shadow:0 0 22px rgba(124,255,107,.4),inset 0 0 18px rgba(124,255,107,.12);font-family:'Tilt Neon',sans-serif;font-size:26px;letter-spacing:3px;color:#A8FF9C;text-shadow:0 0 10px var(--lime);text-decoration:none;flex:none}
+.pgo.big{min-height:70px;font-size:34px;letter-spacing:4px}
+.pgo.cyan{border-color:var(--cyan);color:#8FF6FF;text-shadow:0 0 10px var(--cyan);background:rgba(46,242,255,.06);box-shadow:0 0 18px rgba(46,242,255,.3)}
+.pgo:disabled{opacity:.4;box-shadow:none}
+.pbtn{min-height:56px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(46,242,255,.5);background:rgba(18,14,58,.7);color:#E6F6FF;font-size:13px;font-weight:700;letter-spacing:.5px}
+.pbtn:disabled{opacity:.4}
+.pgrid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pgrid2 .pbtn{height:64px}
+.pgrid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pgrid4 .pbtn{min-height:50px}
+.pmode{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid rgba(46,242,255,.5);flex:none}
+.pmode button{min-height:50px;font-size:14px;font-weight:700;color:var(--c);line-height:1.2}
+.pmode button.on{background:rgba(46,242,255,.2)}
+.pmode button span{font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;color:#E6F6FF}
+.pmore{display:flex;flex-direction:column;align-items:center;gap:2px;align-self:center;padding:2px 20px;animation:pbob 1.6s ease-in-out infinite}
+.pmore .orb{font-size:11px;letter-spacing:2px;color:#B9C3E8}
+.pwide{max-width:none!important;min-height:100%;justify-content:center}
+.phead{display:flex;align-items:center;gap:14px}
+.phead h1{margin:0;font-size:24px;font-weight:900;color:#2EF2FF;text-shadow:0 0 12px rgba(46,242,255,.7);white-space:nowrap}
+.pback{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #2EF2FF;color:#2EF2FF;font-size:28px;line-height:1;display:flex;align-items:center;justify-content:center;padding-bottom:4px;z-index:2}
+.pinfo-btn{margin-left:auto;flex:none;width:44px;height:44px;border:1px solid rgba(46,242,255,.6);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.pstep{font-size:12px;letter-spacing:2px;color:#B9C3E8;text-align:center}
+.pinfo{border:2px solid;background:rgba(18,14,58,.8);padding:12px 16px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box}
+body.phone .accbtn{width:44px;height:44px}
+
+/* avatar ring */
+.pring-wrap{position:relative;align-self:center;width:342px;max-width:100%;display:flex;justify-content:center}
+.pring{position:absolute;left:50%;top:0;width:342px;height:350px;margin-left:-171px;transform-origin:50% 0;touch-action:none}
+.pring-track{position:absolute;left:26px;top:30px;width:290px;height:290px;border-radius:50%;border:2px dashed rgba(46,242,255,.35);pointer-events:none}
+.pring-core{position:absolute;left:86px;top:90px;width:170px;height:170px;border-radius:50%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pring-spin{position:absolute;inset:0;border-radius:50%;border:3px dashed;opacity:.8;animation:pspin 18s linear infinite}
+.pring-rot{position:absolute;inset:0;transform-origin:171px 175px}
+.pring-rot.nudge{animation:pnudge 1.4s ease-in-out .8s 2}
+.pring-hex{position:absolute;padding:0;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);transition:left .35s ease,top .35s ease,width .35s,height .35s}
+.pring-hex .phex-in{clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%)}
+.psway{animation:psway 2s ease-in-out infinite}
+.pcode{align-self:stretch;border-bottom:3px solid #2EF2FF;padding:8px 0 6px;display:flex;justify-content:center;align-items:baseline;gap:2px;color:#E6F6FF;box-shadow:0 8px 14px -10px #2EF2FF}
+.pcode .orb{font-size:24px;font-weight:700;letter-spacing:2px}
+.pblink{color:#2EF2FF;animation:pblink 1s infinite}
+.pentry{position:fixed;inset:0;z-index:80;background:rgba(8,6,30,.9);padding:calc(env(safe-area-inset-top) + 90px) 28px 20px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+body.land .pentry{padding-top:24px}
+.pentry-line{display:flex;align-items:baseline;border-bottom:3px solid #2EF2FF;padding-bottom:6px}
+.pentry input{flex-grow:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:28px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+.pentry .pblink{font-size:30px}
+
+/* sector */
+.psec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;justify-items:center;margin-top:4px}
+body.land .psec{grid-template-columns:repeat(3,minmax(0,1fr))}
+.psec-hex{position:relative;width:150px;height:128px;padding:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.psec-hex .phex-in{inset:3px}
+.psec-hex.on{animation:pulse 2.4s ease-in-out infinite}
+@media (max-width:360px){.psec-hex{width:136px;height:116px}}
+
+/* briefing */
+.pmission{display:flex;gap:12px;align-items:flex-start;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:rgba(18,14,58,.75);padding:10px 12px;animation:prise .4s ease-out both}
+.pmission-n{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;color:var(--c)}
+
+/* gate: rotate prompt */
+.prot{align-items:center;text-align:center;gap:16px}
+.prot-art{position:relative;width:260px;height:260px;display:flex;align-items:center;justify-content:center}
+.prot-art svg{position:absolute;inset:0;width:100%;height:100%;animation:hive 2.4s ease-in-out infinite;filter:drop-shadow(0 0 10px var(--c))}
+.prot-phone{width:100px;height:180px;border:5px solid var(--c,#2EF2FF);border-radius:22px;box-shadow:0 0 22px var(--c,#2EF2FF);display:flex;justify-content:center;animation:pturn 3s ease-in-out infinite;box-sizing:border-box}
+.prot-phone span{width:36px;height:6px;border-radius:3px;background:var(--c,#2EF2FF);margin-top:10px}
+@media (max-height:700px){.prot-art{width:190px;height:190px}.prot-phone{width:76px;height:136px}}
+#rotguard{display:none;position:fixed;inset:0;z-index:200;background:#0D0A30;color:#E6F6FF;font-family:'Rajdhani',sans-serif;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px;text-align:center}
+#rotguard h2{font-size:24px;color:#2EF2FF;text-shadow:0 0 14px #2EF2FF;margin:0}
+#rotguard p{margin:0;font-size:18px;color:#D6DEFF}
+body.pgame.port #rotguard{display:flex}
+
+/* gate: ready card (already sideways) and the stage transition share one layout */
+.pready,.ptrans{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;gap:30px;padding:0 max(52px,env(safe-area-inset-right)) 0 max(52px,env(safe-area-inset-left));box-sizing:border-box}
+.pready-l,.ptrans-l{flex:1;max-width:340px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.pcard{width:392px;max-width:52%;min-height:300px;box-sizing:border-box;border:2px solid var(--c);background:rgba(18,14,58,.85);box-shadow:0 0 24px color-mix(in srgb,var(--c) 30%,transparent);padding:18px 22px;display:flex;flex-direction:column;gap:10px;animation:pslide .5s .2s ease-out both}
+.pcard-lbl{font-size:13px;letter-spacing:2px;color:var(--c)}
+.pcard-title{font-size:26px;font-weight:900;color:#fff}
+.pcard-win{font-size:22px;font-weight:600;line-height:1.25}
+.pcard-sub{font-size:17px;line-height:1.3;color:#B9C3E8}
+.pcard .pgo{min-height:56px;font-size:22px}
+[data-cd]{flex:none;width:56px;height:56px}
+/* the transition lives on the scaled game canvas, so it is sized in canvas pixels */
+.ptrans{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 14%,transparent),transparent 45%),linear-gradient(270deg,rgba(46,242,255,.14),transparent 50%),#0D0A30;padding:0 64px;gap:40px}
+.ptrans-l{max-width:400px}
+.ptrans .pcard{width:470px;max-width:none;min-height:380px;padding:24px 28px;gap:12px}
+.ptrans .pcard-title{font-size:32px}.ptrans .pcard-win{font-size:26px}.ptrans .pcard-sub{font-size:20px}
+.ptrans-clear{font-size:40px;font-weight:900;color:#A8FF9C;text-shadow:0 0 16px rgba(124,255,107,.8);animation:ppop .6s ease-out both}
+.pstat{border:1px solid color-mix(in srgb,var(--c) 60%,transparent);padding:6px 12px;display:flex;flex-direction:column}
+.pstat b{font-size:22px;color:var(--c)}.pstat span{font-size:16px}
+.ptok{display:flex;align-items:center;gap:12px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 8%,transparent);padding:8px 12px}
+.ptok svg{flex:none}
+
+/* debrief */
+.pgrade{flex:none;border:5px double var(--c);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--c);box-shadow:0 0 24px color-mix(in srgb,var(--c) 50%,transparent);animation:pstamp .7s ease-out both;box-sizing:border-box}
+.pstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pstats>div{border:1px solid color-mix(in srgb,var(--c) 60%,transparent);padding:8px 4px;text-align:center;display:flex;flex-direction:column}
+.pstats b{font-size:22px;color:var(--c)}.pstats span{font-size:16px}
+.pspark{border:1px solid rgba(255,255,255,.15);padding:8px 12px}
+.pxp{height:10px;background:linear-gradient(90deg,#2EF2FF,#A15CFF);animation:pfill 1.2s ease-out both}
+.plaw{border:2px solid #FFC23D;background:rgba(255,194,61,.07);padding:10px 14px}
+.plaw a,.ptabpanel a{color:#C9A0FF;font-weight:700}
+.pcf{display:flex;align-items:center;gap:12px;border:2px solid #FFB347;padding:10px 14px;background:rgba(255,179,71,.08)}
+.pbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pbtns.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pbtns .pgo{min-height:58px;font-size:20px;letter-spacing:2px}
+.pbtns .pbtn{min-height:52px}
+.pdet{border:1px solid var(--c);background:rgba(18,14,58,.75)}
+.pdet summary{min-height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--c);font-size:14px;font-weight:700;list-style:none}
+.pdet summary::-webkit-details-marker{display:none}
+.pdet summary::before{content:'▸';width:16px}.pdet[open] summary::before{content:'▾'}
+.pdet summary span{margin-left:auto;font-family:'Rajdhani',sans-serif;font-size:16px;color:#E6F6FF}
+.pdet p{margin:0;padding:0 14px 14px 40px;font-size:17px;line-height:1.35}
+.pdeb-wide{position:absolute;inset:0;box-sizing:border-box;padding:14px max(52px,env(safe-area-inset-right)) 14px max(52px,env(safe-area-inset-left));display:flex;gap:22px}
+.pdeb-l{width:260px;flex:none;display:flex;flex-direction:column;gap:8px}
+.pdeb-r{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.pdeb-wide .pspark{padding:4px 8px}.pdeb-wide .pstats b{font-size:18px}.pdeb-wide .pstats span{font-size:15px}.pdeb-wide .pstats>div{padding:4px}
+.ptabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ptabs button{min-height:44px;border:2px solid var(--c);color:var(--c);font-size:12px;font-weight:700}
+.ptabs button.on{background:color-mix(in srgb,var(--c) 22%,transparent);color:#fff}
+.ptabpanel{flex:1;min-height:0;overflow:auto;border:1px solid;background:rgba(18,14,58,.75);padding:10px 14px;font-size:18px;line-height:1.3}
+
+/* pop-ups on flow pages: fit the phone width */
+body.pflow .ovl{overflow:auto;padding:10px;box-sizing:border-box;align-items:flex-start}
+body.pflow .ovl>.panel{width:auto!important;max-width:100%;max-height:none!important;margin:auto 0}
+body.pflow .ovl .panel [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
+body.pflow .ovl .panel [style*="grid-template-columns:34px 34px 1fr 110px 74px 86px"]{grid-template-columns:28px 30px 1fr 64px!important}
+body.pflow .ovl .panel [style*="grid-template-columns:34px 34px 1fr 110px 74px 86px"]>span:nth-child(4){display:none}
+body.pflow .ovl .panel [style*="width:170px"]{width:120px!important}
+body.pgame .ovl{overflow:auto}
+
+/* ---------- games: sideways canvas, compact HUD ---------- */
+body.pgame #screen{padding:40px 52px 8px;gap:8px}
+.phud{position:absolute;left:52px;top:5px;z-index:30;height:30px;display:flex;align-items:center;gap:10px;padding:0 12px 0 4px;border-radius:15px;background:rgba(13,10,48,.82);border:1px solid color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 10px color-mix(in srgb,var(--c) 30%,transparent);pointer-events:none;max-width:calc(100% - 170px)}
+.phud-n{flex:none;width:24px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#0D0A30;background:var(--c);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.phud-sub{font-size:14px;color:#C9D4FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:260px}
+.phud-t{flex:none;display:flex;align-items:center;gap:6px}
+.phud-t .orb{font-size:12px;font-weight:700;color:var(--time);min-width:58px}
+.phud-bar{width:70px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.phud-bar span{display:block;height:100%;background:var(--time);box-shadow:0 0 6px var(--time)}
+.phud-s{flex:none;font-size:14px;font-weight:700;color:#fff}
+.phud-b{flex:none;font-size:11px;color:#FFE08A}
+.ppause{position:absolute;right:6px;top:4px;z-index:31;width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.ppause span{width:30px;height:30px;border-radius:50%;border:1px solid rgba(46,242,255,.6);background:rgba(13,10,48,.8);display:flex;align-items:center;justify-content:center}
+body.pgame .howbar,body.pgame .howcol{display:none!important}
+
+/* per-stage fits for the sideways phone canvas */
+body.pgame #screen{padding:38px 52px 6px;gap:6px}
+body.pgame .scr-stage2>div[style*="grid-template-columns:1.2fr 1fr 1fr"]{position:absolute;right:60px;bottom:12px;z-index:8;width:330px;display:block}
+body.pgame .scr-stage2>div[style*="grid-template-columns:1.2fr 1fr 1fr"]>.glass:nth-child(2){display:none}
+body.pgame .scr-stage2>div[style*="grid-template-columns:1.2fr 1fr 1fr"]>.glass:first-child{background:rgba(13,10,48,.85)}
+body.pgame .scr-stage3 #c2note{display:none}
+body.pgame .scr-stage3>div[style*="grid-template-columns:1fr 1.3fr 1fr"]>div:last-child{font-size:13px!important;padding:6px 10px!important}
+body.pgame .scr-stage4 #dos{gap:8px 16px}
+body.pgame .scr-stage4>.glass:last-child{padding:4px 12px}
+body.pgame .decbtn{position:relative;overflow:hidden;border-radius:16px;justify-content:center}
+body.pgame .decbtn svg{position:absolute;left:50%;top:50%;width:84px;height:84px;transform:translate(-50%,-50%);opacity:.22;pointer-events:none}
+body.pgame .scr-stage3 #card{padding:8px 10px;gap:5px}
+body.pgame .scr-stage4 #wild{height:28px}
+body.pgame .scr-stage4 #deskc{gap:6px}
+body.phone .ovl{touch-action:pan-y}
+body.phone .ovl .panel span.muted[style*="font-size:12px"]{display:none}
+body.pgame .ovl{align-items:flex-start;padding:8px 0}
+body.pgame .ovl>.panel{margin:auto 0;gap:8px;padding:12px 18px}
+body.pgame .ovl [data-t]{padding:4px 8px!important}

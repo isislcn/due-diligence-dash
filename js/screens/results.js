@@ -1,53 +1,59 @@
 /* Results: grade, harm, leaderboard, Case File, debrief, analyst memo. */
+/* Score, grade, saving and the sparkline for one finished run (used by the laptop and phone debriefs). */
+DD.resultsData = () => {
+  const R = DD.run, pack = DD.pack();
+  const st = R.stats; const tot = Object.values(st).reduce((a, s) => [a[0] + s[0], a[1] + s[1]], [0, 0]);
+  const acc = tot[1] ? tot[0] / tot[1] : 0;
+  const composite = 0.45 * acc + 0.35 * (R.trust / 100) + 0.2 * (1 - R.harm / 10);
+  const grade = composite > 0.9 ? 'A+' : composite > 0.82 ? 'A' : composite > 0.74 ? 'B+' : composite > 0.66 ? 'B' : composite > 0.56 ? 'C' : 'D';
+  const practice = DD.practice();
+  const mins = Math.floor((Date.now() - R.start) / 60000), secs = Math.floor((Date.now() - R.start) / 1000) % 60;
+  // persistence
+  // a run started from a stage box (or a ?screen= link) is a stage practice: no Case File, not ranked
+  const partial = !!R.partial;
+  if (!partial && !DD.unlocked.includes(pack.id)) { DD.unlocked.push(pack.id); DD.store.set('casefiles', DD.unlocked); }
+  let lb = DD.store.get('leaderboard', []);
+  if (!practice && !partial) {
+    lb.push({ name: DD.player.name, avatar: DD.player.avatar, score: R.score, pack: pack.name, mode: DD.state.mode });
+    lb.sort((a, b) => b.score - a.score); lb = lb.slice(0, 10); DD.store.set('leaderboard', lb);
+    DD.store.set('best', Math.max(DD.store.get('best', 0), R.score));
+  }
+  const names = { s1: 'satellite checks', s2: 'sensor slicing', s3: 'photo evidence', s4: 'border decisions', boss: 'the reporter\'s questions' };
+  const weak = Object.keys(st).filter((k) => st[k][1]).sort((a, b) => st[a][0] / st[a][1] - st[b][0] / st[b][1])[0] || 's1';
+  const me = lb.findIndex((e) => e.name === DD.player.name && e.score === R.score);
+  const gradeCol = grade[0] === 'A' ? '#7CFF6B' : grade[0] === 'B' ? '#2EF2FF' : grade[0] === 'C' ? '#FFC23D' : '#FF2E9A';
+  const rows = [['s1', '1 · FARM', '#7CFF6B'], ['s2', '2 · TRANSIT', '#2EF2FF'], ['s3', '3 · AUDIT', '#FFC23D'], ['s4', '4 · BORDER', '#FF2E9A'], ['boss', 'BOSS · REPORTER', '#A15CFF']];
+  const breakdown = rows.map(([k, l, c]) => {
+    const [ok, n] = st[k]; const pct = n ? ok / n : 0;
+    return `<div style="display:grid;grid-template-columns:118px 1fr 44px;align-items:center;gap:8px">
+      <span class="orb" style="font-size:10px;font-weight:700;color:${c};white-space:nowrap">${l}</span>
+      <div style="height:9px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden"><div style="height:100%;width:${Math.round(pct * 100)}%;background:${c};box-shadow:0 0 8px ${c}"></div></div>
+      <span class="orb" style="font-size:11px;text-align:right">${n ? ok + '/' + n : '—'}</span></div>`;
+  }).join('');
+  // trust and harm over the run: one point per change, stage bands underneath, biggest trust drop marked
+  const H = (R.hist && R.hist.length ? R.hist : [{ st: 0, t: R.trust, h: R.harm }]).concat([{ st: (R.hist && R.hist.length ? R.hist[R.hist.length - 1].st : 0), t: R.trust, h: R.harm }]);
+  const SW = 290, SH = 44, n = H.length - 1 || 1, X = (i) => (i / n) * SW, YT = (v) => 4 + (1 - v / 100) * (SH - 8), YH = (v) => SH - 4 - (v / 10) * (SH - 8);
+  const tLine = H.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${YT(p.t).toFixed(1)}`).join(' ');
+  const hLine = H.map((p, i) => (i ? `H${X(i).toFixed(1)}V${YH(p.h).toFixed(1)}` : `M0 ${YH(p.h).toFixed(1)}`)).join('');
+  let drop = { d: 0, i: -1 }; H.forEach((p, i) => { if (i && H[i - 1].t - p.t > drop.d) drop = { d: H[i - 1].t - p.t, i }; });
+  const SN = { 1: '1', 2: '2', 3: '3', 4: '4', 5: 'BOSS' }, SC = { 1: '#7CFF6B', 2: '#2EF2FF', 3: '#FFC23D', 4: '#FF2E9A', 5: '#A15CFF' };
+  const bands = []; H.forEach((p, i) => { if (!p.st) return; const b = bands[bands.length - 1]; if (b && b.st === p.st) b.b = i; else bands.push({ st: p.st, a: Math.max(0, i - 1), b: i }); });
+  const spark = `<svg width="100%" height="${SH + 14}" viewBox="0 0 ${SW} ${SH + 14}" preserveAspectRatio="none" role="img" aria-label="Trust went from 70% to ${Math.round(R.trust)}%, harm from 0 to ${R.harm}${drop.i > 0 ? ', biggest trust drop in ' + (H[drop.i].st === 5 ? 'the boss round' : 'stage ' + H[drop.i].st) : ''}.">
+    ${bands.map((b) => `<rect x="${X(b.a).toFixed(1)}" y="0" width="${Math.max(2, X(b.b) - X(b.a)).toFixed(1)}" height="${SH}" fill="${SC[b.st]}" opacity=".07"/><text x="${((X(b.a) + X(b.b)) / 2).toFixed(1)}" y="${SH + 11}" text-anchor="middle" font-family="Orbitron" font-size="7.5" font-weight="700" fill="${SC[b.st]}">${SN[b.st]}</text>`).join('')}
+    <path d="M0 ${YT(70).toFixed(1)}H${SW}" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 3"/>
+    <path d="${hLine}" fill="none" stroke="var(--harm)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <path d="${tLine}" fill="none" stroke="var(--trust)" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 3px var(--trust))"/>
+    ${drop.i > 0 && drop.d >= 3 ? `<circle cx="${X(drop.i).toFixed(1)}" cy="${YT(H[drop.i].t).toFixed(1)}" r="3.5" fill="#FF2E9A" stroke="#fff" stroke-width="1"/>` : ''}
+  </svg>
+  ${drop.i > 0 && drop.d >= 3 ? `<span class="orb" style="font-size:9px;color:#FF8ACB">● BIGGEST DROP: ${H[drop.i].st === 5 ? 'THE REPORTER' : 'STAGE ' + H[drop.i].st} (−${Math.round(drop.d)} TRUST)</span>` : ''}`;
+  const rank = partial ? `Stage ${R.partial} practice · not ranked` : me >= 0 ? `#${me + 1} on this device` : practice ? 'Practice run · not ranked' : 'Not in the top 10 yet';
+  return { R, pack, st, tot, acc, grade, practice, mins, secs, partial, lb, names, weak, me, gradeCol, breakdown, spark, drop, rank };
+};
+
 DD.screens.results = {
   title: 'Results', music: 'results',
   mount(root) {
-    const R = DD.run, pack = DD.pack();
-    const st = R.stats; const tot = Object.values(st).reduce((a, s) => [a[0] + s[0], a[1] + s[1]], [0, 0]);
-    const acc = tot[1] ? tot[0] / tot[1] : 0;
-    const composite = 0.45 * acc + 0.35 * (R.trust / 100) + 0.2 * (1 - R.harm / 10);
-    const grade = composite > 0.9 ? 'A+' : composite > 0.82 ? 'A' : composite > 0.74 ? 'B+' : composite > 0.66 ? 'B' : composite > 0.56 ? 'C' : 'D';
-    const practice = DD.practice();
-    const mins = Math.floor((Date.now() - R.start) / 60000), secs = Math.floor((Date.now() - R.start) / 1000) % 60;
-    // persistence
-    // a run started from a stage box (or a ?screen= link) is a stage practice: no Case File, not ranked
-    const partial = !!R.partial;
-    if (!partial && !DD.unlocked.includes(pack.id)) { DD.unlocked.push(pack.id); DD.store.set('casefiles', DD.unlocked); }
-    let lb = DD.store.get('leaderboard', []);
-    if (!practice && !partial) {
-      lb.push({ name: DD.player.name, avatar: DD.player.avatar, score: R.score, pack: pack.name, mode: DD.state.mode });
-      lb.sort((a, b) => b.score - a.score); lb = lb.slice(0, 10); DD.store.set('leaderboard', lb);
-      DD.store.set('best', Math.max(DD.store.get('best', 0), R.score));
-    }
-    const names = { s1: 'satellite checks', s2: 'sensor slicing', s3: 'photo evidence', s4: 'border decisions', boss: 'the reporter\'s questions' };
-    const weak = Object.keys(st).filter((k) => st[k][1]).sort((a, b) => st[a][0] / st[a][1] - st[b][0] / st[b][1])[0] || 's1';
-    const me = lb.findIndex((e) => e.name === DD.player.name && e.score === R.score);
-    const gradeCol = grade[0] === 'A' ? '#7CFF6B' : grade[0] === 'B' ? '#2EF2FF' : grade[0] === 'C' ? '#FFC23D' : '#FF2E9A';
-    const rows = [['s1', '1 · FARM', '#7CFF6B'], ['s2', '2 · TRANSIT', '#2EF2FF'], ['s3', '3 · AUDIT', '#FFC23D'], ['s4', '4 · BORDER', '#FF2E9A'], ['boss', 'BOSS · REPORTER', '#A15CFF']];
-    const breakdown = rows.map(([k, l, c]) => {
-      const [ok, n] = st[k]; const pct = n ? ok / n : 0;
-      return `<div style="display:grid;grid-template-columns:118px 1fr 44px;align-items:center;gap:8px">
-        <span class="orb" style="font-size:10px;font-weight:700;color:${c};white-space:nowrap">${l}</span>
-        <div style="height:9px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden"><div style="height:100%;width:${Math.round(pct * 100)}%;background:${c};box-shadow:0 0 8px ${c}"></div></div>
-        <span class="orb" style="font-size:11px;text-align:right">${n ? ok + '/' + n : '—'}</span></div>`;
-    }).join('');
-    // trust and harm over the run: one point per change, stage bands underneath, biggest trust drop marked
-    const H = (R.hist && R.hist.length ? R.hist : [{ st: 0, t: R.trust, h: R.harm }]).concat([{ st: (R.hist && R.hist.length ? R.hist[R.hist.length - 1].st : 0), t: R.trust, h: R.harm }]);
-    const SW = 290, SH = 44, n = H.length - 1 || 1, X = (i) => (i / n) * SW, YT = (v) => 4 + (1 - v / 100) * (SH - 8), YH = (v) => SH - 4 - (v / 10) * (SH - 8);
-    const tLine = H.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${YT(p.t).toFixed(1)}`).join(' ');
-    const hLine = H.map((p, i) => (i ? `H${X(i).toFixed(1)}V${YH(p.h).toFixed(1)}` : `M0 ${YH(p.h).toFixed(1)}`)).join('');
-    let drop = { d: 0, i: -1 }; H.forEach((p, i) => { if (i && H[i - 1].t - p.t > drop.d) drop = { d: H[i - 1].t - p.t, i }; });
-    const SN = { 1: '1', 2: '2', 3: '3', 4: '4', 5: 'BOSS' }, SC = { 1: '#7CFF6B', 2: '#2EF2FF', 3: '#FFC23D', 4: '#FF2E9A', 5: '#A15CFF' };
-    const bands = []; H.forEach((p, i) => { if (!p.st) return; const b = bands[bands.length - 1]; if (b && b.st === p.st) b.b = i; else bands.push({ st: p.st, a: Math.max(0, i - 1), b: i }); });
-    const spark = `<svg width="100%" height="${SH + 14}" viewBox="0 0 ${SW} ${SH + 14}" preserveAspectRatio="none" role="img" aria-label="Trust went from 70% to ${Math.round(R.trust)}%, harm from 0 to ${R.harm}${drop.i > 0 ? ', biggest trust drop in ' + (H[drop.i].st === 5 ? 'the boss round' : 'stage ' + H[drop.i].st) : ''}.">
-      ${bands.map((b) => `<rect x="${X(b.a).toFixed(1)}" y="0" width="${Math.max(2, X(b.b) - X(b.a)).toFixed(1)}" height="${SH}" fill="${SC[b.st]}" opacity=".07"/><text x="${((X(b.a) + X(b.b)) / 2).toFixed(1)}" y="${SH + 11}" text-anchor="middle" font-family="Orbitron" font-size="7.5" font-weight="700" fill="${SC[b.st]}">${SN[b.st]}</text>`).join('')}
-      <path d="M0 ${YT(70).toFixed(1)}H${SW}" stroke="rgba(255,255,255,.18)" stroke-dasharray="3 3"/>
-      <path d="${hLine}" fill="none" stroke="var(--harm)" stroke-width="2" vector-effect="non-scaling-stroke"/>
-      <path d="${tLine}" fill="none" stroke="var(--trust)" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke" style="filter:drop-shadow(0 0 3px var(--trust))"/>
-      ${drop.i > 0 && drop.d >= 3 ? `<circle cx="${X(drop.i).toFixed(1)}" cy="${YT(H[drop.i].t).toFixed(1)}" r="3.5" fill="#FF2E9A" stroke="#fff" stroke-width="1"/>` : ''}
-    </svg>
-    ${drop.i > 0 && drop.d >= 3 ? `<span class="orb" style="font-size:9px;color:#FF8ACB">● BIGGEST DROP: ${H[drop.i].st === 5 ? 'THE REPORTER' : 'STAGE ' + H[drop.i].st} (−${Math.round(drop.d)} TRUST)</span>` : ''}`;
-    const rank = partial ? `Stage ${R.partial} practice · not ranked` : me >= 0 ? `#${me + 1} on this device` : practice ? 'Practice run · not ranked' : 'Not in the top 10 yet';
+    const { R, pack, acc, grade, practice, mins, secs, partial, names, weak, me, gradeCol, breakdown, spark, rank } = DD.resultsData();
     const big = 'font-size:1.12em;line-height:1.3';
     root.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:14px">

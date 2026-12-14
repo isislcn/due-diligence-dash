@@ -63,6 +63,7 @@ DD.screens.stage3 = {
       const photo = card.querySelector('#photo'), tl = card.querySelector('#tells');
       tl.innerHTML = tells.map((x, k) => `<div data-tell="${k}" style="position:absolute;left:${x.x - 16}px;top:${x.y - 16}px;width:32px;height:32px;border-radius:50%;border:2px solid #FF2E9A;box-shadow:0 0 10px #FF2E9A;opacity:0;transition:opacity .25s;pointer-events:none"><span class="orb" style="position:absolute;left:34px;top:6px;white-space:nowrap;font-size:8px;font-weight:700;background:#FF2E9A;color:#fff;padding:2px 5px">${x.label}</span></div>`).join('');
       photo.onpointermove = (e) => { const p = DD.local(e, photo); DD.$$('[data-tell]', tl).forEach((el, k) => { const d = Math.hypot(p.x - tells[k].x, p.y - tells[k].y); el.style.opacity = d < 55 ? '1' : '0'; }); };
+      photo.onpointerdown = photo.onpointermove; // touch: clues show where the finger lands
       photo.onpointerleave = () => DD.$$('[data-tell]', tl).forEach((el) => { el.style.opacity = '0'; });
     };
     const answer = (ans) => {
@@ -215,7 +216,7 @@ DD.screens.stage3 = {
       foot: { x: root.offsetWidth / 2, y: deckEl.offsetTop + 12 },
       html: (R, tag, box) => {
         const ph = R('#photo'), tl = R('#tells') , cd = R('#card'), f = R('[data-ans="fake"]'), r = R('[data-ans="real"]'), ai = R('[data-tool="ai"]'), budEl = root.querySelector('#bud').closest('.glass'), bud = R(budEl), lk = R(budEl.nextElementSibling), tm = R('#hud-time-l');
-        return `${box(ph, '#2EF2FF')}${tag(ph.x + ph.w / 2, ph.y + ph.h / 2 - 16, 'MOVE THE LENS OVER THE PHOTO<br><small>hidden clues light up</small>', '#2EF2FF')}
+        return `${box(ph, '#2EF2FF')}${tag(ph.x + ph.w / 2, ph.y + ph.h / 2 - 16, (DD.phone ? 'TOUCH THE PHOTO' : 'MOVE THE LENS OVER THE PHOTO') + '<br><small>hidden clues light up</small>', '#2EF2FF')}
         ${tag(cd.x + cd.w / 2, ph.y + ph.h + 8, 'THE SUPPLIER\'S CLAIM + PROOF LINES', '#FFC23D')}
         ${tag(f.x + f.w / 2, f.y + f.h / 2 + 46, '◂ FAKE OR STAGED<br><small>drag the card here</small>', '#FF2E9A')}
         ${tag(r.x + r.w / 2, r.y + r.h / 2 + 46, 'REAL ▸<br><small>drag the card here</small>', '#7CFF6B')}
