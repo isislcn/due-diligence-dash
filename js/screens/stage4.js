@@ -122,10 +122,14 @@ DD.screens.stage4 = {
     const verdict = (text, col, size) => {
       const host = dos.parentElement;
       if (!DD.phone) { DD.pop(host, host.clientWidth / 2, 26, text, col, size || 26, 2600); return; }
-      // phones: a solid banner across the cargo, held long enough to read
       const hr = host.getBoundingClientRect(), dr = dos.getBoundingClientRect(), z = hr.width / host.offsetWidth || 1;
-      DD.pop(host, Math.round((dr.left - hr.left + dr.width / 2) / z), Math.round((dr.top - hr.top + dr.height * 0.2) / z), text, col, Math.max(36, (size || 26) + 8), 3200);
-      const b = host.lastElementChild; b.classList.add('pverdict'); b.style.borderColor = col; b.style.boxShadow = `0 0 26px ${col}`;
+      // slanted, over the left-hand containers, so the stamp in the middle stays visible; wraps between words only
+      const e = document.createElement('div'), sz = Math.min(38, Math.max(28, (size || 26) + 2));
+      e.className = 'pop pverdict';
+      e.style.left = Math.round((dr.left - hr.left) / z + 200) + 'px'; e.style.top = Math.round((dr.top - hr.top) / z + 34) + 'px';
+      e.style.animationDuration = '3200ms'; e.style.borderColor = col; e.style.boxShadow = `0 0 26px ${col}`;
+      e.innerHTML = String(text).split(' ').map((w) => DD.neon(w, col, '#fff', sz)).join('');
+      host.appendChild(e); setTimeout(() => e.remove(), 3300);
     };
     // a different landing for each call: RELEASE opens outward in green rings and sparks,
     // DETAIN slams down with a red flash, hazard tape and a padlock
@@ -172,7 +176,7 @@ DD.screens.stage4 = {
         verdict('CORRECT CALL ✓', '#7CFF6B', 40);
       } else {
         DD.audio.sfx('bad');
-        if (s.answer === 'detain') { DD.addTrust(-8); DD.run.expose += 30; DD.run.memo.push(`Stage 4: released ${s.goods} that should have been detained (${s.why})`); verdict('RISKY RELEASE · ' + s.why.toUpperCase().slice(0, 40), '#FF2E9A'); }
+        if (s.answer === 'detain') { DD.addTrust(-8); DD.run.expose += 30; DD.run.memo.push(`Stage 4: released ${s.goods} that should have been detained (${s.why})`); verdict('RISKY RELEASE · ' + (DD.phone ? s.why.toUpperCase() : s.why.toUpperCase().slice(0, 40)), '#FF2E9A'); }
         else { DD.addHarm(1); DD.addTrust(-3); DD.run.memo.push(`Stage 4: detained a legitimate ${s.goods} shipment.`); verdict('HONEST SHIPMENT BLOCKED', '#FF2E9A', 30); }
       }
       DD.run.expose += 8;

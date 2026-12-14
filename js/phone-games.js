@@ -88,7 +88,7 @@
   /* ---------- Stage 3 · audit: full-height photo, ✕ and ✓, and a MORE sheet ---------- */
   G.s3 = (root) => {
     // the top of each photo is sky or ceiling (signs and clues sit lower), so it is cropped to give the claim bar room
-    const crop = 36, k = Math.min((DD.W - 380) / 316, (DD.H - 44 - 92) / (200 - crop));
+    const crop = 36, k = Math.min((DD.W - 430) / 316, (DD.H - 44 - 92) / (200 - crop));
     root.style.setProperty('--pk', k.toFixed(3)); root.style.setProperty('--crop', crop);
     const fake = root.querySelector('[data-ans="fake"]'), real = root.querySelector('[data-ans="real"]');
     fake.innerHTML = `<span class="p3ans" style="--c:#FF2E9A">${DD.icon('M6 6l12 12M18 6L6 18', '#FF5AB4', 44, 3.2)}</span><span class="orb p3ans-l">FAKE</span>`;
@@ -100,9 +100,7 @@
     // ✕ / ✓ and the tools sit in the middle of the space between the screen edge and the photo
     const mid = Math.round((DD.W - 316 * k) / 4);
     fake.style.left = real.style.right = Math.max(4, mid - 75) + 'px';
-    tl.style.left = tr.style.right = Math.max(70, mid) + 'px';
-    // the tool column starts under the ✕ / ✓ (canvas pixels, from the top of the screen)
-    tl.style.top = tr.style.top = '176px';
+    tl.style.left = tr.style.right = Math.max(96, mid) + 'px';
     tl.querySelector('#p3ai').onclick = () => press(root, '[data-tool="ai"]');
     tr.querySelector('#p3rev').onclick = () => press(root, '[data-tool="rev"]');
     tr.querySelector('#p3int').onclick = () => press(root, '[data-tool="int"]');
