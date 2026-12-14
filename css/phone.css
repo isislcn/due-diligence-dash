@@ -86,6 +86,9 @@ body.land .psec{grid-template-columns:repeat(3,minmax(0,1fr))}
 .psec{position:relative}
 .psparks{position:absolute;pointer-events:none;z-index:3}
 .psec-hex.on{animation:pulse 2.4s ease-in-out infinite}
+/* a little jiggle when a sector is picked, then the usual pulse */
+.psec-hex.on.jig{animation:pjig .55s ease-in-out,pulse 2.4s .55s ease-in-out infinite}
+@keyframes pjig{0%,100%{transform:rotate(0) scale(1)}15%{transform:rotate(-7deg) scale(1.06)}35%{transform:rotate(6deg) scale(1.06)}55%{transform:rotate(-4deg) scale(1.03)}75%{transform:rotate(2deg)}}
 @media (max-width:360px){.psec-hex{width:136px;height:116px}}
 
 /* briefing */

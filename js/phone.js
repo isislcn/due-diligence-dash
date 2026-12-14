@@ -376,7 +376,7 @@
             ${DD.caseFile(p, 'CASE FILE')}
           </div>
           <button class="pgo" data-go>BRIEFING ▷</button></div>`;
-        DD.$$('[data-pack]', root).forEach((b) => b.onclick = () => { DD.audio.sfx('neon'); DD.state.packId = b.dataset.pack; DD.store.set('pack', DD.state.packId); draw(); sparkle(); });
+        DD.$$('[data-pack]', root).forEach((b) => b.onclick = () => { DD.audio.sfx('neon'); DD.state.packId = b.dataset.pack; DD.store.set('pack', DD.state.packId); draw(); if (!calm()) { const h = root.querySelector('.psec-hex.on'); if (h) h.classList.add('jig'); } sparkle(); });
         root.querySelector('[data-back]').onclick = () => DD.go('profile', { thenPlay: true });
         root.querySelector('[data-go]').onclick = () => { DD.audio.sfx('click'); DD.go('brief'); };
       };
