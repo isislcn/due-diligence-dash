@@ -27,7 +27,7 @@
   G.s1 = (root) => {
     const map = root.querySelector('#map'), k = DD.H / 420, mw = Math.round(600 * k);
     // map and button rail sit together in the middle of wide screens, with no gap between them
-    const rw = Math.min(360, Math.max(300, DD.W - mw)), off = Math.max(0, Math.round((DD.W - mw - rw) / 2));
+    const rw = Math.min(420, Math.max(330, DD.W - mw)), off = Math.max(0, Math.round((DD.W - mw - rw) / 2));
     map.style.transform = `scale(${k})`;
     map.style.left = off + 'px';
     const rail = el('div', 'p1rail');
@@ -104,12 +104,6 @@
     tr.querySelector('#p3rev').onclick = () => press(root, '[data-tool="rev"]');
     tr.querySelector('#p3int').onclick = () => press(root, '[data-tool="int"]');
     every(root, 400, () => { const c = root.querySelector('#aicost'); if (c) tl.querySelector('#p3aic').textContent = c.textContent; });
-    // the detector reading goes into the photo's findings, like the other checks
-    const ai = root.querySelector('#aitxt');
-    new MutationObserver(() => {
-      const t = ai.textContent; if (!t || /^Tap to scan/.test(t)) return;
-      const f = root.querySelector('#finds'); if (f) f.insertAdjacentHTML('beforeend', `<div class="finding" style="--c:#C9A6FF"><span class="orb">AI DETECTOR</span><b>${DD.esc(t)}</b></div>`);
-    }).observe(ai, { childList: true, characterData: true, subtree: true });
   };
   // each new photo card: claim bar over the photo, proof lines and findings in a sheet
   G.card = (root, card, c) => {

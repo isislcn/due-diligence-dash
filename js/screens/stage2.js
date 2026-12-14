@@ -75,7 +75,9 @@ DD.screens.stage2 = {
     const hint = DD.hint(pl, pl, 'SWIPE ✂ TAMPERED DATA', '#FF8ACB'); this.hintObj = hint;
     const chips = []; let t = 0, spawnT = 0, done = false, deck = [], seq = 0, highlight = 0, prog = 0;
     const speed = () => 0.62 + 0.43 * prog; // about 4.2 s in the air at the start, 2.5 s at the end
-    const W = 912, H = pl.clientHeight || 420;
+    // phones: the play area is wider than the laptop's, so chips use all of it (the swipe trail canvas matches)
+    const W = DD.phone ? Math.max(912, pl.clientWidth - 90) : 912, H = pl.clientHeight || 420;
+    if (DD.phone) { trail.width = pl.clientWidth; trail.height = H; }
     const refill = () => { deck = DD.shuffle(S.readings.concat(S.readings.filter((r) => r.bad === true))); };
     const mkChip = () => {
       if (!deck.length) refill();
@@ -90,7 +92,8 @@ DD.screens.stage2 = {
       pl.appendChild(el);
       const w = el.offsetWidth / 1 || 200, h = el.offsetHeight || 40;
       // chips start slow and speed up: s scales launch speed, s² scales gravity, so they rise to the same height but spend less time in the air
-      const s = speed();
+      // phones: the last 12 seconds speed up (less time in the air)
+      const s = speed() * (DD.phone && isFinite(T) && T - t < 12 ? 1.35 : 1);
       // on phones the play area is taller, so chips are thrown higher (same time in the air)
       // and stay up about 20% longer (slower throw and gravity: same height and drift, more time)
       const lift = DD.phone ? Math.max(1, (H - 60) / 300) : 1, slow = DD.phone ? 1.2 : 1;
@@ -213,7 +216,7 @@ DD.screens.stage2 = {
         }
       }
       for (let i = chips.length - 1; i >= 0; i--) if (chips[i].dead) chips.splice(i, 1);
-      tctx.clearRect(0, 0, 912, 420);
+      tctx.clearRect(0, 0, trail.width, trail.height);
       for (let i = segs.length - 1; i >= 0; i--) {
         const s = segs[i]; s.life -= dt; if (s.life <= 0) { segs.splice(i, 1); continue; }
         tctx.strokeStyle = `rgba(255,46,154,${s.life * 2})`; tctx.lineWidth = 9; tctx.lineCap = 'round'; tctx.beginPath(); tctx.moveTo(s.a.x, s.a.y); tctx.lineTo(s.b.x, s.b.y); tctx.stroke();

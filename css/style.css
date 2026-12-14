@@ -199,10 +199,10 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0}
 .s1bud{display:flex;gap:10px;align-items:baseline}
 .s1bud #bud{font-size:15px;font-weight:900;color:#FFE08A;text-shadow:0 0 8px #FFC23D}
 .s1row{display:flex;gap:18px}
-.s1tool{position:relative}
-.s1tool::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);transform:translate(-50%,-4px);white-space:nowrap;padding:6px 10px;border-radius:8px;background:rgba(13,10,48,.97);border:1px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;letter-spacing:0;color:#fff;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:20}
-.s1tool:hover::after,.s1tool:focus-visible::after{opacity:1;transform:translate(-50%,0)}
-body.phone .s1tool::after{display:none}
+.tipbtn{position:relative}
+.tipbtn::after{content:attr(data-tip);position:absolute;left:50%;top:calc(100% + 6px);transform:translate(-50%,-4px);white-space:nowrap;padding:6px 10px;border-radius:8px;background:rgba(13,10,48,.97);border:1px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 40%,transparent);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;letter-spacing:0;color:#fff;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;z-index:20}
+.tipbtn:hover::after,.tipbtn:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+body.phone .tipbtn::after{display:none}
 .s1pass{width:118px;height:118px;flex:none;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle,rgba(124,255,107,.25),rgba(13,10,48,.9) 70%);border:3px solid #7CFF6B;box-shadow:0 0 22px rgba(124,255,107,.45);color:#7CFF6B;padding:0 8px}
 .s1pass .orb{font-size:10px;font-weight:700;letter-spacing:1px;text-align:center;line-height:1.2}
 .s1pass:hover{box-shadow:0 0 30px rgba(124,255,107,.7)}
@@ -215,3 +215,7 @@ body.phone .cflink{min-height:40px}
 .cflocked{display:inline-block;margin-top:2px;font-size:10px;font-weight:700;letter-spacing:1px;color:#B9C3E8}
 .cftab{position:absolute;right:12px;top:-15px}
 .cftab .cflink{margin:0;min-height:26px;padding:2px 12px;background:#140F40;box-shadow:0 0 10px color-mix(in srgb,var(--c) 40%,transparent)}
+.tipbtn.up::after{top:auto;bottom:calc(100% + 6px);transform:translate(-50%,4px)}
+.tipbtn.up:hover::after,.tipbtn.up:focus-visible::after{transform:translate(-50%,0)}
+.s3bar{display:flex;align-items:flex-end;justify-content:center;gap:30px;padding-top:2px}
+.s3bar .s1bud{flex-direction:column;align-items:center;gap:2px;align-self:center}

@@ -373,7 +373,6 @@
             <div class="orb" style="font-size:16px;font-weight:700;color:${p.c1}">${p.name} · ${p.region}</div>
             <div style="font-size:18px;line-height:1.25">Risk: ${p.risks}</div>
             <div style="font-size:18px;line-height:1.25;color:#B9C8FF">Rule: ${p.rules}</div>
-            ${DD.unlocked.includes(p.id) ? DD.caseFile(p, 'CASE FILE') : ''}
           </div>
           <button class="pgo" data-go>BRIEFING ▷</button></div>`;
         DD.$$('[data-pack]', root).forEach((b) => b.onclick = () => { DD.audio.sfx('neon'); DD.state.packId = b.dataset.pack; DD.store.set('pack', DD.state.packId); draw(); if (!calm()) { const h = root.querySelector('.psec-hex.on'); if (h) h.classList.add('jig'); } sparkle(); });

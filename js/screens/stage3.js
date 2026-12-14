@@ -7,6 +7,8 @@ DD.screens.stage3 = {
     const cards = DD.shuffle(S.cards).slice(0, DD.state.mode === 'analyst' ? 6 : 5); const BASE_T = 8;
     let idx = 0, t = 0, T = BASE_T, done = false, answered = false, detectorUsedThisCard = false;
     const role = DD.ROLES[DD.player.role].name;
+    // round icon tool with its description in a hover bubble
+    const tb = (k, d, col, name, cost, key, what) => `<button class="pround tipbtn up" data-tool="${k}" data-tip="${what}" style="--c:${col}" aria-label="${name}: ${what} ${cost.replace(/<[^>]+>/g, '')}"><span class="pround-i" aria-hidden="true">${DD.icon(d, col, 26, 2.2)}</span><span class="orb pround-l">${name}<span class="kbd">${key}</span><b>${cost}</b></span></button>`;
     root.innerHTML = `${DD.hudHTML({ num: 3, title: 'AUDIT · REAL OR AI?', sub: pack.name.toLowerCase().replace(/^./, (c) => c.toUpperCase()) + ' pack · supplier evidence', color: C })}
     <div style="display:flex;gap:16px;flex-grow:1">
       <button data-ans="fake" aria-label="Fake or staged (left arrow)" style="width:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:linear-gradient(90deg,rgba(255,46,154,.35),transparent);border-left:2px solid #FF2E9A">${DD.neon('FAKE', '#FF2E9A', '#FFD0EA', 46)}<span class="orb" style="font-size:10px;color:#FFC6E4">◁ SWIPE LEFT<span class="kbd">←</span></span></button>
@@ -17,17 +19,13 @@ DD.screens.stage3 = {
       </div>
       <button data-ans="real" aria-label="Real (right arrow)" style="width:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;background:linear-gradient(270deg,rgba(124,255,107,.3),transparent);border-right:2px solid #7CFF6B">${DD.neon('REAL', '#7CFF6B', '#E2FFDD', 46)}<span class="orb" style="font-size:10px;color:#D4FFCE">SWIPE RIGHT ▷<span class="kbd">→</span></span></button>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px">
-      <button class="glass" data-tool="ai" style="padding:8px 12px;display:flex;align-items:center;gap:10px;border-color:rgba(255,194,61,.6);text-align:left">
-        <svg width="64" height="38" viewBox="0 0 100 58" aria-hidden="true"><path d="M8 52a42 42 0 0 1 84 0" fill="none" stroke="rgba(255,194,61,.25)" stroke-width="8"/><g id="needle" style="transform-origin:50px 52px;transition:transform .5s"><path d="M50 52 L50 16" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></svg>
-        <span style="font-size:14px;line-height:1.1"><b class="orb" style="font-size:9px;color:#FFC23D">AI DETECTOR · <span id="aicost">−$50</span><span class="kbd">D</span></b><br><span id="aitxt">Tap to scan. Detectors make mistakes.</span></span></button>
-      <div class="glass" style="padding:8px 10px;display:flex;flex-direction:column;gap:5px;border-color:rgba(255,194,61,.6)">
-        <div style="display:flex;justify-content:space-between"><span class="lbl" style="color:var(--amber)">VERIFICATION BUDGET</span><span class="orb" id="bud" style="font-size:14px;font-weight:900;color:#FFE08A"></span></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
-          <button class="btn" data-tool="rev" style="padding:5px 8px;font-size:9px;display:flex;justify-content:space-between"><span>REVERSE IMAGE SEARCH<span class="kbd">I</span></span><span style="color:var(--cyan)">−$100</span></button>
-          <button class="btn" data-tool="int" style="padding:5px 8px;font-size:9px;display:flex;justify-content:space-between"><span>WORKER INTERVIEW<span class="kbd">V</span></span><span style="color:var(--amber)">−$1,000</span></button>
-        </div></div>
-      <div class="glass" style="padding:8px 12px;font-size:14px;line-height:1.15;border-color:rgba(161,92,255,.6)"><span class="lbl" style="color:var(--violet)">LOOK FOR</span><br>Copied people · same size at different depths · garbled signs · shadows pointing different ways</div>
+    <div class="s3bar">
+      ${tb('ai', 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8M12 8v8', '#C9A6FF', 'AI SCAN', '<span id="aicost">−$50</span>', 'D', 'Guesses if the photo is AI-made. Often wrong.')}
+      <span class="s1bud"><span class="lbl" style="color:var(--amber)">BUDGET</span><span class="orb" id="bud"></span></span>
+      ${tb('rev', 'M10 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 15l6 6', '#2EF2FF', 'SEARCH', '−$100', 'I', 'Finds copies of the photo online.')}
+      ${tb('int', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5', '#FFC23D', 'INTERVIEW', '−$1,000', 'V', 'Ask workers what really happened. +3 s')}
+      <button class="pround tipbtn up" id="s3look" type="button" data-tip="Fakes: copied people, odd sizes, garbled signs, mixed-up shadows." style="--c:#A15CFF" aria-label="What fakes look like: copied people, odd sizes, garbled signs, mixed-up shadows"><span class="pround-i" aria-hidden="true">${DD.icon('M12 2.5a9.5 9.5 0 1 0 0 19a9.5 9.5 0 1 0 0-19M12 11v6M12 7.5h.01', '#C9A6FF', 26, 2.2)}</span><span class="orb pround-l">LOOK FOR</span></button>
+      <span hidden><span id="aitxt"></span><svg aria-hidden="true"><g id="needle"></g></svg></span>
     </div>`;
     DD.bindHud(root); DD.updateHud();
     const card = root.querySelector('#card'), deckEl = root.querySelector('#deck');
@@ -191,6 +189,7 @@ DD.screens.stage3 = {
           const base = c.real ? 30 : 72; const p = DD.clamp(Math.round(base + DD.rand(-22, 22)), 3, 97);
           root.querySelector('#needle').style.transform = `rotate(${(p - 50) * 1.6}deg)`;
           root.querySelector('#aitxt').textContent = `${p}% AI-likely (±20%). Detectors make mistakes.`;
+          finding('AI DETECTOR', `${p}% AI-likely (±20%). Detectors make mistakes.`, '#C9A6FF');
         }
       }
       if (k === 'rev' && !usedTool.rev && DD.spend(100, 'Reverse image search')) { usedTool.rev = true; finding('REVERSE IMAGE SEARCH', c.stock ? 'Same photo found in 3 other suppliers\' reports!' : c.real ? 'No copies found online' : 'No exact copies found', c.stock ? '#FF8ACB' : '#2EF2FF'); }
@@ -217,12 +216,12 @@ DD.screens.stage3 = {
       label: 'The card shows a supplier photo and its claim. Move the lens over the photo for clues. Drag the card left if fake or staged, right if real. Tools below cost budget.',
       foot: { x: root.offsetWidth / 2, y: deckEl.offsetTop + 12 },
       html: DD.phone ? (R, tag, box) => DD.phoneGame.guide3(R, tag, box, root) : (R, tag, box) => {
-        const ph = R('#photo'), tl = R('#tells') , cd = R('#card'), f = R('[data-ans="fake"]'), r = R('[data-ans="real"]'), ai = R('[data-tool="ai"]'), budEl = root.querySelector('#bud').closest('.glass'), bud = R(budEl), lk = R(budEl.nextElementSibling), tm = R('#hud-time-l');
+        const ph = R('#photo'), tl = R('#tells') , cd = R('#card'), f = R('[data-ans="fake"]'), r = R('[data-ans="real"]'), ai = R('[data-tool="ai"]'), rv = R('[data-tool="rev"]'), iv = R('[data-tool="int"]'), bud = { x: rv.x, y: rv.y, w: iv.x + iv.w - rv.x, h: rv.h }, lk = R('#s3look'), tm = R('#hud-time-l');
         return `${box(ph, '#2EF2FF')}${tag(ph.x + ph.w / 2, ph.y + ph.h / 2 - 16, (DD.phone ? 'TOUCH THE PHOTO' : 'MOVE THE LENS OVER THE PHOTO') + '<br><small>hidden clues light up</small>', '#2EF2FF')}
         ${tag(cd.x + cd.w / 2, ph.y + ph.h + 8, 'THE SUPPLIER\'S CLAIM + PROOF LINES', '#FFC23D')}
         ${tag(f.x + f.w / 2, f.y + f.h / 2 + 46, '◂ FAKE OR STAGED<br><small>drag the card here</small>', '#FF2E9A')}
         ${tag(r.x + r.w / 2, r.y + r.h / 2 + 46, 'REAL ▸<br><small>drag the card here</small>', '#7CFF6B')}
-        ${box(ai, '#FFC23D')}${tag(ai.x + ai.w / 2, ai.y - 30, 'AI DETECTOR · CAN BE WRONG', '#FFC23D')}
+        ${box(ai, '#C9A6FF')}${tag(ai.x + ai.w / 2, ai.y - 30, 'AI SCAN · CAN BE WRONG', '#C9A6FF')}
         ${box(bud, '#2EF2FF')}${tag(bud.x + bud.w / 2, bud.y - 30, 'CHECK THE SOURCE · COSTS BUDGET', '#2EF2FF')}
         ${box(lk, '#A15CFF')}${tag(lk.x + lk.w / 2, lk.y - 30, 'WHAT FAKES LOOK LIKE', '#C9A0FF')}
         ${tag(tm.x - 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}`;
