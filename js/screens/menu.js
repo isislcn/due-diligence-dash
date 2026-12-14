@@ -55,7 +55,7 @@ DD.screens.menu = {
           <div class="glass" style="margin-top:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;border-color:${p.c1}AA;box-shadow:0 0 18px ${p.c1}44">
             ${DD.hexIcon(p, 52, 45)}
             <div style="display:flex;flex-direction:column;gap:3px"><span class="orb" style="font-size:11px;font-weight:700;color:${p.c1}">${p.name} · ${p.theme} · ${p.region}</span>
-            <span style="font-size:16px;line-height:1.2;color:#D6DEFF">Risks: ${p.risks} · Rules in play: ${p.rules}</span></div>
+            <span style="font-size:16px;line-height:1.2;color:#D6DEFF">Risks: ${p.risks}<br>Rules in play: ${p.rules}</span></div>
           </div>
         </div>
       </div>
