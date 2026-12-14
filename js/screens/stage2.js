@@ -4,7 +4,7 @@ DD.screens.stage2 = {
   async mount(root) {
     this.stop = null;
     const pack = DD.pack(); const S = pack.s2; const C = '#2EF2FF';
-    const DUR = 40;
+    const DUR = 32;
     const calm = DD.settings.motion || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const ICON = {
       gps: DD.ICON.pin, seal: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0',
@@ -73,7 +73,13 @@ DD.screens.stage2 = {
     bud();
     const props = DD.landProps(pl, pack, S.sea, root.querySelector('#route'), S.lane, S.landIcon, DD.GROUNDS[pack.id]);
     const hint = DD.hint(pl, pl, 'SWIPE ✂ TAMPERED DATA', '#FF8ACB'); this.hintObj = hint;
-    const chips = []; let t = 0, spawnT = 0, done = false, deck = [], seq = 0, highlight = 0, prog = 0;
+    const chips = []; let t = 0, spawnT = 0, done = false, deck = [], seq = 0, highlight = 0, prog = 0, pingT = 0;
+    // a re-pinged sensor reads normal again: cyan chip, new value
+    const online = (c) => {
+      c.r = { k: c.r.k === 'none' ? 'id' : c.r.k, t: c.r.t, v: 'BACK ONLINE · NORMAL', bad: false };
+      const v = c.el.querySelector('.orb + .orb, span span:last-child'); if (v) v.textContent = 'BACK ONLINE · NORMAL';
+      c.el.classList.add('pinged');
+    };
     const speed = () => 0.62 + 0.43 * prog; // about 4.2 s in the air at the start, 2.5 s at the end
     // phones: the play area is wider than the laptop's, so chips use all of it (the swipe trail canvas matches)
     const W = DD.phone ? Math.max(912, pl.clientWidth - 90) : 912, H = pl.clientHeight || 420;
@@ -100,6 +106,7 @@ DD.screens.stage2 = {
       const x = DD.rand(30, W - w - 30), vx = (W / 2 - x) * DD.rand(0.05, 0.12) * s / slow, vy = -DD.rand(360, 425) * s * lift / slow;
       const ch = { r, el, x, y: H + 10, vx, vy, g: 260 * s * s * lift / (slow * slow), w, h, rot: DD.rand(-8, 8), vr: DD.rand(-20, 20) * s, dead: false, n };
       chips.push(ch);
+      if (pingT > 0 && r.bad === null) online(ch);
       if (DD.settings.reader) DD.announce(`${r.t}: ${r.v}`);
     };
     const kill = (ch, sliced) => {
@@ -153,13 +160,19 @@ DD.screens.stage2 = {
     const tool = (k) => {
       if (done) return;
       if (k === 'ping' && DD.spend(150, 'Re-ping sensors')) {
-        chips.filter((c) => !c.dead && c.r.bad === null).forEach((c) => {
-          c.r = { k: c.r.k === 'none' ? 'id' : c.r.k, t: c.r.t, v: 'BACK ONLINE · NORMAL', bad: false };
-          c.el.querySelector('.orb + .orb, span span:last-child').textContent = 'BACK ONLINE · NORMAL';
-        });
-        DD.toast('Sensors re-pinged: offline readings came back normal', '#2EF2FF');
+        // offline chips on screen, and any that appear in the next 5 s, come back online in cyan
+        const back = chips.filter((c) => !c.dead && c.r.bad === null);
+        back.forEach(online);
+        pingT = 5;
+        const ring = document.createElement('div'); ring.className = 'p2pulse'; ring.setAttribute('aria-hidden', 'true'); pl.appendChild(ring); setTimeout(() => ring.remove(), 1200);
+        DD.pop(pl, pl.clientWidth / 2, 90, back.length ? `${back.length} SENSOR${back.length > 1 ? 'S' : ''} BACK ONLINE` : 'SENSORS RE-PINGED · 5 S', '#2EF2FF');
+        DD.toast('Sensors re-pinged: offline readings come back normal for 5 seconds', '#2EF2FF');
       }
-      if (k === 'open' && DD.spend(800, 'Open container')) { highlight = 4; DD.toast('Container opened: tampered readings highlighted', '#FFC23D'); }
+      if (k === 'open' && DD.spend(800, 'Open container')) {
+        highlight = 5; pl.classList.add('p2open'); setTimeout(() => pl.classList.remove('p2open'), 5000);
+        DD.pop(pl, pl.clientWidth / 2, 90, 'CONTAINER OPEN · TAMPERED READINGS FLAGGED', '#FFC23D');
+        DD.toast('Container opened: tampered readings are flagged for 5 seconds', '#FFC23D');
+      }
       bud();
     };
     DD.$$('[data-tool]', root).forEach((b) => b.onclick = () => tool(b.dataset.tool));
@@ -204,12 +217,12 @@ DD.screens.stage2 = {
       if (spawnT <= 0 && (practice ? spawned < 40 : t < T - 2)) { mkChip(); spawned++; spawnT = rate; }
       if (!calm) props.update(t);
       if (ship) ship.style.transform = `translateX(${Math.min(1, t / T) * 90 - 40}px)`;
-      highlight = Math.max(0, highlight - dt);
+      highlight = Math.max(0, highlight - dt); pingT = Math.max(0, pingT - dt);
       for (const ch of chips) {
         if (ch.dead) continue;
         ch.vy += ch.g * dt; ch.x += ch.vx * dt; ch.y += ch.vy * dt; ch.rot += ch.vr * dt;
         ch.el.style.transform = `translate(${ch.x}px,${ch.y}px) rotate(${ch.rot}deg)`;
-        ch.el.style.outline = highlight > 0 && ch.r.bad === true ? '2px solid #FFC23D' : 'none';
+        ch.el.classList.toggle('flag', highlight > 0 && ch.r.bad === true);
         if (ch.y > H + 30 && ch.vy > 0) {
           if (ch.r.bad === true) { DD.addTrust(-3); DD.run.combo = 0; setCombo(); DD.stat('s2', false); DD.pop(pl, ch.x + ch.w / 2, H - 30, 'MISSED TAMPERING', '#FF2E9A'); DD.audio.sfx('bad'); }
           kill(ch, false);

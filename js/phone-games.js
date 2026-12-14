@@ -39,7 +39,7 @@
         ${rb('p1sharp', DD.ICON.lens, '#C49BFF', 'SHARPER', '−$500', 'Sharper image, 50 centimetre detail')}
         ${rb('p1field', DD.ICON.pin, '#FFC23D', 'AUDITOR', '−$2,000', 'Field auditor, circles any change')}
       </div>
-      <button class="p1pass" id="p1pass" aria-label="No change: pass this plot">${DD.icon(ICO.check, '#7CFF6B', 40, 3)}<span class="orb">NO CHANGE</span></button>`;
+      <button class="p1pass" id="p1pass" aria-label="No change: pass this plot">${DD.icon(ICO.check, '#7CFF6B', 34, 3)}<span class="orb">NO CHANGE</span></button>`;
     root.appendChild(rail);
     let ndvi = false;
     rail.querySelector('#p1view').onclick = () => { ndvi = !ndvi; press(root, `[data-view="${ndvi ? 'ndvi' : 'true'}"]`); rail.querySelector('#p1view').classList.toggle('on', ndvi); };
@@ -87,8 +87,9 @@
 
   /* ---------- Stage 3 · audit: full-height photo, ✕ and ✓, and a MORE sheet ---------- */
   G.s3 = (root) => {
-    const k = (DD.H - 44) / 200;
-    root.style.setProperty('--pk', k.toFixed(3));
+    // the top of each photo is sky or ceiling (signs and clues sit lower), so it is cropped to give the claim bar room
+    const crop = 36, k = Math.min((DD.W - 380) / 316, (DD.H - 44 - 92) / (200 - crop));
+    root.style.setProperty('--pk', k.toFixed(3)); root.style.setProperty('--crop', crop);
     const fake = root.querySelector('[data-ans="fake"]'), real = root.querySelector('[data-ans="real"]');
     fake.innerHTML = `<span class="p3ans" style="--c:#FF2E9A">${DD.icon('M6 6l12 12M18 6L6 18', '#FF5AB4', 44, 3.2)}</span><span class="orb p3ans-l">FAKE</span>`;
     real.innerHTML = `<span class="p3ans" style="--c:#7CFF6B">${DD.icon(ICO.check, '#7CFF6B', 44, 3.2)}</span><span class="orb p3ans-l">REAL</span>`;
@@ -145,7 +146,7 @@
     const bar = el('div', 'p4bar', '<div class="p4sealslot"></div>');
     const more = desk.querySelector('[data-more]'), tk = root.querySelector('#tok');
     if (more) { more.classList.add('p4more'); bar.appendChild(more); }
-    if (tk && tk.parentElement) { const g = tk.parentElement, l = g.querySelector('.lbl'); g.classList.add('p4toks'); if (l) l.textContent = 'TOKENS FROM STAGES 1–3'; bar.appendChild(g); }
+    if (tk && tk.parentElement) { const g = tk.parentElement, l = g.querySelector('.lbl'); g.classList.add('p4toks'); if (l) l.textContent = 'VERIFICATION TOKENS · TAP TO USE'; bar.appendChild(g); }
     dos.parentElement.appendChild(bar);
     // wildcard bar becomes a LIVE ticker
     const wild = root.querySelector('#wild'), wt = root.querySelector('#wtxt');
@@ -244,7 +245,7 @@
       ${at(d[2], 'PROVES A CLAIM<br><small>without showing private data</small>', '#FFC23D')}
       ${at(d[3], 'TRACKING<br><small>hours dark = hidden stops?</small>', '#2EF2D0')}
       ${box({ x: rl.x, y: rl.y, w: rl.w, h: dt.y + dt.h - rl.y }, '#7CFF6B', 6)}${tag(rl.x - 12, rl.y + 30, 'HOLD TO STAMP', '#7CFF6B', 'lt')}
-      ${box(tk, '#A15CFF')}${tag(tk.x + tk.w / 2, tk.y - 30, 'TOKENS FROM STAGES 1–3', '#C9A0FF')}
+      ${box(tk, '#A15CFF')}${tag(tk.x + tk.w / 2, tk.y - 30, 'VERIFICATION TOKENS FROM STAGES 1–3', '#C9A0FF')}
       ${box(wl, '#FFC23D', 2)}${tag(wl.x + wl.w * 0.62, wl.y + 1, 'NEWS · NEW RULES · A REPORTER QUESTIONS YOU AT THE END', '#FFC23D')}`;
   };
 })();

@@ -203,8 +203,8 @@ body.pgame .scr-stage1 #lb{top:auto!important;bottom:10px}
 .p1tip>.muted{margin-top:4px!important;font-size:12px!important}
 .p1tip .lbl,.p1tip .orb{font-size:11px}
 .p1tools{display:grid;grid-template-columns:1fr 1fr;gap:8px 30px}
-.p1pass{width:104px;height:104px;flex:none;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle,rgba(124,255,107,.28),rgba(13,10,48,.9) 70%);border:3px solid #7CFF6B;box-shadow:0 0 22px rgba(124,255,107,.5);color:#7CFF6B}
-.p1pass span{font-size:11px;font-weight:700;letter-spacing:1px}
+.p1pass{width:230px;max-width:100%;height:64px;flex:none;border-radius:18px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle,rgba(124,255,107,.28),rgba(13,10,48,.9) 70%);border:3px solid #7CFF6B;box-shadow:0 0 22px rgba(124,255,107,.5);color:#7CFF6B}
+.p1pass span{font-size:15px;font-weight:700;letter-spacing:1px}
 .p1pass:active{transform:scale(.94)}
 
 /* stage 2 · transit */
@@ -232,7 +232,8 @@ body.pgame .scr-stage3 .s3bar{display:none!important}
 body.pgame .scr-stage3>div[style*="display:flex;gap:16px;flex-grow:1"]{position:absolute;left:0;right:0;top:40px;bottom:4px}
 body.pgame .scr-stage3 #deck>.glass{display:none}
 body.pgame .scr-stage3 #card{padding:0!important;width:auto!important;gap:0!important;border-radius:6px;overflow:hidden}
-body.pgame .scr-stage3 #photo{transform:scale(var(--pk));transform-origin:0 0;margin:0 calc(316px*(var(--pk) - 1)) calc(200px*(var(--pk) - 1)) 0}
+body.pgame .scr-stage3 #photo{transform:scale(var(--pk));transform-origin:0 0;margin:calc(-1px*var(--crop)*var(--pk)) calc(316px*(var(--pk) - 1)) calc(200px*(var(--pk) - 1)) 0}
+body.pgame .scr-stage3 #photo>span.orb:first-of-type{top:calc(1px*var(--crop) + 6px)!important}
 body.pgame .scr-stage3 [data-ans]{position:absolute;top:50%;width:150px!important;transform:translateY(-62%);background:none!important;border:0!important;z-index:4;gap:6px!important}
 .p3ans{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid var(--c);background:radial-gradient(circle,color-mix(in srgb,var(--c) 25%,transparent),rgba(13,10,48,.9) 70%);box-shadow:0 0 22px color-mix(in srgb,var(--c) 55%,transparent)}
 [data-ans]:active .p3ans{transform:scale(.93)}
@@ -240,16 +241,19 @@ body.pgame .scr-stage3 [data-ans]{position:absolute;top:50%;width:150px!importan
 .p3tools{position:absolute;bottom:14px;z-index:4;display:flex;gap:14px}
 .p3tools.right{transform:translateX(50%)}
 .p3tools.left{transform:translateX(-50%)}
-.p3bar{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;align-items:flex-end;gap:10px;padding:34px 12px 10px;background:linear-gradient(180deg,transparent,rgba(13,10,48,.92) 55%)}
-.p3claim{flex:1;min-width:0;font-size:18px;font-weight:600;line-height:1.15;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.p3more{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;border:2px solid #2EF2FF;background:rgba(13,10,48,.85);color:#2EF2FF;font-size:11px;font-weight:700;letter-spacing:1px}
-.p3sheet{position:absolute;left:0;right:0;bottom:0;max-height:64%;z-index:6;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:14px 16px 12px;box-sizing:border-box;background:rgba(16,12,52,.95);border-top:2px solid #2EF2FF;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.5);animation:findin .2s}
+.p3bar{position:relative;z-index:3;height:92px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px 14px;background:rgba(13,10,48,.96);border-top:1px solid rgba(255,194,61,.5)}
+.p3claim{flex:1;min-width:0;font-size:22px;font-weight:600;line-height:1.15;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.p3more{flex:none;display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:14px;border:2px solid #2EF2FF;background:rgba(13,10,48,.85);color:#2EF2FF;font-size:14px;font-weight:700;letter-spacing:1px}
+.p3sheet{position:absolute;left:0;right:0;bottom:0;max-height:100%;z-index:6;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:14px 16px 12px;box-sizing:border-box;background:rgba(16,12,52,.95);border-top:2px solid #2EF2FF;border-radius:16px 16px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.5);animation:findin .2s}
 .p3sheet[hidden]{display:none}
-.p3x{position:absolute;right:8px;top:6px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(13,10,48,.9);color:#fff;font-size:16px}
-.p3lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#2EF2FF}
-.p3txt{font-size:18px;line-height:1.2;padding-right:40px}
-.p3sheet .orb[style*="font-size:8.5px"]{font-size:11px!important;gap:5px!important}
-.p3sheet .finding{font-size:16px}
+.p3x{position:absolute;right:10px;top:8px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(13,10,48,.9);color:#fff;font-size:16px}
+.p3lbl{font-size:13px;font-weight:700;letter-spacing:1.5px;color:#2EF2FF}
+.p3txt{font-size:23px;line-height:1.2;padding-right:40px}
+.p3sheet .orb[style*="font-size:8.5px"]{font-size:15px!important;gap:7px!important}
+.p3sheet>*{flex-shrink:0}
+.p3sheet .finding{font-size:20px;padding:7px 11px}
+.p3sheet .finding b{font-size:19px;line-height:1.2}
+.p3sheet .finding .orb{font-size:12px}
 
 /* stage 4 · border */
 body.pgame #screen.scr-stage4{isolation:isolate;padding-bottom:40px}
@@ -282,25 +286,25 @@ body.pgame .scr-stage4 #wild>.orb:first-child{gap:6px;font-size:11px!important;b
 #app.reduce-motion .p4tick #wtxt{padding-left:14px!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.p4tick #wtxt{padding-left:14px!important;animation:none}.p2veh{opacity:1;animation:none}.p4port i{animation:none}}
 body.pgame .scr-stage4>.glass:last-child{display:none!important}
-body.pgame .scr-stage4 #dos{position:absolute!important;left:0;top:0;bottom:92px;right:272px;display:flex!important;flex-direction:column;gap:8px!important;padding:0!important;overflow:visible}
+body.pgame .scr-stage4 #dos{position:absolute!important;left:0;top:0;bottom:118px;right:272px;display:flex!important;flex-direction:column;gap:8px!important;padding:0!important;overflow:visible}
 body.pgame .scr-stage4 #deskc{left:auto!important;right:0;transform:none!important;width:260px!important;gap:10px!important}
 .p4grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
-.p4doc{position:relative;min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 14px;border:2px solid var(--c);border-radius:4px;overflow:hidden;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,#120E44) 0 12px,color-mix(in srgb,var(--c) 5%,#0D0A30) 12px 16px);box-shadow:0 0 14px color-mix(in srgb,var(--c) 30%,transparent)}
+.p4doc{position:relative;min-width:0;display:flex;flex-direction:column;gap:3px;padding:8px 14px;border:2px solid var(--c);border-radius:4px;overflow:hidden;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,#120E44) 0 12px,color-mix(in srgb,var(--c) 5%,#0D0A30) 12px 16px);box-shadow:0 0 14px color-mix(in srgb,var(--c) 30%,transparent)}
 .p4doc .cc{position:absolute;width:9px;height:9px;background:var(--c)}
 .p4doc .tl{left:0;top:0}.p4doc .tr{right:0;top:0}.p4doc .bl{left:0;bottom:0}.p4doc .br{right:0;bottom:0}
 .p4doc-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:1.5px;color:var(--c)}
 .p4ic{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c);color:#0D0A30;font-size:12px;font-weight:900}
-.p4line{font-size:25px;font-weight:700;line-height:1.1;color:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.p4small{font-size:17px;line-height:1.15;color:#C9D4FF;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.p4line{font-size:27px;font-weight:700;line-height:1.1;color:#fff;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.p4small{font-size:18px;line-height:1.15;color:#C9D4FF;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .p4doc [id^="v-"]{font-size:15px}
-.p4seal{flex:none;display:flex;align-items:center;gap:10px;padding:5px 14px 5px 8px;border-radius:22px;border:2px solid currentColor;background:rgba(13,10,48,.85);color:#FFC23D;transition:color .3s}
+.p4seal{flex:none;height:100px;box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:5px 16px 5px 12px;border-radius:16px;border:2px solid currentColor;background:rgba(13,10,48,.85);color:#FFC23D;transition:color .3s}
 .p4seal[data-st=ok]{color:#7CFF6B}
 .p4seal[data-st=cut]{color:#FF2E9A}
 .p4seal .shackle{transform-origin:25px 17px;transition:transform .4s}
 .p4seal[data-st=cut] .shackle{transform:translate(4px,-5px) rotate(28deg)}
 .p4seal span{display:flex;flex-direction:column;line-height:1.1}
-.p4seal b{font-size:13px;letter-spacing:1.5px}
-.p4seal small{font-size:12px;color:#C9D4FF}
+.p4seal b{font-size:15px;letter-spacing:1.5px}
+.p4seal small{font-size:13px;max-width:110px;color:#C9D4FF}
 body.pgame .scr-stage4 #morebox{position:absolute;left:0;right:0;bottom:0;z-index:5}
 body.pgame .scr-stage4 #morebox>*{max-width:none!important;background:rgba(20,14,50,.96)}
 .p4hook{position:absolute;left:50%;top:-240px;width:4px;height:240px;margin-left:-2px;background:linear-gradient(180deg,rgba(255,194,61,.2),#FFC23D)}
@@ -308,15 +312,15 @@ body.pgame .scr-stage4 #morebox>*{max-width:none!important;background:rgba(20,14
 body.pgame .decbtn{position:relative;overflow:hidden;border-radius:18px!important;justify-content:center!important;min-height:108px;font-size:25px!important}
 body.pgame .decbtn[data-dec=conditional]{min-height:70px;font-size:15px!important}
 body.pgame .decbtn svg{position:absolute;right:-8px;top:50%;width:96px;height:96px;transform:translateY(-50%);opacity:.25;pointer-events:none}
-.p4bar{position:absolute;left:0;right:272px;bottom:0;height:82px;display:flex;align-items:center;gap:12px}
+.p4bar{position:absolute;left:0;right:272px;bottom:0;height:108px;display:flex;align-items:center;gap:12px}
 .p4sealslot{flex:none}
-.p4bar .p4more{flex:none;height:74px;font-size:14px!important;display:flex!important;flex-direction:column;justify-content:center!important;align-items:center;gap:4px;padding:0 16px!important;border-radius:16px;font-size:12px!important}
+.p4bar .p4more{flex:none;height:100px;font-size:14px!important;display:flex!important;flex-direction:column;justify-content:center!important;align-items:center;gap:4px;padding:0 16px!important;border-radius:16px;font-size:12px!important}
 .p4bar .p4more .kbd{display:none}
-.p4bar .p4toks{flex:1;min-width:0;height:74px;box-sizing:border-box;flex-direction:row!important;align-items:center;gap:10px!important;padding:4px 12px!important;border-radius:16px}
-.p4bar .p4toks>.lbl{flex:none;width:86px;font-size:9px!important;line-height:1.3}
+.p4bar .p4toks{flex:1;min-width:0;height:100px;box-sizing:border-box;flex-direction:row!important;align-items:center;gap:10px!important;padding:4px 12px!important;border-radius:16px}
+.p4bar .p4toks>.lbl{flex:none;width:96px;font-size:11px!important;line-height:1.35}
 .p4bar #tok{flex:1;gap:8px!important}
 .p4bar #tok svg{width:60px;height:52px}
-.p4bar #tok span{font-size:10px!important}
+.p4bar #tok span{font-size:13px!important;font-weight:700}
 .p4q{width:min(700px,90vw);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:14px 20px;border-radius:18px;background:rgba(22,12,54,.9);border:2px solid #FF2E9A;box-shadow:0 0 30px rgba(255,46,154,.45);backdrop-filter:blur(4px);margin:auto 0}
 .p4q-bar{width:100%;overflow:hidden}
 .p4q-h{display:flex;align-items:center;gap:12px}
@@ -341,3 +345,4 @@ body.pgame .pround-l b{font-size:12px}
 .p1rail .pround-l{font-size:12px}
 .p1rail .pround-l b{font-size:13px}
 body.pgame .scr-stage4 #holdhint{font-size:14px!important;padding:7px 16px!important;border-radius:16px!important}
+.p4seal svg{width:40px;height:46px}
