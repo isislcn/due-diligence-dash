@@ -136,9 +136,12 @@
   };
 
   /* ---------- HUD: a pill top-left, pause top-right ---------- */
+  // "plantation → port · refinery" → "Plantation → Port · Refinery"; tags such as <span id="sn"> are left alone,
+  // and only longer parts after a hyphen are capitalised ("Co-op", "San-Pédro")
+  const titleCase = (html) => String(html || '').split(/(<[^>]*>)/).map((t) => t[0] === '<' ? t : t.split(' ').map((w) => w.split('-').map((x, i) => (i === 0 || x.length > 2) ? x.charAt(0).toUpperCase() + x.slice(1) : x).join('-')).join(' ')).join('');
   DD.hudHTML = (o) => `<div class="phud" style="--c:${o.color}">
       <span class="phud-n orb">${o.num}</span>
-      <span class="phud-sub">${o.sub || ''}</span>
+      <span class="phud-sub">${titleCase(o.sub)}</span>
       <span class="phud-t"><span class="orb" id="hud-time-l">—</span><span class="phud-bar"><span id="hud-time" style="width:100%"></span></span></span>
       <span class="orb phud-s" id="hud-score">0</span>
       <span class="orb phud-b" id="hud-budget"></span>
