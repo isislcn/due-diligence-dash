@@ -151,7 +151,8 @@ DD.screens.stage3 = {
         return;
       }
       const stamp = document.createElement('div'); stamp.setAttribute('aria-hidden', 'true');
-      stamp.style.cssText = 'position:absolute;left:50%;top:36%;z-index:4;pointer-events:none';
+      // phones: top-right corner of the photo, clear of the result banner in the middle
+      stamp.style.cssText = `position:absolute;left:${DD.phone ? 76 : 50}%;top:${DD.phone ? 18 : 36}%;z-index:4;pointer-events:none`;
       stamp.innerHTML = `<div style="padding:6px 16px;border:3px solid #7CFF6B;outline:1px solid #7CFF6B;outline-offset:3px;border-radius:6px;background:rgba(8,36,18,.6);white-space:nowrap">${DD.neon('VERIFIED ✓', '#7CFF6B', '#fff', 30)}</div>`;
       card.appendChild(stamp);
       stamp.animate([{ transform: 'translate(-50%,-50%) rotate(-10deg) scale(2.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) rotate(-10deg) scale(1)', opacity: 1 }], { duration: 180, easing: 'cubic-bezier(.5,0,.6,1.5)', fill: 'forwards' });
