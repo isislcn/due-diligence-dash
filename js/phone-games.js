@@ -25,11 +25,13 @@
 
   /* ---------- Stage 1 · map: scaled up to full height, round tools and a big ✓ on the right ---------- */
   G.s1 = (root) => {
-    const map = root.querySelector('#map'), k = DD.H / 420, mw = Math.round(600 * k);
+    // the map fills the height, unless that leaves less than 360 px for the rail (16:9 phones): then it shrinks and centres
+    const map = root.querySelector('#map'), k = Math.min(DD.H / 420, (DD.W - 360) / 600), mw = Math.round(600 * k);
     // map and button rail sit together in the middle of wide screens, with no gap between them
-    const rw = Math.min(420, Math.max(330, DD.W - mw)), off = Math.max(0, Math.round((DD.W - mw - rw) / 2));
+    const rw = Math.min(420, Math.max(360, DD.W - mw)), off = Math.max(0, Math.round((DD.W - mw - rw) / 2));
     map.style.transform = `scale(${k})`;
     map.style.left = off + 'px';
+    map.style.top = Math.max(0, Math.round((DD.H - 420 * k) / 2)) + 'px';
     const rail = el('div', 'p1rail');
     rail.style.left = (off + mw) + 'px'; rail.style.width = rw + 'px';
     rail.innerHTML = `<div class="p1tip" id="p1tip"></div>
@@ -123,6 +125,8 @@
     // the top of each photo is sky or ceiling (signs and clues sit lower), so it is cropped to give the claim bar room
     const crop = 36, k = Math.min((DD.W - 430) / 316, (DD.H - 44 - 92) / (200 - crop));
     root.style.setProperty('--pk', k.toFixed(3)); root.style.setProperty('--crop', crop);
+    // the card is exactly as wide as the scaled photo
+    root.querySelector('#card').style.setProperty('width', Math.floor(316 * k) + 'px', 'important');
     const fake = root.querySelector('[data-ans="fake"]'), real = root.querySelector('[data-ans="real"]');
     fake.innerHTML = `<span class="p3ans" style="--c:#FF2E9A">${DD.icon('M6 6l12 12M18 6L6 18', '#FF5AB4', 44, 3.2)}</span><span class="orb p3ans-l">FAKE</span>`;
     real.innerHTML = `<span class="p3ans" style="--c:#7CFF6B">${DD.icon(ICO.check, '#7CFF6B', 44, 3.2)}</span><span class="orb p3ans-l">REAL</span>`;

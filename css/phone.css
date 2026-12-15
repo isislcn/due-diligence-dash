@@ -195,14 +195,14 @@ body.pgame .ovl [data-t]{padding:4px 8px!important}
 body.pgame .scr-stage1 #map{position:absolute!important;top:0;transform-origin:0 0;border:0!important;box-shadow:none!important;z-index:1}
 body.pgame .scr-stage1 #map+div,body.pgame .scr-stage1 #map [role=group],body.pgame .scr-stage1 #map>span.orb[style*="bottom:10px"]:not(#plotlbl){display:none!important}
 body.pgame .scr-stage1 #lb{top:auto!important;bottom:10px}
-.p1rail{position:absolute;top:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px 12px 8px;box-sizing:border-box;background:linear-gradient(90deg,rgba(13,10,48,.7),rgba(13,10,48,.94) 30%);border-left:1px solid rgba(46,242,255,.35)}
+.p1rail{position:absolute;top:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:40px 8px 8px 10px;box-sizing:border-box;background:linear-gradient(90deg,rgba(13,10,48,.7),rgba(13,10,48,.94) 30%);border-left:1px solid rgba(46,242,255,.35)}
 .p1tip{width:100%;font-size:19px;line-height:1.2;color:#E6F6FF;text-align:center}
 .p1tip:empty{display:none}
 .p1tip>span{display:block}
 .p1tip>.lbl{display:flex!important;justify-content:center}
 .p1tip>.muted{margin-top:4px!important;font-size:16px!important}
 .p1tip .lbl,.p1tip .orb{font-size:15px}
-.p1tools{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px;width:100%}
+.p1tools{display:grid;grid-template-columns:1fr 1fr;gap:12px 6px;width:100%}
 .p1pass{margin-top:14px;width:100%;height:66px;flex:none;border-radius:18px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:2px;background:radial-gradient(circle,rgba(124,255,107,.28),rgba(13,10,48,.9) 70%);border:3px solid #7CFF6B;box-shadow:0 0 22px rgba(124,255,107,.5);color:#7CFF6B}
 .p1pass span{font-size:21px;font-weight:700;letter-spacing:1px}
 .p1pass:active{transform:scale(.94)}
@@ -314,9 +314,9 @@ body.pgame .decbtn[data-dec=conditional]{min-height:70px;font-size:15px!importan
 body.pgame .decbtn svg{position:absolute;right:-8px;top:50%;width:110px;height:110px;transform:translateY(-50%);opacity:.25;pointer-events:none}
 .p4bar{position:absolute;left:0;right:312px;bottom:0;height:110px;display:flex;align-items:center;gap:10px}
 .p4sealslot{flex:none}
-.p4bar .p4more{flex:none;height:100px;font-size:14px!important;display:flex!important;flex-direction:column;justify-content:center!important;align-items:center;gap:4px;padding:0 14px!important;border-radius:16px;font-size:15px!important;flex:none!important;width:136px;padding:0 8px!important;white-space:normal!important;text-align:center;line-height:1.2}
+.p4bar .p4more{flex:none;height:100px;font-size:14px!important;display:flex!important;flex-direction:column;justify-content:center!important;align-items:center;gap:4px;padding:0 14px!important;border-radius:16px;font-size:17px!important;flex:1!important;min-width:0;padding:0 8px!important;white-space:normal!important;text-align:center;line-height:1.2}
 .p4bar .p4more .kbd{display:none}
-.p4bar .p4toks{flex:1;min-width:0;height:104px;box-sizing:border-box;flex-direction:row!important;align-items:center;gap:6px!important;padding:2px 8px 2px 12px!important;border-radius:16px}
+.p4bar .p4toks{flex:none;width:max(320px,calc((100% - 311px)*.667));height:104px;box-sizing:border-box;flex-direction:row!important;align-items:center;gap:6px!important;padding:2px 8px 2px 12px!important;border-radius:16px}
 .p4bar .p4toks>.lbl{flex:none;width:104px;font-size:13px!important;letter-spacing:0!important;line-height:1.3;text-align:left}
 .p4bar #tok{flex:1;min-width:0}
 .p4bar #tok{gap:2px!important}
@@ -351,10 +351,10 @@ body.pgame .scr-stage4 #holdhint{font-size:14px!important;padding:7px 16px!impor
 /* round tools with the name and cost beside the button (phones) */
 .pround.side{flex-direction:row;gap:10px;justify-content:flex-start}
 .pround.side .pround-l{text-align:left;white-space:nowrap;letter-spacing:.5px}
-.p1rail .pround.side .pround-i{width:70px;height:70px;flex:none}
-.p1rail .pround.side .pround-i svg{width:36px;height:36px}
-.p1rail .pround.side .pround-l{font-size:14px;line-height:1.15;letter-spacing:0}
-.p1rail .pround.side .pround-l b{font-size:14px;margin-top:2px}
+.p1rail .pround.side .pround-i{width:64px;height:64px;flex:none}
+.p1rail .pround.side .pround-i svg{width:34px;height:34px}
+.p1rail .pround.side .pround-l{font-size:17px;line-height:1.15;letter-spacing:0}
+.p1rail .pround.side .pround-l b{font-size:17px;margin-top:2px}
 .p1rail .pround.side{gap:8px}
 #p2tools .pround.side .pround-i{width:74px;height:74px;flex:none}
 #p2tools .pround.side .pround-l{font-size:18px;line-height:1.2}
