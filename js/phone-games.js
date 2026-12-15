@@ -85,6 +85,39 @@
     tools.addEventListener('pointerdown', (e) => e.stopPropagation());
   };
 
+  // first seconds of stage 2: a finger slices a tampered chip in two, to show the move
+  G.s2demo = (pl) => {
+    const d = el('div', 'p2demo');
+    d.setAttribute('aria-hidden', 'true');
+    d.style.left = Math.round(pl.clientWidth / 2 - 60) + 'px'; d.style.top = Math.round(pl.clientHeight * 0.44) + 'px';
+    const chip = '<span class="orb p2dk">SEAL SENSOR</span><span class="orb p2dv">OPENED · 03:12</span>';
+    d.innerHTML = `<div class="p2dchip a">${chip}</div><div class="p2dchip b">${chip}</div>
+      <svg class="p2dcut" width="340" height="150" viewBox="0 0 340 150"><path d="M10 122L330 28" stroke="#FFD0EA" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="filter:drop-shadow(0 0 8px #FF2E9A)"/></svg>
+      <i class="p2dfinger"></i><span class="orb p2dtag">SWIPE ✂ TAMPERED READINGS</span>`;
+    pl.appendChild(d);
+    const q = (s) => d.querySelector(s);
+    if (calm() || !d.animate) { q('.b').remove(); setTimeout(() => d.remove(), 2600); return; }
+    const A = (e, k, o) => e.animate(k, Object.assign({ fill: 'both', easing: 'ease-out' }, o));
+    A(d, [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.88 }, { opacity: 0 }], { duration: 2600, easing: 'linear' });
+    A(q('.p2dfinger'), [{ transform: 'translate(10px,122px)', opacity: 0 }, { transform: 'translate(10px,122px)', opacity: 1, offset: 0.22 }, { transform: 'translate(330px,28px)', opacity: 1, offset: 0.78 }, { transform: 'translate(330px,28px)', opacity: 0 }], { duration: 1300, delay: 150, easing: 'linear' });
+    A(q('.p2dcut path'), [{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1 }], { duration: 700, delay: 450, easing: 'cubic-bezier(.5,0,.6,1)' });
+    A(q('.p2dcut'), [{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 1200 });
+    A(q('.a'), [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(-46px,-34px) rotate(-12deg)', opacity: 0 }], { duration: 800, delay: 1150 });
+    A(q('.b'), [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(46px,34px) rotate(12deg)', opacity: 0 }], { duration: 800, delay: 1150 });
+    setTimeout(() => { if (d.isConnected) DD.audio.sfx('slice'); }, 1150);
+    setTimeout(() => d.remove(), 2700);
+  };
+
+  // decision banner: slanted, rounded, wraps between words only (stages 3 and 4)
+  G.verdict = (host, target, text, col, size, ms, fx, fy) => {
+    const hr = host.getBoundingClientRect(), tr = target.getBoundingClientRect(), z = hr.width / host.offsetWidth || 1;
+    const e = el('div', 'pop pverdict');
+    e.style.left = Math.round((tr.left - hr.left + tr.width * fx) / z) + 'px'; e.style.top = Math.round((tr.top - hr.top + tr.height * fy) / z) + 'px';
+    e.style.animationDuration = ms + 'ms'; e.style.borderColor = col; e.style.boxShadow = `0 0 26px ${col}`;
+    e.innerHTML = String(text).split(' ').map((w) => DD.neon(w, col, '#fff', size)).join('');
+    host.appendChild(e); setTimeout(() => e.remove(), ms + 100);
+  };
+
   /* ---------- Stage 3 · audit: full-height photo, ✕ and ✓, and a MORE sheet ---------- */
   G.s3 = (root) => {
     // the top of each photo is sky or ceiling (signs and clues sit lower), so it is cropped to give the claim bar room

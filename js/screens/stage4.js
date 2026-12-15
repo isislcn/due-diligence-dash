@@ -122,14 +122,8 @@ DD.screens.stage4 = {
     const verdict = (text, col, size) => {
       const host = dos.parentElement;
       if (!DD.phone) { DD.pop(host, host.clientWidth / 2, 26, text, col, size || 26, 2600); return; }
-      const hr = host.getBoundingClientRect(), dr = dos.getBoundingClientRect(), z = hr.width / host.offsetWidth || 1;
-      // slanted, over the left-hand containers, so the stamp in the middle stays visible; wraps between words only
-      const e = document.createElement('div'), sz = Math.min(38, Math.max(28, (size || 26) + 2));
-      e.className = 'pop pverdict';
-      e.style.left = Math.round((dr.left - hr.left) / z + 200) + 'px'; e.style.top = Math.round((dr.top - hr.top) / z + 34) + 'px';
-      e.style.animationDuration = '3200ms'; e.style.borderColor = col; e.style.boxShadow = `0 0 26px ${col}`;
-      e.innerHTML = String(text).split(' ').map((w) => DD.neon(w, col, '#fff', sz)).join('');
-      host.appendChild(e); setTimeout(() => e.remove(), 3300);
+      // slanted, over the left-hand containers, so the stamp in the middle stays visible
+      DD.phoneGame.verdict(host, dos, text, col, Math.min(38, Math.max(28, (size || 26) + 2)), 3200, 200 / Math.max(1, dos.offsetWidth), 34 / Math.max(1, dos.offsetHeight));
     };
     // a different landing for each call: RELEASE opens outward in green rings and sparks,
     // DETAIN slams down with a red flash, hazard tape and a padlock

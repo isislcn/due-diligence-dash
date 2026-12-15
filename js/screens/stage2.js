@@ -210,6 +210,7 @@ DD.screens.stage2 = {
     const practice = DD.practice(); let spawned = 0;
     this.stop = DD.loop((dt) => {
       if (done) return;
+      if (DD.phone && t === 0) DD.phoneGame.s2demo(pl);
       t += dt; spawnT -= dt;
       if (practice) DD.setTime(1 - spawned / 40, spawned + ' / 40'); else DD.setTime(1 - t / T, Math.max(0, T - t).toFixed(0) + ' SEC');
       prog = practice ? Math.min(1, spawned / 40) : Math.min(1, t / T);

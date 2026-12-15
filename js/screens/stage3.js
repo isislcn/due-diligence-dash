@@ -65,6 +65,8 @@ DD.screens.stage3 = {
       photo.onpointerdown = photo.onpointermove; // touch: clues show where the finger lands
       photo.onpointerleave = () => DD.$$('[data-tell]', tl).forEach((el) => { el.style.opacity = '0'; });
     };
+    // the call's result: a pop over the photo, or on phones a slanted banner in the middle of it
+    const say = (text, col) => { if (DD.phone) DD.phoneGame.verdict(root, deckEl, text, col, 34, 2000, 0.5, 0.36); else DD.pop(deckEl, 240, 60, text, col); };
     const answer = (ans) => {
       if (answered || done || DD.paused) return;
       answered = true;
@@ -73,14 +75,14 @@ DD.screens.stage3 = {
       if (ans === 'real') realExit(); else shatter(-1);
       if (right) {
         DD.audio.sfx('good'); hint.success();
-        if (!c.real) { DD.addScore(400); if (DD.run.tokens.audit < 3) DD.run.tokens.audit++; DD.pop(deckEl, 240, 60, 'FAKE SPOTTED +400', '#7CFF6B'); }
-        else { DD.addScore(250); DD.addTrust(2); DD.pop(deckEl, 240, 60, 'GENUINE ✓ +250', '#7CFF6B'); }
+        if (!c.real) { DD.addScore(400); if (DD.run.tokens.audit < 3) DD.run.tokens.audit++; say('FAKE SPOTTED +400', '#7CFF6B'); }
+        else { DD.addScore(250); DD.addTrust(2); say('GENUINE ✓ +250', '#7CFF6B'); }
       } else {
         DD.audio.sfx('bad'); hint.miss(); DD.shake(deckEl);
-        if (c.real) { DD.addHarm(1); DD.addTrust(-3); DD.run.memo.push('Stage 3: rejected genuine evidence from an honest supplier.'); DD.pop(deckEl, 240, 60, 'IT WAS REAL · HONEST SUPPLIER HURT', '#FF2E9A'); }
-        else { DD.addTrust(-6); DD.run.memo.push('Stage 3: accepted a staged or AI photo.'); DD.pop(deckEl, 240, 60, 'IT WAS STAGED · ' + (c.tells.length ? c.tells.join(' + ').toUpperCase() : 'STOCK PHOTO'), '#FF2E9A'); }
+        if (c.real) { DD.addHarm(1); DD.addTrust(-3); DD.run.memo.push('Stage 3: rejected genuine evidence from an honest supplier.'); say('IT WAS REAL · HONEST SUPPLIER HURT', '#FF2E9A'); }
+        else { DD.addTrust(-6); DD.run.memo.push('Stage 3: accepted a staged or AI photo.'); say('IT WAS STAGED · ' + (c.tells.length ? c.tells.join(' + ').toUpperCase() : 'STOCK PHOTO'), '#FF2E9A'); }
       }
-      setTimeout(() => { idx++; if (idx >= cards.length) finish(); else show(); }, 1300);
+      setTimeout(() => { idx++; if (idx >= cards.length) finish(); else show(); }, DD.phone ? 1800 : 1300);
     };
     // the decided photo breaks into triangular shards that fly off in the swipe direction
     const calm = DD.settings.motion || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -232,7 +234,7 @@ DD.screens.stage3 = {
       if (done || answered) return;
       if (!isFinite(T)) { DD.setTime(1, 'PRACTICE'); return; }
       t += dt; DD.setTime(1 - t / T, Math.max(0, T - t).toFixed(1) + ' SEC');
-      if (t >= T) { answered = true; DD.stat('s3', false); DD.addTrust(-3); DD.audio.sfx('bad'); DD.pop(deckEl, 240, 60, 'TIME · NO DECISION', '#FFC23D'); setTimeout(() => { idx++; if (idx >= cards.length) finish(); else show(); }, 900); }
+      if (t >= T) { answered = true; DD.stat('s3', false); DD.addTrust(-3); DD.audio.sfx('bad'); say('TIME · NO DECISION', '#FFC23D'); setTimeout(() => { idx++; if (idx >= cards.length) finish(); else show(); }, 900); }
     });
   },
   unmount() { if (this.stop) this.stop(); if (this.hintObj) this.hintObj.destroy(); window.removeEventListener('keydown', this.key); }
