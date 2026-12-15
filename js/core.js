@@ -219,18 +219,19 @@ window.DD = (function () {
     h.style.background = color; h.style.boxShadow = `0 0 12px ${color}`;
     h.style.opacity = '0';
     root.appendChild(h);
-    let shown = true, good = 0, misses = 0, idle = 0;
+    let shown = true, good = 0, misses = 0, idle = 0, held = false;
     const move = (e) => {
       const p = DD.local(e, root);
       h.style.left = Math.min(p.x + 22, root.clientWidth - h.offsetWidth - 6) + 'px'; h.style.top = Math.min(p.y + 18, root.clientHeight - 26) + 'px';
-      if (shown) h.style.opacity = '1';
+      if (shown && !held) h.style.opacity = '1';
       idle = 0;
     };
     area.addEventListener('pointermove', move);
-    const iv = setInterval(() => { idle += 1; if (idle > 6 && !shown) { shown = true; h.style.opacity = '1'; } }, 1000);
+    const iv = setInterval(() => { idle += 1; if (idle > 6 && !shown) { shown = true; if (!held) h.style.opacity = '1'; } }, 1000);
     return {
       success() { good++; misses = 0; if (good >= 2) { shown = false; h.style.opacity = '0'; } },
-      miss() { misses++; if (misses >= 2) { shown = true; h.style.opacity = '1'; } },
+      miss() { misses++; if (misses >= 2) { shown = true; if (!held) h.style.opacity = '1'; } },
+      hold(on) { held = on; if (on) h.style.opacity = '0'; },
       destroy() { clearInterval(iv); area.removeEventListener('pointermove', move); h.remove(); }
     };
   };
@@ -316,6 +317,7 @@ window.DD = (function () {
   DD.guideSeen = () => DD.store.get('guidesSeen', []).includes(DD.currentName) && !/[?&]guide=1/.test(location.search);
   DD.screenGuide = (root, o) => new Promise((resolve) => {
     if (!root.isConnected) { resolve(); return; }
+    if (DD.phone) { DD.forceGuide = false; resolve(); const cue = DD.phoneGame && DD.phoneGame['cue' + String(DD.currentName).slice(5)]; if (cue) setTimeout(() => { if (root.isConnected) cue(root); }, 150); return; }
     const forced = DD.forceGuide; DD.forceGuide = false;
     if (DD.guideSeen() && !forced) { resolve(); return; }
     const seen = DD.store.get('guidesSeen', []); if (!seen.includes(DD.currentName)) { seen.push(DD.currentName); DD.store.set('guidesSeen', seen); }

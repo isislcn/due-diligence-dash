@@ -95,20 +95,44 @@
     const chip = '<span class="orb p2dk">SEAL SENSOR</span><span class="orb p2dv">OPENED · 03:12</span>';
     d.innerHTML = `<div class="p2dchip a">${chip}</div><div class="p2dchip b">${chip}</div>
       <svg class="p2dcut" width="340" height="150" viewBox="0 0 340 150"><path d="M10 122L330 28" stroke="#FFD0EA" stroke-width="7" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="filter:drop-shadow(0 0 8px #FF2E9A)"/></svg>
-      <i class="p2dfinger"></i><span class="orb p2dtag">SWIPE ✂ TAMPERED READINGS</span>`;
+      <i class="p2dfinger"></i><span class="orb p2dtag">SWIPE ✂ TAMPERED READINGS</span>
+      <div class="p2dchip g"><span class="orb p2dk">GPS TRACKER</span><span class="orb p2dv">NO SIGNAL …</span></div><span class="orb p2dtag g">NO SIGNAL = LEAVE IT</span>`;
     pl.appendChild(d);
     const q = (s) => d.querySelector(s);
-    if (calm() || !d.animate) { q('.b').remove(); setTimeout(() => d.remove(), 2600); return; }
+    if (calm() || !d.animate) { q('.b').remove(); q('.p2dchip.g').remove(); q('.p2dtag.g').remove(); setTimeout(() => d.remove(), 2600); return; }
     const A = (e, k, o) => e.animate(k, Object.assign({ fill: 'both', easing: 'ease-out' }, o));
-    A(d, [{ opacity: 0 }, { opacity: 1, offset: 0.08 }, { opacity: 1, offset: 0.88 }, { opacity: 0 }], { duration: 2600, easing: 'linear' });
+    A(d, [{ opacity: 0 }, { opacity: 1, offset: 0.05 }, { opacity: 1, offset: 0.92 }, { opacity: 0 }], { duration: 4300, easing: 'linear' });
+    A(q('.p2dtag:not(.g)'), [{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 1800 });
+    A(q('.p2dchip.g'), [{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 350, delay: 2000 });
+    A(q('.p2dtag.g'), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 2100 });
     A(q('.p2dfinger'), [{ transform: 'translate(10px,122px)', opacity: 0 }, { transform: 'translate(10px,122px)', opacity: 1, offset: 0.22 }, { transform: 'translate(330px,28px)', opacity: 1, offset: 0.78 }, { transform: 'translate(330px,28px)', opacity: 0 }], { duration: 1300, delay: 150, easing: 'linear' });
     A(q('.p2dcut path'), [{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1 }], { duration: 700, delay: 450, easing: 'cubic-bezier(.5,0,.6,1)' });
     A(q('.p2dcut'), [{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: 1200 });
     A(q('.a'), [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(-46px,-34px) rotate(-12deg)', opacity: 0 }], { duration: 800, delay: 1150 });
     A(q('.b'), [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(46px,34px) rotate(12deg)', opacity: 0 }], { duration: 800, delay: 1150 });
     setTimeout(() => { if (d.isConnected) DD.audio.sfx('slice'); }, 1150);
-    setTimeout(() => d.remove(), 2700);
+    setTimeout(() => d.remove(), 4400);
   };
+
+  /* ---------- opening cues (phones have no screen guide): a short glow and tag on the real controls ---------- */
+  const cueTag = (root, target, text, col, below, ms) => {
+    if (!target) return;
+    const rb = root.getBoundingClientRect(), b = target.getBoundingClientRect(), z = rb.width / (root.offsetWidth || 1) || 1;
+    const t = el('div', 'pcuetag orb' + (below ? ' below' : ''), text);
+    t.style.setProperty('--c', col);
+    t.style.left = Math.round((b.left - rb.left + b.width / 2) / z) + 'px';
+    t.style.top = Math.round((below ? b.bottom - rb.top + 12 : b.top - rb.top - 12) / z) + 'px';
+    root.appendChild(t);
+    target.classList.add('pcue'); target.style.setProperty('--cue', col);
+    setTimeout(() => { t.remove(); target.classList.remove('pcue'); }, ms || 2800);
+  };
+  G.cue1 = (root) => {
+    const h = root.querySelector('#handle'), plot = root.querySelector('#ov polygon');
+    if (h) { h.classList.add('pcue1'); setTimeout(() => h.classList.remove('pcue1'), 2800); }
+    if (plot) { plot.classList.add('pcueplot'); setTimeout(() => plot.classList.remove('pcueplot'), 2800); }
+  };
+  G.cue3 = (root) => cueTag(root, root.querySelector('.p3more'), 'CLAIM + PROOF LINES', '#2EF2FF');
+  G.cue4 = (root) => cueTag(root, root.querySelector('.p4toks'), 'SPEND ON UNSURE SHIPMENTS', '#C9A0FF');
 
   // decision banner: slanted, rounded, wraps between words only (stages 3 and 4)
   G.verdict = (host, target, text, col, size, ms, fx, fy) => {
@@ -261,36 +285,4 @@
       ${q.a.map((a, i) => `<button class="p4q-a" data-a="${i}"><span class="orb">${'ABC'[i]}</span>${DD.esc(a)}</button>`).join('')}
     </div>`;
 
-  /* ---------- screen guides on phones: point at the phone controls ---------- */
-  G.guide2 = (R, tag, box, root) => {
-    const p = R('#pl'), tl = R('#p2tools'), tm = R('#hud-time-l');
-    return `${tag(p.x + p.w / 2, p.y + p.h - 150, 'THE SHIPMENT ROUTE<br><small>sensor readings fly up from here</small>', '#7CFF6B', 'up')}
-      <div class="gchips" style="left:${p.x + p.w / 2}px;top:${p.y + 46}px">
-        <div class="gchip" style="--c:#FF2E9A"><span>SEAL OPENED · 03:12</span><b>✂ SWIPE IT</b></div>
-        <div class="gchip" style="--c:#2EF2FF"><span>TEMP 4 °C · NORMAL</span><b>LEAVE IT</b></div>
-        <div class="gchip" style="--c:#8A93B8"><span>NO SIGNAL…</span><b>LEAVE IT · NOT GUILT</b></div></div>
-      ${box(tl, '#FFC23D')}${tag(tl.x - 12, tl.y + tl.h / 2, 'RE-CHECK READINGS<br><small>costs budget</small>', '#FFC23D', 'lt')}
-      ${tag(tm.x + 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}`;
-  };
-  G.guide3 = (R, tag, box) => {
-    const ph = R('#photo'), f = R('[data-ans="fake"]'), r = R('[data-ans="real"]'), ai = R('#p3toolsL'), src = R('#p3toolsR'), mo = R('.p3more'), tm = R('#hud-time-l');
-    return `${box(ph, '#2EF2FF')}${tag(ph.x + ph.w / 2, ph.y + ph.h / 2 - 40, 'TOUCH THE PHOTO<br><small>hidden clues light up</small>', '#2EF2FF')}
-      ${tag(f.x + f.w / 2, f.y + f.h + 10, 'FAKE OR STAGED<br><small>or drag the photo left</small>', '#FF2E9A')}
-      ${tag(r.x + r.w / 2, r.y + r.h + 10, 'REAL<br><small>or drag it right</small>', '#7CFF6B')}
-      ${box(mo, '#FFC23D')}${tag(mo.x + mo.w / 2, mo.y - 34, 'CLAIM + PROOF LINES', '#FFC23D')}
-      ${box(ai, '#C9A6FF')}${tag(ai.x + ai.w / 2, ai.y - 34, 'AI SCAN · CAN BE WRONG', '#C9A6FF')}
-      ${box(src, '#2EF2FF')}${tag(src.x + src.w / 2, src.y - 34, 'CHECK THE SOURCE', '#2EF2FF')}
-      ${tag(tm.x + 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}`;
-  };
-  G.guide4 = (R, tag, box, root) => {
-    const dos = root.querySelector('#dos'), d = [...dos.querySelectorAll('.p4doc')].map(R), rl = R('[data-dec="release"]'), dt = R('[data-dec="detain"]'), tk = R(root.querySelector('#tok').parentElement), wl = R('#wild');
-    const at = (c, text, col) => tag(c.x + c.w / 2, c.y + c.h - 16, text, col);
-    return `${at(d[0], 'WHAT IS SHIPPED, AND FROM WHERE', '#2EF2FF')}
-      ${at(d[1], 'DIGITAL CERTIFICATE<br><small>valid · revoked · unknown issuer</small>', '#FF8ACB')}
-      ${at(d[2], 'PROVES A CLAIM<br><small>without showing private data</small>', '#FFC23D')}
-      ${at(d[3], 'TRACKING<br><small>hours dark = hidden stops?</small>', '#2EF2D0')}
-      ${box({ x: rl.x, y: rl.y, w: rl.w, h: dt.y + dt.h - rl.y }, '#7CFF6B', 6)}${tag(rl.x - 12, rl.y + 30, 'HOLD TO STAMP', '#7CFF6B', 'lt')}
-      ${box(tk, '#A15CFF')}${tag(tk.x + tk.w / 2, tk.y - 30, 'VERIFICATION TOKENS FROM STAGES 1–3', '#C9A0FF')}
-      ${box(wl, '#FFC23D', 2)}${tag(wl.x + wl.w * 0.62, wl.y + 1, 'NEWS · NEW RULES · A REPORTER QUESTIONS YOU AT THE END', '#FFC23D')}`;
-  };
 })();

@@ -193,7 +193,7 @@ DD.screens.stage2 = {
     await DD.screenGuide(root, {
       label: 'Sensor readings fly up from the shipment route. Swipe through tampered or impossible ones. Leave clean readings and grey no-signal chips. The budget buys re-checks.',
       foot: { x: pl.offsetLeft + pl.offsetWidth / 2, y: pl.offsetTop + pl.offsetHeight - (DD.phone ? 150 : 80) },
-      html: DD.phone ? (R, tag, box) => DD.phoneGame.guide2(R, tag, box, root) : (R, tag, box) => {
+      html: (R, tag, box) => {
         const p = R(pl), budEl = root.querySelector('#bud').closest('.glass'), bud = R(budEl), wc = R(budEl.nextElementSibling), hw = R(budEl.nextElementSibling.nextElementSibling), tm = R('#hud-time-l');
         return `${tag(p.x + 330, p.y + 196, 'THE SHIPMENT ROUTE<br><small>sensor readings fly up from here</small>', '#7CFF6B', 'up')}
         <div class="gchips" style="left:${p.x + p.w / 2}px;top:${p.y + 26}px">

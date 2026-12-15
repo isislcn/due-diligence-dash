@@ -69,7 +69,7 @@ DD.screens.stage3 = {
     const say = (text, col) => { if (DD.phone) DD.phoneGame.verdict(root, deckEl, text, col, 34, 2000, 0.5, 0.36); else DD.pop(deckEl, 240, 60, text, col); };
     const answer = (ans) => {
       if (answered || done || DD.paused) return;
-      answered = true;
+      answered = true; hint.hold(true);
       const c = cards[idx]; const right = (ans === 'real') === c.real;
       DD.stat('s3', right);
       if (ans === 'real') realExit(); else shatter(-1);
@@ -83,6 +83,8 @@ DD.screens.stage3 = {
         else { DD.addTrust(-6); DD.run.memo.push('Stage 3: accepted a staged or AI photo.'); say('IT WAS STAGED · ' + (c.tells.length ? c.tells.join(' + ').toUpperCase() : 'STOCK PHOTO'), '#FF2E9A'); }
       }
       setTimeout(() => { idx++; if (idx >= cards.length) finish(); else show(); }, DD.phone ? 1800 : 1300);
+      // the drag cue comes back only once the result has been read
+      setTimeout(() => hint.hold(false), DD.phone ? 2300 : 1400);
     };
     // the decided photo breaks into triangular shards that fly off in the swipe direction
     const calm = DD.settings.motion || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -218,7 +220,7 @@ DD.screens.stage3 = {
     await DD.screenGuide(root, {
       label: 'The card shows a supplier photo and its claim. Move the lens over the photo for clues. Drag the card left if fake or staged, right if real. Tools below cost budget.',
       foot: { x: root.offsetWidth / 2, y: deckEl.offsetTop + 12 },
-      html: DD.phone ? (R, tag, box) => DD.phoneGame.guide3(R, tag, box, root) : (R, tag, box) => {
+      html: (R, tag, box) => {
         const ph = R('#photo'), tl = R('#tells') , cd = R('#card'), f = R('[data-ans="fake"]'), r = R('[data-ans="real"]'), ai = R('[data-tool="ai"]'), rv = R('[data-tool="rev"]'), iv = R('[data-tool="int"]'), bud = { x: rv.x, y: rv.y, w: iv.x + iv.w - rv.x, h: rv.h }, lk = R('#s3look'), tm = R('#hud-time-l');
         return `${box(ph, '#2EF2FF')}${tag(ph.x + ph.w / 2, ph.y + ph.h / 2 - 16, (DD.phone ? 'TOUCH THE PHOTO' : 'MOVE THE LENS OVER THE PHOTO') + '<br><small>hidden clues light up</small>', '#2EF2FF')}
         ${tag(cd.x + cd.w / 2, ph.y + ph.h + 8, 'THE SUPPLIER\'S CLAIM + PROOF LINES', '#FFC23D')}

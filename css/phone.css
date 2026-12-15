@@ -285,9 +285,9 @@ body.pgame .scr-stage4 #wild>.orb:first-child{gap:6px;font-size:11px!important;b
 @keyframes p4tick{to{transform:translateX(-100%)}}
 #app.reduce-motion .p4tick #wtxt{padding-left:14px!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.p4tick #wtxt{padding-left:14px!important;animation:none}.p2veh{opacity:1;animation:none}.p4port i{animation:none}}
-body.pgame .scr-stage4>.glass:last-child{display:none!important}
-body.pgame .scr-stage4 #dos{position:absolute!important;left:0;top:0;bottom:120px;right:312px;display:flex!important;flex-direction:column;gap:8px!important;padding:0!important;overflow:visible}
-body.pgame .scr-stage4 #deskc{left:auto!important;right:0;transform:none!important;width:300px!important;gap:12px!important}
+body.pgame .scr-stage4>.glass:last-child,body.pgame .scr-stage4>.glass:has(#exp){display:none!important}
+body.pgame .scr-stage4 #dos{position:absolute!important;left:0;top:0;bottom:120px;right:284px;display:flex!important;flex-direction:column;gap:8px!important;padding:0!important;overflow:visible}
+body.pgame .scr-stage4 #deskc{left:auto!important;right:0;transform:none!important;width:272px!important;gap:12px!important}
 .p4grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
 .p4doc{position:relative;min-width:0;display:flex;flex-direction:column;gap:3px;padding:7px 12px;border:2px solid var(--c);border-radius:4px;overflow:hidden;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,#120E44) 0 12px,color-mix(in srgb,var(--c) 5%,#0D0A30) 12px 16px);box-shadow:0 0 14px color-mix(in srgb,var(--c) 30%,transparent)}
 .p4doc .cc{position:absolute;width:9px;height:9px;background:var(--c)}
@@ -297,13 +297,13 @@ body.pgame .scr-stage4 #deskc{left:auto!important;right:0;transform:none!importa
 .p4line{font-size:calc(31px*var(--f,1));font-weight:700;line-height:1.05;color:#fff}
 .p4small{font-size:calc(24px*var(--f,1));line-height:1.12;color:#E0E6FF}
 .p4doc [id^="v-"]{font-size:15px}
-.p4seal{flex:none;height:104px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border-radius:16px;border:2px solid currentColor;background:rgba(13,10,48,.85);color:#FFC23D;transition:color .3s}
+.p4seal{flex:none;width:176px;overflow:hidden;height:104px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 10px;border-radius:16px;border:2px solid currentColor;background:rgba(13,10,48,.85);color:#FFC23D;transition:color .3s}
 .p4seal[data-st=ok]{color:#7CFF6B}
 .p4seal[data-st=cut]{color:#FF2E9A}
 .p4seal .shackle{transform-origin:25px 17px;transition:transform .4s}
 .p4seal[data-st=cut] .shackle{transform:translate(4px,-5px) rotate(28deg)}
 .p4seal span{display:flex;flex-direction:column;line-height:1.1}
-.p4seal b{font-size:17px;letter-spacing:1px}
+.p4seal b{font-size:16px;letter-spacing:.5px;white-space:nowrap}
 .p4seal small{font-size:16px;color:#E0E6FF}
 body.pgame .scr-stage4 #morebox{position:absolute;left:0;right:0;bottom:0;z-index:5}
 body.pgame .scr-stage4 #morebox>*{max-width:none!important;background:rgba(20,14,50,.96)}
@@ -312,7 +312,7 @@ body.pgame .scr-stage4 #morebox>*{max-width:none!important;background:rgba(20,14
 body.pgame .decbtn{position:relative;overflow:hidden;border-radius:18px!important;justify-content:center!important;min-height:126px;font-size:31px!important}
 body.pgame .decbtn[data-dec=conditional]{min-height:70px;font-size:15px!important}
 body.pgame .decbtn svg{position:absolute;right:-8px;top:50%;width:110px;height:110px;transform:translateY(-50%);opacity:.25;pointer-events:none}
-.p4bar{position:absolute;left:0;right:312px;bottom:0;height:110px;display:flex;align-items:center;gap:10px}
+.p4bar{position:absolute;left:0;right:284px;bottom:0;height:110px;display:flex;align-items:center;gap:10px}
 .p4sealslot{flex:none}
 .p4bar .p4more{flex:none;height:100px;font-size:14px!important;display:flex!important;flex-direction:column;justify-content:center!important;align-items:center;gap:4px;padding:0 14px!important;border-radius:16px;font-size:17px!important;flex:1!important;min-width:0;padding:0 8px!important;white-space:normal!important;text-align:center;line-height:1.2}
 .p4bar .p4more .kbd{display:none}
@@ -389,3 +389,21 @@ body.pgame .scr-stage4 #morebox .lbl{font-size:14px!important}
 .p2dcut{position:absolute;left:0;top:0;overflow:visible}
 .p2dfinger{position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff 30%,rgba(255,255,255,.35) 60%,transparent 72%);box-shadow:0 0 18px #fff}
 .p2dtag{position:absolute;left:50%;top:116px;transform:translateX(-50%);white-space:nowrap;font-size:16px;font-weight:700;letter-spacing:1px;color:#0D0A30;background:#FF8ACB;padding:6px 14px;border-radius:14px;box-shadow:0 0 14px #FF8ACB}
+/* stage 2 demo, second beat */
+.p2dchip.g{clip-path:none;border-color:#8A93B8;background:rgba(30,32,56,.94);box-shadow:none}
+.p2dchip.g .p2dk{color:#B9C3E8}.p2dchip.g .p2dv{color:#C9D0EA}
+.p2dtag.g{background:#C9D0EA;box-shadow:0 0 12px rgba(201,208,234,.6)}
+/* opening cues */
+.pcuetag{position:absolute;z-index:45;transform:translate(-50%,-100%);white-space:nowrap;pointer-events:none;font-size:16px;font-weight:700;letter-spacing:1px;color:#0D0A30;background:var(--c);padding:7px 14px;border-radius:14px;box-shadow:0 0 16px var(--c);animation:pcuein .3s ease-out both}
+.pcuetag.below{transform:translate(-50%,0)}
+.pcuetag::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--c)}
+.pcuetag.below::after{bottom:auto;top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--c)}
+@keyframes pcuein{from{opacity:0;margin-top:8px}to{opacity:1;margin-top:0}}
+.pcue{animation:pcueglow .7s ease-in-out 4 alternate}
+@keyframes pcueglow{from{box-shadow:0 0 0 rgba(0,0,0,0)}to{box-shadow:0 0 26px var(--cue),0 0 0 3px var(--cue)}}
+.pcue1{animation:pcue1 .7s ease-in-out 4 alternate}
+@keyframes pcue1{from{transform:scale(1);box-shadow:0 0 0 rgba(46,242,255,0)}to{transform:scale(1.45);box-shadow:0 0 18px #2EF2FF,0 0 0 4px rgba(46,242,255,.7)}}
+.pcueplot{animation:pcueplot .7s ease-in-out 4 alternate}
+@keyframes pcueplot{from{stroke-width:1.8px}to{stroke-width:5px;filter:drop-shadow(0 0 6px #FFC23D)}}
+#app.reduce-motion .pcue,#app.reduce-motion .pcue1,#app.reduce-motion .pcueplot{animation:none}
+@media (prefers-reduced-motion:reduce){.pcue,.pcue1,.pcueplot,.pcuetag{animation:none}}

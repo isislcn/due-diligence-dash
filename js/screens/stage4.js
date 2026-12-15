@@ -248,7 +248,7 @@ DD.screens.stage4 = {
     await DD.screenGuide(root, {
       label: 'Left and right cards are the shipment dossier: bill of lading, digital credential, zero-knowledge proof and tracking. Hold release or detain in the centre. The wildcard bar at the top shows breaking news or a new rule. Evidence tokens from earlier stages help. A reporter questions you at the end.',
       foot: { x: root.offsetWidth * 0.74, y: root.offsetHeight - 43 },
-      html: DD.phone ? (R, tag, box) => DD.phoneGame.guide4(R, tag, box, root) : (R, tag, box) => {
+      html: (R, tag, box) => {
         const k = [...dos.children].slice(0, 4).map(R), rl = R('[data-dec="release"]'), dt = R('[data-dec="detain"]'), tk = R(root.querySelector('#tok').parentElement), ex = R('#exp'), wl = R('#wild'), tm = R('#hud-time-l');
         const at = (c, text, col) => tag(c.x + c.w / 2, c.y + c.h - 12, text, col);
         return `${at(k[0], 'WHAT IS SHIPPED, AND FROM WHERE', '#FF8A3D')}
