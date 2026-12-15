@@ -278,25 +278,29 @@
     const st = { i: DD.player.avatar || 0, name: DD.player.name };
     const locked = (k) => !!(A[k].unlock && DD.unlocked.length < A[k].unlock);
     const norm = (i) => ((i % n) + n) % n;
-    root.innerHTML = `<div class="pp">
-      <div class="phead">${back('data-back')}<h1 class="orb">${params.thenPlay ? 'CREATE PLAYER' : 'YOUR PLAYER'}</h1></div>
-      <div class="pstep orb">${params.thenPlay ? 'STEP 1 OF 3 · ' : ''}PICK YOUR AVATAR</div>
-      <div class="pring-wrap"><div class="pring" id="ring">
+    // upright: one column; sideways: the ring on the left, name and button on the right
+    const landRing = () => Math.min(1, (window.innerHeight - 30) / 350, (window.innerWidth - 132 - 250) / 342);
+    const layout = () => {
+      const head = `<div class="phead">${back('data-back')}<h1 class="orb">${params.thenPlay ? 'CREATE PLAYER' : 'YOUR PLAYER'}</h1></div>`;
+      const step = `<div class="pstep orb">${params.thenPlay ? 'STEP 1 OF 3 · ' : ''}PICK YOUR AVATAR</div>`;
+      const ring = `<div class="pring-wrap"><div class="pring" id="ring">
         <div class="pring-track" aria-hidden="true"></div>
         <div class="pring-core" id="core" aria-hidden="true"></div>
         <div class="pring-rot" id="rot">${A.map((v, k) => `<button class="pring-hex" data-k="${k}"></button>`).join('')}</div>
-      </div></div>
-      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+      </div></div>`;
+      const name = `<div style="display:flex;flex-direction:column;align-items:center;gap:4px">
         <div class="orb" id="avname" style="font-size:22px;font-weight:700;letter-spacing:2px"></div>
         <div id="avhint" style="display:flex;align-items:center;gap:8px;font-size:16px;color:#B9C3E8"></div>
-      </div>
-      <button class="pcode" data-code aria-label="Code name, tap to change"><span class="orb" id="cname"></span><span class="orb pblink">_</span></button>
-      <div style="text-align:center;font-size:16px;color:#B9C3E8;margin-top:-6px">Tap to enter your code name</div>
-      <div style="flex-grow:1;min-height:8px"></div>
-      <button class="pgo" data-next></button>
-    </div>`;
+      </div>`;
+      const code = `<button class="pcode" data-code aria-label="Code name, tap to change"><span class="orb" id="cname"></span><span class="orb pblink">_</span></button>
+      <div style="text-align:center;font-size:16px;color:#B9C3E8;margin-top:-6px">Tap to enter your code name</div>`;
+      root.innerHTML = DD.land()
+        ? `<div class="pp pwide pland"><div class="pland-l">${ring}</div><div class="pland-r" style="width:${Math.round(Math.max(250, Math.min(340, window.innerWidth - 132 - 342 * landRing())))}px">${head}${step}<div style="flex-grow:1"></div>${name}${code}<div style="flex-grow:1"></div><button class="pgo" data-next></button></div></div>`
+        : `<div class="pp">${head}${step}${ring}${name}${code}<div style="flex-grow:1;min-height:8px"></div><button class="pgo" data-next></button></div>`;
+    };
+    const wire = () => {
     const ringBox = root.querySelector('#ring'), core = root.querySelector('#core');
-    const fitRing = () => { const s = Math.min(1, (Math.min(window.innerWidth, 480) - 40) / 342); ringBox.style.transform = `scale(${s})`; ringBox.parentNode.style.height = Math.round(350 * s) + 'px'; };
+    const fitRing = () => { const s = DD.land() ? landRing() : Math.min(1, (Math.min(window.innerWidth, 480) - 40) / 342); ringBox.parentNode.style.width = Math.round(342 * s) + 'px'; ringBox.style.transform = `scale(${s})`; ringBox.parentNode.style.height = Math.round(350 * s) + 'px'; };
     const draw = () => {
       const i = norm(st.i), a = A[i], lk = locked(i), c = lk ? '#8C88AE' : a.c1;
       core.innerHTML = `<div class="pring-spin" style="border-color:${c}"></div><svg width="104" height="104" viewBox="0 0 24 24" fill="none" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 8px ${c})${lk ? ';opacity:.45' : ''}"><path d="${a.d}" stroke="${c}"/><path d="${a.d2}" stroke="${lk ? c : a.c2}"/></svg>`;
@@ -353,8 +357,11 @@
       Object.assign(DD.player, { name: st.name, avatar: i, made: true }); DD.savePlayer(); DD.audio.sfx('good');
       DD.go(params.thenPlay ? 'sector' : 'menu');
     };
-    this.orient = fitRing;
     fitRing(); draw();
+    };
+    // turning the phone rebuilds the page; the avatar and name picked so far stay
+    this.orient = () => { layout(); wire(); };
+    layout(); wire();
     if (!calm()) root.querySelector('#rot').classList.add('nudge');
   };
 
@@ -363,18 +370,21 @@
     title: 'Choose sector', music: 'menu',
     mount(root) {
       const draw = () => {
-        const p = DD.pack();
-        root.innerHTML = `<div class="pp">
-          <div class="phead">${back('data-back')}<h1 class="orb">CHOOSE SECTOR</h1></div>
-          <div class="pstep orb">STEP 2 OF 3 · WHAT ARE YOU TRACING?</div>
-          <div class="psec">${DD.PACKS.map((k) => { const on = k.id === p.id; return `<button data-pack="${k.id}" aria-pressed="${on}" aria-label="${k.name}" class="psec-hex${on ? ' on' : ''}" style="background:${on ? k.c1 : k.c1 + '66'};filter:drop-shadow(0 0 10px ${k.c1})"><span class="phex-in" style="background:${on ? 'rgba(40,30,90,.95)' : 'rgba(18,14,58,.95)'}">${packIcon(k, 44)}<span class="orb" style="font-size:14px;font-weight:700;color:${k.c1}">${k.name}</span></span></button>`; }).join('')}</div>
-          <div style="flex-grow:1;min-height:6px"></div>
-          <div class="pinfo" style="border-color:${p.c1}">
+        const p = DD.pack(), land = DD.land();
+        // sideways: hexes sized to leave a 280 px column for the details
+        const hw = land ? Math.round(Math.max(84, Math.min(132, (window.innerWidth - 104 - 280 - 28 - 24) / 3, (window.innerHeight - 130) / 2 * 150 / 128))) : 150;
+        const hs = land ? `width:${hw}px;height:${Math.round(hw * 128 / 150)}px;` : '';
+        const head = `<div class="phead">${back('data-back')}<h1 class="orb">CHOOSE SECTOR</h1></div>
+          <div class="pstep orb">STEP 2 OF 3 · WHAT ARE YOU TRACING?</div>`;
+        const grid = `<div class="psec">${DD.PACKS.map((k) => { const on = k.id === p.id; return `<button data-pack="${k.id}" aria-pressed="${on}" aria-label="${k.name}" class="psec-hex${on ? ' on' : ''}" style="${hs}background:${on ? k.c1 : k.c1 + '66'};filter:drop-shadow(0 0 10px ${k.c1})"><span class="phex-in" style="background:${on ? 'rgba(40,30,90,.95)' : 'rgba(18,14,58,.95)'}">${packIcon(k, land ? Math.round(hw * 0.3) : 44)}<span class="orb" style="font-size:${land && hw < 110 ? 11 : 14}px;font-weight:700;color:${k.c1}">${k.name}</span></span></button>`; }).join('')}</div>`;
+        const info = `<div class="pinfo" style="border-color:${p.c1}">
             <div class="orb" style="font-size:16px;font-weight:700;color:${p.c1}">${p.name} · ${p.region}</div>
             <div style="font-size:18px;line-height:1.25">Risk: ${p.risks}</div>
             <div style="font-size:18px;line-height:1.25;color:#B9C8FF">Rule: ${p.rules}</div>
-          </div>
-          <button class="pgo" data-go>BRIEFING ▷</button></div>`;
+          </div>`;
+        root.innerHTML = land
+          ? `<div class="pp pwide pland"><div class="pland-l" style="gap:10px">${head}${grid}</div><div class="pland-r" style="width:280px">${info}<button class="pgo" data-go>BRIEFING ▷</button></div></div>`
+          : `<div class="pp">${head}${grid}<div style="flex-grow:1;min-height:6px"></div>${info}<button class="pgo" data-go>BRIEFING ▷</button></div>`;
         DD.$$('[data-pack]', root).forEach((b) => b.onclick = () => { DD.audio.sfx('neon'); DD.state.packId = b.dataset.pack; DD.store.set('pack', DD.state.packId); draw(); if (!calm()) { const h = root.querySelector('.psec-hex.on'); if (h) h.classList.add('jig'); } sparkle(); });
         root.querySelector('[data-back]').onclick = () => DD.go('profile', { thenPlay: true });
         root.querySelector('[data-go]').onclick = () => { DD.audio.sfx('click'); DD.go('brief'); };
@@ -390,6 +400,7 @@
         DD.tileFlair(host);
         setTimeout(() => host.remove(), 3000);
       };
+      this.orient = draw;
       draw();
     }
   };
@@ -408,22 +419,25 @@
     // one short line per mission: what you do, and why it matters for this sector
     const L = SHORT[p.id] || SHORT.cocoa;
     const M = [[1, stageTitle(1, p), STAGES[1].c, L[0]], [2, 'SENSOR SPIKE', STAGES[2].c, L[1]], [3, 'REAL OR AI?', STAGES[3].c, L[2]], [4, 'BORDER CONTROL', STAGES[4].c, L[3]]];
-    root.innerHTML = `<div class="pp">
-      <div class="phead">${back('data-back')}<h1 class="orb" style="font-size:21px">MISSION BRIEFING</h1><a class="pinfo-btn" href="methodology.html#context" target="_blank" rel="noopener" aria-label="Methodology and sources (opens a new tab)">${DD.icon(DD.ICON.book, '#2EF2FF', 22, 2)}</a></div>
+    const land = DD.land();
+    const head = `<div class="phead">${back('data-back')}<h1 class="orb" style="font-size:21px">MISSION BRIEFING</h1><a class="pinfo-btn" href="methodology.html#context" target="_blank" rel="noopener" aria-label="Methodology and sources (opens a new tab)">${DD.icon(DD.ICON.book, '#2EF2FF', 22, 2)}</a></div>
       <div class="pinfo" style="flex-direction:row;gap:12px;align-items:center;border-color:${p.c1};background:${p.c1}12">
         ${hex(p.c1, 58, 50, packIcon(p, 26), 'flex:none')}
         <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
           <div class="orb" style="font-size:15px;font-weight:700;color:${p.c1}">${p.name} · ${p.region}</div>
           <div style="font-size:17px;line-height:1.25">${(B.sectors[p.id] || '').split('. ')[0].replace(/\.$/, '')}.</div>
           <div style="font-size:15px;color:#B9C8FF">Rule in play: ${p.rules}</div>
-        </div></div>
-      <div class="orb" style="font-size:12px;letter-spacing:1px;color:#FFE14D;margin-top:2px">YOUR 4 MISSIONS · WHY THE TECH MATTERS</div>
-      ${M.map(([n, t, c, why], i) => `<div class="pmission" style="--c:${c};animation-delay:${i * 0.12}s"><span class="orb pmission-n">${n}</span><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><div class="orb" style="font-size:14px;font-weight:700;color:${c}">${t}</div><div style="font-size:18px;line-height:1.25">${why}</div></div></div>`).join('')}
-      <div style="flex-grow:1;min-height:8px"></div>
-      <button class="pgo" data-go>READY ▷</button></div>`;
+        </div></div>`;
+    const label = `<div class="orb" style="font-size:12px;letter-spacing:1px;color:#FFE14D;margin-top:2px">${land ? 'YOUR 4 MISSIONS' : 'YOUR 4 MISSIONS · WHY THE TECH MATTERS'}</div>`;
+    const missions = M.map(([n, t, c, why], i) => `<div class="pmission" style="--c:${c};animation-delay:${i * 0.12}s"><span class="orb pmission-n">${n}</span><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><div class="orb" style="font-size:14px;font-weight:700;color:${c}">${t}</div><div style="font-size:18px;line-height:1.25">${why}</div></div></div>`).join('');
+    // sideways: the sector and READY on the left, the four missions on the right
+    root.innerHTML = land
+      ? `<div class="pp pwide pland pbrief${window.innerWidth < 760 ? ' pnarrow' : ''}"><div class="pland-r" style="width:${window.innerWidth < 760 ? 250 : 300}px">${head}<div style="flex-grow:1"></div><button class="pgo" data-go>READY ▷</button></div><div class="pland-l" style="flex:1;min-width:0;align-items:stretch">${label}<div class="pmgrid">${missions}</div></div></div>`
+      : `<div class="pp">${head}${label}${missions}<div style="flex-grow:1;min-height:8px"></div><button class="pgo" data-go>READY ▷</button></div>`;
     root.querySelector('[data-back]').onclick = () => DD.go('sector');
     root.querySelector('[data-go]').onclick = () => { DD.audio.init(); DD.audio.sfx('click'); DD.newRun(); DD.go('stage1'); };
     this.key = null;
+    const self = this; this.orient = () => DD.screens.brief.mount.call(self, root);
   };
 
   /* ---------- gate: rotate prompt, or a ready card when already sideways ---------- */

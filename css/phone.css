@@ -407,3 +407,28 @@ body.pgame .scr-stage4 #morebox .lbl{font-size:14px!important}
 @keyframes pcueplot{from{stroke-width:1.8px}to{stroke-width:5px;filter:drop-shadow(0 0 6px #FFC23D)}}
 #app.reduce-motion .pcue,#app.reduce-motion .pcue1,#app.reduce-motion .pcueplot{animation:none}
 @media (prefers-reduced-motion:reduce){.pcue,.pcue1,.pcueplot,.pcuetag{animation:none}}
+/* sideways avatar, sector and briefing pages */
+.pp.pland{flex-direction:row;align-items:center;justify-content:center;gap:28px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.pland-l{display:flex;flex-direction:column;align-items:center;min-width:0}
+.pland-r{flex:none;display:flex;flex-direction:column;gap:10px;align-self:stretch;justify-content:center;min-height:0}
+.pland .phead h1{font-size:22px}
+.pland .pring-wrap{max-width:none}
+.pland .psec{margin-top:0;gap:6px 12px}
+.pland .pinfo>div{font-size:16px!important}
+.pland .pinfo>.orb{font-size:15px!important}
+.pland .pcode .orb{font-size:22px}
+.pbrief .pinfo>div>div:nth-child(2){font-size:15px!important}
+.pmgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;width:100%}
+.pbrief .pmission{padding:8px 10px;gap:10px}
+.pbrief .pmission-n{width:34px;height:34px;font-size:15px}
+.pbrief .pmission .orb[style*="font-size:14px"]{font-size:13px!important}
+.pbrief .pmission div[style*="font-size:18px"]{font-size:16px!important;line-height:1.2!important}
+.pnarrow .pmission div[style*="font-size:18px"]{font-size:14px!important}
+.pnarrow .pmgrid{gap:6px}
+.pnarrow .pmission{padding:6px 8px}
+.pnarrow .pinfo>div>div:nth-child(2){display:none}
+/* no browser swipe-back or pull gestures over the games */
+html,body{overscroll-behavior:none}
+body.pgame #screen{touch-action:none}
+.p3sheet{touch-action:pan-y}
+.pnarrow .phead h1{font-size:17px!important}.pnarrow .phead{gap:10px}

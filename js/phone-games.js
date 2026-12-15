@@ -147,7 +147,7 @@
   /* ---------- Stage 3 · audit: full-height photo, ✕ and ✓, and a MORE sheet ---------- */
   G.s3 = (root) => {
     // the top of each photo is sky or ceiling (signs and clues sit lower), so it is cropped to give the claim bar room
-    const crop = 36, k = Math.min((DD.W - 430) / 316, (DD.H - 44 - 92) / (200 - crop));
+    const crop = 36, k = Math.min((DD.W - 470) / 316, (DD.H - 44 - 92) / (200 - crop));
     root.style.setProperty('--pk', k.toFixed(3)); root.style.setProperty('--crop', crop);
     // the card is exactly as wide as the scaled photo
     root.querySelector('#card').style.setProperty('width', Math.floor(316 * k) + 'px', 'important');
