@@ -66,7 +66,7 @@ DD.screens.menu = {
           <svg width="44" height="38" viewBox="0 0 120 104" aria-hidden="true" style="flex-shrink:0;filter:drop-shadow(0 0 6px ${c})"><polygon points="${DD.HEX}" fill="${c}1A" stroke="${c}" stroke-width="5"/><g transform="translate(33,25) scale(2.3)"><path d="${ic}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
           <div style="display:flex;flex-direction:column;gap:1px;line-height:1.05;min-width:0"><span class="orb" style="font-size:8px;letter-spacing:1px;color:${c}">STAGE ${n} · ${step}</span><span class="tilt" style="font-size:15px;white-space:nowrap;text-shadow:0 0 8px ${c}">${name}</span><span style="font-size:12px" class="muted">${(DD.state.mode === 'analyst' ? ['6 plots', '50-second wave', '6 photos', '5 shipments + boss'] : ['5 plots', '32-second wave', '5 photos', '4 shipments + boss'])[k]}</span></div>
           <span class="orb" style="position:absolute;right:6px;top:-8px;font-size:7px;font-weight:700;color:#0D0A30;background:${cleared ? '#7CFF6B' : c};padding:2px 5px">${cleared ? 'CLEARED · ' : ''}PRACTISE ▸</span></button>`).join('')}
-      </div>${DD.methodLink()}`;
+      </div>${DD.methodLink()}${DD.credit()}`;
       bind();
     };
     const bind = () => {

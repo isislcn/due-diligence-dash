@@ -432,3 +432,7 @@ html,body{overscroll-behavior:none}
 body.pgame #screen{touch-action:none}
 .p3sheet{touch-action:pan-y}
 .pnarrow .phead h1{font-size:17px!important}.pnarrow .phead{gap:10px}
+.pfold{position:relative}
+body.phone .credit{left:max(14px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));font-size:11px}
+body.phone .pfold .credit{left:0;bottom:0}
+body.phone .credit a{padding:8px 4px;margin:-8px -4px}

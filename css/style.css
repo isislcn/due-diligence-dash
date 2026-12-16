@@ -231,3 +231,8 @@ body.phone .cflink{min-height:40px}
 .p2pulse{position:absolute;left:50%;top:60%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid #2EF2FF;box-shadow:0 0 20px #2EF2FF;pointer-events:none;z-index:6;animation:p2pulse 1.1s ease-out forwards}
 @keyframes p2pulse{from{transform:scale(.5);opacity:1}to{transform:scale(22);opacity:0}}
 #app.reduce-motion .p2pulse{display:none}
+
+/* build month and author, lower-left of the landing page */
+.credit{position:absolute;left:24px;bottom:4px;z-index:4;font-family:'Orbitron',sans-serif;font-size:8.5px;font-weight:700;letter-spacing:1.2px;color:#9AA3C8;opacity:.85}
+.credit a{color:#9FEFFF;text-decoration:none}
+.credit a:hover,.credit a:focus-visible{text-decoration:underline}

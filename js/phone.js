@@ -229,7 +229,7 @@
             ${modeToggle(true)}
             <div class="pgrid4">${menuBtns(true)}</div>
             <a class="orb" href="methodology.html" target="_blank" rel="noopener" style="align-self:flex-end;font-size:13px;font-weight:700;padding:6px 0">METHODOLOGY ↗</a>
-          </div></div>`;
+          </div>${DD.credit()}</div>`;
       } else {
         root.innerHTML = `<div class="pp"><section class="pfold">
           <div style="display:flex;justify-content:space-between;align-items:center">${DD.accBtn()}${who}</div>
@@ -240,6 +240,7 @@
           <div style="flex-grow:1"></div>
           <button class="pgo big" data-start>START ▷</button>
           ${modeToggle(false)}
+          ${DD.credit()}
           <button class="pmore" data-more aria-label="Scroll to more options"><span class="orb">MORE</span><svg width="28" height="16" viewBox="0 0 28 16" aria-hidden="true"><path d="M3 3l11 10L25 3" fill="none" stroke="#2EF2FF" stroke-width="3" stroke-linecap="round"/></svg></button>
         </section>
         <section id="pmore" style="display:flex;flex-direction:column;gap:12px;padding:22px 0 10px">
