@@ -40,16 +40,17 @@ DD.screens.brief = {
       <div class="glass" style="flex:none;display:flex;gap:18px;align-items:center;padding:16px 18px;margin-top:6px;border-color:${p.c1}">
         <div style="flex:none;filter:drop-shadow(0 0 8px ${p.c1})">${DD.hexIcon(p, 84, 73)}</div>
         <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
-          <div class="orb" style="font-size:16px;font-weight:700;color:${p.c1}">${p.name} · ${p.region} <span style="font-size:12px;font-weight:400;color:#B9C8FF">· RULE IN PLAY: ${p.rules}</span></div>
-          <div style="font-size:18px;line-height:1.25">${B.sectors[p.id] || ''}</div>
-          <div style="font-size:16px;line-height:1.25;color:#FFB0D8">Why it matters: ${B.why}</div>
+          <div class="orb" style="font-size:16px;font-weight:700;color:${p.c1}">${p.name} · ${p.region} </div>
+          <div class="rd" style="font-size:14px;color:#B9C8FF">Rule in play: ${p.rules}</div>
+          <div class="rd" style="font-size:16px;line-height:1.35">${B.sectors[p.id] || ''}</div>
+          <div class="rd" style="font-size:14.5px;line-height:1.35;color:#FFB0D8">Why it matters: ${B.why}</div>
         </div>
       </div>
       <div class="orb" style="flex:none;font-size:13px;letter-spacing:1.5px;color:#FFE14D;margin-top:8px">YOUR 4 MISSIONS · WHY THE TECH MATTERS</div>
       <div style="flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
         ${missions.map(([n, t, c, ic, why]) => `<div class="glass" style="border-color:${c}99;padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;min-height:150px">
           <div style="display:flex;align-items:center;gap:8px">${DD.icon(ic, c, 30, 2)}<div style="display:flex;flex-direction:column;line-height:1.1"><span class="orb" style="font-size:11px;color:${c}">${n}</span><span class="orb" style="font-size:14px;font-weight:700;color:#fff">${t}</span></div></div>
-          <div style="font-size:18px;line-height:1.25">${why}</div>
+          <div class="rd" style="font-size:15.5px;line-height:1.35">${why}</div>
         </div>`).join('')}
       </div>
       <div style="flex:1"></div>

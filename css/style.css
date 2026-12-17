@@ -4,7 +4,9 @@
   --ink:#E6F6FF; --muted:#9FB6FF; --soft:#C9D4FF; --deep:#0D0A30;
   --trust:#2EF2FF; --harm:#FF2E9A; --time:#FFC23D;
   --ts:1;
+  --read:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
 }
+.rd{font-family:var(--read);font-weight:400;letter-spacing:0}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#05031A;overflow:hidden}
 body{display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',system-ui,sans-serif;color:var(--ink)}

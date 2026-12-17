@@ -426,11 +426,11 @@
         ${hex(p.c1, 58, 50, packIcon(p, 26), 'flex:none')}
         <div style="display:flex;flex-direction:column;gap:3px;min-width:0">
           <div class="orb" style="font-size:15px;font-weight:700;color:${p.c1}">${p.name} · ${p.region}</div>
-          <div style="font-size:17px;line-height:1.25">${(B.sectors[p.id] || '').split('. ')[0].replace(/\.$/, '')}.</div>
-          <div style="font-size:15px;color:#B9C8FF">Rule in play: ${p.rules}</div>
+          <div class="rd" style="font-size:15px;line-height:1.3">${(B.sectors[p.id] || '').split('. ')[0].replace(/\.$/, '')}.</div>
+          <div class="rd" style="font-size:13.5px;color:#B9C8FF">Rule in play: ${p.rules}</div>
         </div></div>`;
     const label = `<div class="orb" style="font-size:12px;letter-spacing:1px;color:#FFE14D;margin-top:2px">${land ? 'YOUR 4 MISSIONS' : 'YOUR 4 MISSIONS · WHY THE TECH MATTERS'}</div>`;
-    const missions = M.map(([n, t, c, why], i) => `<div class="pmission" style="--c:${c};animation-delay:${i * 0.12}s"><span class="orb pmission-n">${n}</span><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><div class="orb" style="font-size:14px;font-weight:700;color:${c}">${t}</div><div style="font-size:18px;line-height:1.25">${why}</div></div></div>`).join('');
+    const missions = M.map(([n, t, c, why], i) => `<div class="pmission" style="--c:${c};animation-delay:${i * 0.12}s"><span class="orb pmission-n">${n}</span><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><div class="orb" style="font-size:14px;font-weight:700;color:${c}">${t}</div><div class="rd pmwhy">${why}</div></div></div>`).join('');
     // sideways: the sector and READY on the left, the four missions on the right
     root.innerHTML = land
       ? `<div class="pp pwide pland pbrief${window.innerWidth < 760 ? ' pnarrow' : ''}"><div class="pland-r" style="width:${window.innerWidth < 760 ? 250 : 300}px">${head}<div style="flex-grow:1"></div><button class="pgo" data-go>READY ▷</button></div><div class="pland-l" style="flex:1;min-width:0;align-items:stretch">${label}<div class="pmgrid">${missions}</div></div></div>`
