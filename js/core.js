@@ -288,7 +288,7 @@ window.DD = (function () {
         <span class="orb" style="font-size:15px;font-weight:700;text-align:right">${e.score.toLocaleString('en-US')}</span></div>`;
     };
     DD.modal('LEADERBOARD · THIS DEVICE', lb.length
-      ? `<div style="display:flex;flex-direction:column;gap:5px">${lb.map(row).join('')}</div><p class="muted" style="margin:0;font-size:15px">Top 10 runs on this device. Practice runs are not ranked. A class or school board needs a small server; see the README.</p>`
+      ? `<div style="display:flex;flex-direction:column;gap:5px">${lb.map(row).join('')}</div><p class="muted" style="margin:0;font-size:15px">Top 10 on this device. Practice runs aren't ranked.</p>`
       : '<p style="font-size:18px;margin:0">No runs yet. Finish a run to get on the board!</p>');
   };
   /* small top-3 window that opens the popup */

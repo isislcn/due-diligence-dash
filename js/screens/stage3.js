@@ -50,7 +50,7 @@ DD.screens.stage3 = {
           <span style="color:${c.c2pa ? '#A8FF9C' : '#FF8ACB'}">◆ CONTENT CREDENTIALS (C2PA) · ${c.c2pa ? 'VERIFIED' : 'NONE FOUND'}</span>
           <span style="color:${c.exif ? '#A8FF9C' : '#FFD77A'}">◆ PHOTO METADATA (EXIF) · ${c.exif ? 'CAMERA ' + DD.esc(c.exif).toUpperCase() : 'NO CAMERA MODEL'}</span>
           <span style="color:${c.issuer ? '#A8FF9C' : '#FF8ACB'}">◆ AUDITOR · ${c.issuer ? 'IN PUBLIC REGISTRY' : 'NOT IN REGISTRY'}</span></div>
-        <span class="muted" id="c2note" style="font-size:13px">Missing credentials alone don't prove a fake: many real phones don't add C2PA yet.</span>
+        <span class="muted" id="c2note" style="font-size:13px">No credentials ≠ fake. Many real phones skip C2PA.</span>
         <div id="finds" aria-live="polite" style="display:flex;flex-direction:column;gap:4px"></div>`;
       if (DD.phone) DD.phoneGame.card(root, card, c);
       root.querySelector('#aitxt').textContent = 'Tap to scan. Detectors make mistakes.';
@@ -211,14 +211,14 @@ DD.screens.stage3 = {
     };
     window.addEventListener('keydown', this.key);
 
-    await DD.intro({ num: 3, step: 'AUDIT', title: 'REAL OR AI?', color: C, gesture: 'drag', cursor: 'lens', how: 'Suppliers send photos as proof. Drag each one left if it is fake or staged, right if it is real.',
+    await DD.intro({ num: 3, step: 'AUDIT', title: 'REAL OR AI?', color: C, gesture: 'drag', cursor: 'lens', how: 'Fake or staged: left. Real: right.',
       steps: ['Read the claim', 'Hover the lens for clues', 'Fake? Drag <b style="color:#FF8ACB">left</b>. Real? Drag <b style="color:#7CFF6B">right</b>'],
       tip: 'Keyboard: ← fake · → real.' });
     if (!root.isConnected) return;
     show();
     // screen guide: where the photo, the clues and the two answers are, before the clock starts
     await DD.screenGuide(root, {
-      label: 'The card shows a supplier photo and its claim. Move the lens over the photo for clues. Drag the card left if fake or staged, right if real. Tools below cost budget.',
+      label: 'Lens the photo for clues. Fake or staged: left. Real: right.',
       foot: { x: root.offsetWidth / 2, y: deckEl.offsetTop + 12 },
       html: (R, tag, box) => {
         const ph = R('#photo'), tl = R('#tells') , cd = R('#card'), f = R('[data-ans="fake"]'), r = R('[data-ans="real"]'), ai = R('[data-tool="ai"]'), rv = R('[data-tool="rev"]'), iv = R('[data-tool="int"]'), bud = { x: rv.x, y: rv.y, w: iv.x + iv.w - rv.x, h: rv.h }, lk = R('#s3look'), tm = R('#hud-time-l');

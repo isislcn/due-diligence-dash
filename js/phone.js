@@ -407,18 +407,10 @@
   };
 
   /* ---------- briefing ---------- */
-  const SHORT = {
-    cocoa: ['Check plots from space: forest cut after 2020 breaks the EUDR.', 'Track beans to the port: route gaps can hide cleared-farm beans.', 'Judge co-op photos: staged shots can hide child labour.', 'Release or detain: credentials prove origin in seconds.'],
-    cotton: ['Check the claimed fields: an unplanted one means a false origin.', 'Track bales to the mill: blending can hide forced-labour fibre.', 'Judge mill photos: staged shots can hide forced labour.', 'Release or detain: the importer must prove it is clean.'],
-    battery: ['Find hand-dug pits in a mine declared industrial only.', 'Track ore to the port: extra tonnes mean untraced cobalt.', 'Judge mine photos: staged shots can hide child labour.', 'Release or detain: a battery passport needs a clean trail.'],
-    seafood: ['Spot vessels that went dark inside a protected zone.', 'Track the catch: dark hours can hide transfers at sea.', 'Judge crew photos: staged shots can hide forced labour.', 'Release or detain: the catch certificate must match the trip.'],
-    palm: ['Check the plantation from space: new clearing breaks the EUDR.', 'Track fruit to the mill: untraced tonnes hide risky farms.', 'Judge estate photos: staged shots can hide land grabs.', 'Release or detain: credentials prove origin in seconds.'],
-    cattle: ['Check the ranch from space: new pasture breaks the EUDR.', 'Track the herd: unlisted ranches can hide cleared land.', 'Judge ranch photos: staged shots can hide clearing.', 'Release or detain: every ranch in the chain must check out.']
-  };
   DD.screens.brief.mount = function (root) {
     const B = DD.BRIEF, p = DD.pack();
     // one short line per mission: what you do, and why it matters for this sector
-    const L = SHORT[p.id] || SHORT.cocoa;
+    const L = B.short[p.id] || B.short.cocoa;
     const M = [[1, stageTitle(1, p), STAGES[1].c, L[0]], [2, 'SENSOR SPIKE', STAGES[2].c, L[1]], [3, 'REAL OR AI?', STAGES[3].c, L[2]], [4, 'BORDER CONTROL', STAGES[4].c, L[3]]];
     const land = DD.land();
     const head = `<div class="phead">${back('data-back')}<h1 class="orb" style="font-size:21px">MISSION BRIEFING</h1><a class="pinfo-btn" href="methodology.html#context" target="_blank" rel="noopener" aria-label="Methodology and sources (opens a new tab)">${DD.icon(DD.ICON.book, '#2EF2FF', 22, 2)}</a></div>
@@ -429,7 +421,7 @@
           <div class="rd" style="font-size:15px;line-height:1.3">${(B.sectors[p.id] || '').split('. ')[0].replace(/\.$/, '')}.</div>
           <div class="rd" style="font-size:13.5px;color:#B9C8FF">Rule in play: ${p.rules}</div>
         </div></div>`;
-    const label = `<div class="orb" style="font-size:12px;letter-spacing:1px;color:#FFE14D;margin-top:2px">${land ? 'YOUR 4 MISSIONS' : 'YOUR 4 MISSIONS · WHY THE TECH MATTERS'}</div>`;
+    const label = `<div class="orb" style="font-size:12px;letter-spacing:1px;color:#FFE14D;margin-top:2px">YOUR 4 MISSIONS</div>`;
     const missions = M.map(([n, t, c, why], i) => `<div class="pmission" style="--c:${c};animation-delay:${i * 0.12}s"><span class="orb pmission-n">${n}</span><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><div class="orb" style="font-size:14px;font-weight:700;color:${c}">${t}</div><div class="rd pmwhy">${why}</div></div></div>`).join('');
     // sideways: the sector and READY on the left, the four missions on the right
     root.innerHTML = land

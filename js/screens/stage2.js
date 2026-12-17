@@ -166,12 +166,12 @@ DD.screens.stage2 = {
         pingT = 5;
         const ring = document.createElement('div'); ring.className = 'p2pulse'; ring.setAttribute('aria-hidden', 'true'); pl.appendChild(ring); setTimeout(() => ring.remove(), 1200);
         DD.pop(pl, DD.phone ? pl.clientWidth / 2 - 90 : pl.clientWidth / 2, DD.phone ? 200 : 90, back.length ? `${back.length} SENSOR${back.length > 1 ? 'S' : ''} BACK ONLINE` : 'SENSORS RE-PINGED · 5 S', '#2EF2FF', DD.phone ? 34 : 22, DD.phone ? 2200 : 0);
-        DD.toast('Sensors re-pinged: offline readings come back normal for 5 seconds', '#2EF2FF');
+        DD.toast('Re-pinged: offline sensors back for 5 s', '#2EF2FF');
       }
       if (k === 'open' && DD.spend(800, 'Open container')) {
         highlight = 5; pl.classList.add('p2open'); setTimeout(() => pl.classList.remove('p2open'), 5000);
         DD.pop(pl, DD.phone ? pl.clientWidth / 2 - 90 : pl.clientWidth / 2, DD.phone ? 200 : 90, DD.phone ? 'TAMPERED READINGS FLAGGED' : 'CONTAINER OPEN · TAMPERED READINGS FLAGGED', '#FFC23D', DD.phone ? 34 : 22, DD.phone ? 2200 : 0);
-        DD.toast('Container opened: tampered readings are flagged for 5 seconds', '#FFC23D');
+        DD.toast('Opened: tampered readings flagged for 5 s', '#FFC23D');
       }
       bud();
     };
@@ -185,13 +185,13 @@ DD.screens.stage2 = {
     };
     window.addEventListener('keydown', this.key);
 
-    await DD.intro({ num: 2, step: 'TRANSIT', title: 'SENSOR SPIKE', color: C, gesture: 'swipe', cursor: 'blade', how: 'Readings fly up from the route. Swipe through the impossible or tampered ones.',
+    await DD.intro({ num: 2, step: 'TRANSIT', title: 'SENSOR SPIKE', color: C, gesture: 'swipe', cursor: 'blade', how: 'Slice tampered or impossible readings.',
       steps: ['Swipe <b style="color:#FF8ACB">tampered or impossible</b> readings', 'Let clean ones pass', 'Grey <b>NO SIGNAL</b>? Leave it'],
       tip: 'Keyboard: press the number shown on a chip to slice it.' });
     if (!root.isConnected) return;
     // screen guide: what the map, the chips and the panels mean, before the wave starts
     await DD.screenGuide(root, {
-      label: 'Sensor readings fly up from the shipment route. Swipe through tampered or impossible ones. Leave clean readings and grey no-signal chips. The budget buys re-checks.',
+      label: 'Slice tampered or impossible readings. Leave clean and grey NO SIGNAL chips.',
       foot: { x: pl.offsetLeft + pl.offsetWidth / 2, y: pl.offsetTop + pl.offsetHeight - (DD.phone ? 150 : 80) },
       html: (R, tag, box) => {
         const p = R(pl), budEl = root.querySelector('#bud').closest('.glass'), bud = R(budEl), wc = R(budEl.nextElementSibling), hw = R(budEl.nextElementSibling.nextElementSibling), tm = R('#hud-time-l');

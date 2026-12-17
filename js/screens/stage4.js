@@ -43,7 +43,7 @@ DD.screens.stage4 = {
     const draw = () => {
       const s = ships[idx]; const sea = S.transport === 'sea' && !/TRUCK/.test(s.carrier);
       root.querySelector('#sn').textContent = idx + 1;
-      root.querySelector('#wtxt').textContent = idx >= 2 ? 'REGULATION UPDATE · a revoked credential now means automatic DETAIN' : 'BREAKING · a reporter is asking questions about this supply chain';
+      root.querySelector('#wtxt').textContent = idx >= 2 ? 'NEW RULE · revoked credential = DETAIN' : 'BREAKING · a reporter wants answers';
       dos.innerHTML = `
       <div style="position:relative;transform:rotate(-1.5deg);display:flex;flex-direction:column;gap:4px">
         <span class="orb" style="align-self:flex-start;font-size:8px;letter-spacing:2px;color:#0D0A30;background:#FF8A3D;padding:3px 8px;box-shadow:0 0 10px #FF8A3D">BILL OF LADING</span>
@@ -246,7 +246,7 @@ DD.screens.stage4 = {
     draw();
     // screen guide: what each dossier card proves, where to stamp, before the clock starts
     await DD.screenGuide(root, {
-      label: 'Left and right cards are the shipment dossier: bill of lading, digital credential, zero-knowledge proof and tracking. Hold release or detain in the centre. The wildcard bar at the top shows breaking news or a new rule. Evidence tokens from earlier stages help. A reporter questions you at the end.',
+      label: 'Read the dossier. Hold RELEASE or DETAIN. Unsure? Spend a token.',
       foot: { x: root.offsetWidth * 0.74, y: root.offsetHeight - 43 },
       html: (R, tag, box) => {
         const k = [...dos.children].slice(0, 4).map(R), rl = R('[data-dec="release"]'), dt = R('[data-dec="detain"]'), tk = R(root.querySelector('#tok').parentElement), ex = R('#exp'), wl = R('#wild'), tm = R('#hud-time-l');
@@ -258,7 +258,7 @@ DD.screens.stage4 = {
         ${box({ x: rl.x, y: rl.y, w: rl.w, h: dt.y + dt.h - rl.y }, '#7CFF6B', 6)}${tag(rl.x + rl.w / 2, rl.y - 36, 'HOLD TO STAMP YOUR CALL', '#7CFF6B')}
         ${box(tk, '#A15CFF')}${tag(tk.x + tk.w / 2, tk.y + tk.h + 8, 'EVIDENCE FROM STAGES 1–3', '#C9A0FF')}
         ${tag(ex.x + 170, ex.y - 34, 'A REPORTER QUESTIONS YOU AT THE END', '#FF8ACB')}
-        ${box(wl, '#FFC23D', 2)}${tag(wl.x + 300, wl.y + wl.h + 8, 'WILDCARD · BREAKING NEWS OR A NEW RULE · READ IT FIRST', '#FFC23D')}
+        ${box(wl, '#FFC23D', 2)}${tag(wl.x + 300, wl.y + wl.h + 8, 'WILDCARD · READ IT FIRST', '#FFC23D')}
         ${tag(tm.x - 40, tm.y + 26, 'TIMER STARTS AFTER THIS', '#2EF2FF')}`;
       }
     });

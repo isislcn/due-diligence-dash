@@ -1,22 +1,23 @@
 /* Mission briefing: shown after START on every new game. Covers only the selected sector:
    what is at stake, the rule in play, and the 4 missions (why the tech matters; how to play is on each stage's intro card). */
 DD.BRIEF = {
-  why: 'Most harm hides several tiers below the brand, on the farm, in the mine or at sea. Laws now ask companies to prove where materials came from, and false alarms hurt honest producers.',
+  why: 'Most harm hides deep in the supply chain. Prove origin, but don\'t punish honest producers.',
   sectors: {
-    cocoa: 'Farms push into protected forest in West Africa, and children still work on many of them. Beans from many farms are mixed, so origin is easily lost.',
-    cotton: 'Cotton picked under forced labour can be blended into yarn far from the field and sold with a new country of origin.',
-    battery: 'Cobalt dug by hand in the DR Congo can mean unsafe pits and child labour, and the ore can be mixed into industrial supply.',
-    seafood: 'Boats switch off their trackers to fish illegally or pass catch to another ship at sea, where crews can be trapped.',
-    palm: 'Plantations expand into peat forest and onto land communities claim. Smallholders with few records are easy to exclude.',
-    cattle: 'A ranch that clears forest can sell calves through a clean ranch, the only one the slaughterhouse sees.'
+    cocoa: 'Farms push into protected forest, children work on many, and mixed beans hide the origin.',
+    cotton: 'Forced-labour cotton can be blended into yarn abroad and sold under a new origin.',
+    battery: 'Hand-dug DR Congo cobalt can mean child labour, then gets mixed into industrial supply.',
+    seafood: 'Boats go dark to fish illegally or move catch at sea, where crews get trapped.',
+    palm: 'Plantations spread into peat forest and community land, and smallholders get shut out.',
+    cattle: 'Calves from cleared forest can pass through a clean ranch, the only one buyers see.'
   },
-  sat: {
-    cocoa: 'Satellites show forest lost after the 2020 cut-off without a site visit.',
-    cotton: 'Satellites show whether the claimed fields were ever planted.',
-    battery: 'Satellites show new hand-dug pits inside an industrial concession.',
-    seafood: 'Radar satellites see vessels that switch off their location signal.',
-    palm: 'Satellites show new clearing inside the plantation after 2020.',
-    cattle: 'Satellites show forest turned into pasture after 2020.'
+  // one line per mission: what you do, and why it matters (laptop cards and phone list)
+  short: {
+    cocoa: ['Check plots from space: forest cut after 2020 breaks the EUDR.', 'Track beans to the port: route gaps can hide cleared-farm beans.', 'Judge co-op photos: staged shots can hide child labour.', 'Release or detain: credentials prove origin in seconds.'],
+    cotton: ['Check the claimed fields: an unplanted one means a false origin.', 'Track bales to the mill: blending can hide forced-labour fibre.', 'Judge mill photos: staged shots can hide forced labour.', 'Release or detain: the importer must prove it is clean.'],
+    battery: ['Find hand-dug pits in a mine declared industrial only.', 'Track ore to the port: extra tonnes mean untraced cobalt.', 'Judge mine photos: staged shots can hide child labour.', 'Release or detain: a battery passport needs a clean trail.'],
+    seafood: ['Spot vessels that went dark inside a protected zone.', 'Track the catch: dark hours can hide transfers at sea.', 'Judge crew photos: staged shots can hide forced labour.', 'Release or detain: the catch certificate must match the trip.'],
+    palm: ['Check the plantation from space: new clearing breaks the EUDR.', 'Track fruit to the mill: untraced tonnes hide risky farms.', 'Judge estate photos: staged shots can hide land grabs.', 'Release or detain: credentials prove origin in seconds.'],
+    cattle: ['Check the ranch from space: new pasture breaks the EUDR.', 'Track the herd: unlisted ranches can hide cleared land.', 'Judge ranch photos: staged shots can hide clearing.', 'Release or detain: every ranch in the chain must check out.']
   }
 };
 
@@ -24,12 +25,12 @@ DD.screens.brief = {
   title: 'Mission briefing', music: 'menu',
   mount(root) {
     const B = DD.BRIEF, p = DD.pack();
-    const lc = (s) => s.split(' · ').pop().toLowerCase().replace(/(^|[\s-])\S/g, (m) => m.toUpperCase());
+    const L = B.short[p.id] || B.short.cocoa;
     const missions = [
-      ['1 · SOURCE', p.s1.title, '#7CFF6B', DD.ICON.sat, B.sat[p.id] || B.sat.cocoa],
-      ['2 · TRANSIT', 'Sensor Spike', '#2EF2FF', DD.ICON.ship, `Sensors log weight, temperature and location, so gaps between ${lc(p.s2.from)} and ${lc(p.s2.to)} show up.`],
-      ['3 · AUDIT', 'Real or AI?', '#FFC23D', DD.ICON.lens, 'Photos are key audit proof, but they can be staged, reused or made with AI.'],
-      ['4 · BORDER', 'Inspector + Boss', '#FF2E9A', DD.ICON.stamp, 'Digital records and credentials let customs check a claim in seconds.']
+      ['1 · SOURCE', p.s1.title, '#7CFF6B', DD.ICON.sat, L[0]],
+      ['2 · TRANSIT', 'Sensor Spike', '#2EF2FF', DD.ICON.ship, L[1]],
+      ['3 · AUDIT', 'Real or AI?', '#FFC23D', DD.ICON.lens, L[2]],
+      ['4 · BORDER', 'Inspector + Boss', '#FF2E9A', DD.ICON.stamp, L[3]]
     ];
     root.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex:none">
@@ -46,7 +47,7 @@ DD.screens.brief = {
           <div class="rd" style="font-size:14.5px;line-height:1.35;color:#FFB0D8">Why it matters: ${B.why}</div>
         </div>
       </div>
-      <div class="orb" style="flex:none;font-size:13px;letter-spacing:1.5px;color:#FFE14D;margin-top:8px">YOUR 4 MISSIONS · WHY THE TECH MATTERS</div>
+      <div class="orb" style="flex:none;font-size:13px;letter-spacing:1.5px;color:#FFE14D;margin-top:8px">YOUR 4 MISSIONS</div>
       <div style="flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
         ${missions.map(([n, t, c, ic, why]) => `<div class="glass" style="border-color:${c}99;padding:14px 14px 16px;display:flex;flex-direction:column;gap:10px;min-height:150px">
           <div style="display:flex;align-items:center;gap:8px">${DD.icon(ic, c, 30, 2)}<div style="display:flex;flex-direction:column;line-height:1.1"><span class="orb" style="font-size:11px;color:${c}">${n}</span><span class="orb" style="font-size:14px;font-weight:700;color:#fff">${t}</span></div></div>

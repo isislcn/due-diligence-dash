@@ -223,7 +223,7 @@ DD.screens.stage1 = {
       const rb = root.getBoundingClientRect(), mb = map.getBoundingClientRect(), rk = rb.width / (root.offsetWidth || rb.width);
       const m = { x: (mb.left - rb.left) / rk, y: (mb.top - rb.top) / rk, w: mb.width / rk, h: mb.height / rk }, mk = m.w / 600;
       await DD.screenGuide(root, {
-        label: 'Left of the divider is before, right is now. The yellow plot is the supplier\'s land. Buy better evidence on the right. Press pass if nothing changed.',
+        label: 'Left: before. Right: now. Yellow = supplier\'s plot. No change? PASS.',
         foot: { x: m.x + m.w / 2, y: m.y + m.h - 72 },
         html: (R, tag, box) => {
           const sp = R(DD.phone ? '#p1tools' : '#spendbox'), pb = R(DD.phone ? '#p1pass' : '[data-pass]'), hb = R('#howbar'), tm = R('#hud-time-l');

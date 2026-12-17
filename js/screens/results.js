@@ -101,8 +101,8 @@ DD.screens.results = {
         </div>
         <div class="glass" style="padding:10px 18px;display:flex;flex-direction:column;gap:5px;border-color:rgba(161,92,255,.7)">
           <span class="lbl" style="font-size:10px;color:var(--violet)">DEBRIEF &gt;_ TALK IT THROUGH</span>
-          <span style="${big}">Your weakest area was <b style="color:#FF8ACB">${names[weak]}</b>. Which technology let you down there, and why? ${R.harm ? `Your calls hurt ${R.harm} honest ${R.harm > 1 ? 'parties' : 'party'}. Was the trade-off worth it?` : 'You avoided harming honest suppliers. What made that possible?'}</span>
-          <span style="${big};color:var(--soft)">Beyond one shipment: the EU's <a href="https://eur-lex.europa.eu/eli/dir/2024/1760/oj/eng" target="_blank" rel="noopener" style="color:#C9A0FF;font-weight:700">CSDDD ↗</a> and Germany's <a href="https://www.bafa.de/EN/Supply_Chain_Act/supply_chain_act_node.html" target="_blank" rel="noopener" style="color:#C9A0FF;font-weight:700">Supply Chain Act ↗</a> ask large companies to run due diligence across their whole supply chain: map the risks, act on them, give workers a way to complain, and report. Which of your checks would belong in that company-wide system?</span>
+          <span style="${big}">Weakest area: <b style="color:#FF8ACB">${names[weak]}</b>. What let you down?</span>
+          <span style="${big};color:var(--soft)">Bigger picture: <a href="https://eur-lex.europa.eu/eli/dir/2024/1760/oj/eng" target="_blank" rel="noopener" style="color:#C9A0FF;font-weight:700">EU CSDDD ↗</a> · <a href="https://www.bafa.de/EN/Supply_Chain_Act/supply_chain_act_node.html" target="_blank" rel="noopener" style="color:#C9A0FF;font-weight:700">Germany's Supply Chain Act ↗</a></span>
         </div>
         </div>
       </div>
@@ -129,7 +129,7 @@ DD.screens.results = {
     const mb = root.querySelector('[data-memo]');
     let memoText = R.memo.slice(0, 2).join(' ');
     if (mb) mb.onclick = () => {
-      const o = DD.modal('ANALYST MEMO', `<label for="memo" style="font-size:1.05em;line-height:1.25">Explain one decision from this run: what you checked, what you decided, and why. It downloads as a .txt file.</label>
+      const o = DD.modal('ANALYST MEMO', `<label for="memo" style="font-size:1.05em;line-height:1.25">Explain one call: what you checked, what you decided, why.</label>
         <textarea id="memo" rows="7" style="font-family:Rajdhani,sans-serif;font-size:1.05em;color:#E6F6FF;background:rgba(0,0,0,.3);border:1px solid rgba(161,92,255,.6);padding:8px;resize:vertical">${DD.esc(memoText)}</textarea>
         <button class="btn" data-dl style="font-size:13px;padding:10px;color:var(--violet);border-color:var(--violet)">⇩ DOWNLOAD MEMO (.TXT)</button>`);
       const ta = o.querySelector('#memo'); setTimeout(() => ta.focus(), 40);

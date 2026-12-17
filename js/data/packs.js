@@ -8,7 +8,7 @@ DD.PACKS = [
   d: 'M12 3c-4 0-6 4-6 9s2 9 6 9 6-4 6-9-2-9-6-9zM12 3v18M9 4.5c-1 2-1.5 5-1.5 7.5s.5 5.5 1.5 7.5M15 4.5c1 2 1.5 5 1.5 7.5s-.5 5.5-1.5 7.5',
   d2: 'M12 3c1-2 3-2.5 5-2M17 1c1 2 0 4-2 4M3 20c1-1 2-1 3 0',
   region: 'WEST AFRICA', risks: 'deforestation, child labour', rules: 'EU Deforestation Regulation (EUDR)',
-  s1: { terrain: 'forest', title: 'Spot the Clearing', mission: 'Drag the divider. Tap forest lost inside the plot after 31 Dec 2020.', found: 'FOREST LOSS FOUND!', clean: 'CLEAN PLOT ✓', plot: 'CI', before: 'BEFORE · DEC 2020', harm: 'An honest cocoa farmer lost their buyer' },
+  s1: { terrain: 'forest', title: 'Spot the Clearing', mission: 'Drag the divider. Tap forest lost inside the plot after 2020.', found: 'FOREST LOSS FOUND!', clean: 'CLEAN PLOT ✓', plot: 'CI', before: 'BEFORE · DEC 2020', harm: 'An honest cocoa farmer lost their buyer' },
   s2: { from: 'CO-OP · SOUBRÉ', to: 'PORT · SAN-PÉDRO', border: 'WAREHOUSE CHECK', sea: true, readings: [
     { k: 'gps', t: 'GPS TRACKER', v: 'CO-OP → PORT IN 3 MIN', bad: true },
     { k: 'weight', t: 'WEIGHT SENSOR', v: '+6 TONNES AT WAREHOUSE', bad: true },
@@ -34,7 +34,7 @@ DD.PACKS = [
     { goods: 'COCOA BEANS', qty: '24 TONNES', carrier: 'MV OKOUME STAR', origin: 'CO-OP 14 · SOUBRÉ', cred: { name: 'Co-op Traceability Certificate', issuer: 'did:web:cocoacert.example', status: 'valid' }, zk: { claim: 'All plots outside protected forest', ok: true }, track: { gap: 0, note: 'Route matches plan' }, origin_ok: true, log_ok: true, audit_ok: true, answer: 'release', why: 'Every check passed.' },
     { goods: 'COCOA BEANS', qty: '18 TONNES', carrier: 'MV OKOUME STAR', origin: 'FARM 220 · DUÉKOUÉ', cred: { name: 'Farm Licence', issuer: 'did:web:cocoacert.example', status: 'revoked' }, zk: { claim: 'All plots outside protected forest', ok: false }, track: { gap: 0, note: 'Route matches plan' }, origin_ok: false, log_ok: true, audit_ok: false, answer: 'detain', why: 'Revoked licence and the zero-knowledge proof failed.' },
     { goods: 'COCOA BUTTER', qty: '12 TONNES', carrier: 'MV LAGUNE 3', origin: 'GRINDER · ABIDJAN', cred: { name: 'Processor Certificate', issuer: 'did:web:grinders.example', status: 'valid' }, zk: { claim: 'Beans traced to verified co-ops', ok: null }, track: { gap: 6, note: 'Truck GPS off 6 hours between farms' }, origin_ok: false, log_ok: false, audit_ok: true, more: 'Warehouse log shows 4 tonnes of untraced beans mixed in.', answer: 'detain', cond: true, why: 'Untraced beans were mixed into the batch.' },
-    { goods: 'COCOA BEANS', qty: '20 TONNES', carrier: 'MV LAGUNE 3', origin: 'CO-OP 9 · MÉAGUI', cred: { name: 'Co-op Traceability Certificate', issuer: 'did:web:cocoacert.example', status: 'valid' }, zk: { claim: 'All plots outside protected forest', ok: true }, track: { gap: 2, note: 'Short signal loss in a known dead zone' }, origin_ok: true, log_ok: true, audit_ok: true, answer: 'release', why: 'The short gap is a known coverage dead zone; everything else checks out.' },
+    { goods: 'COCOA BEANS', qty: '20 TONNES', carrier: 'MV LAGUNE 3', origin: 'CO-OP 9 · MÉAGUI', cred: { name: 'Co-op Traceability Certificate', issuer: 'did:web:cocoacert.example', status: 'valid' }, zk: { claim: 'All plots outside protected forest', ok: true }, track: { gap: 2, note: 'Short signal loss in a known dead zone' }, origin_ok: true, log_ok: true, audit_ok: true, answer: 'release', why: 'Known dead zone; everything else checks out.' },
     { goods: 'COCOA BEANS', qty: '30 TONNES', carrier: 'MV BANDAMA', origin: 'TRADER · UNLISTED', cred: { name: 'Export Permit', issuer: 'did:web:unknown-issuer.example', status: 'unknown' }, zk: { claim: 'All plots outside protected forest', ok: null }, track: { gap: 9, note: 'GPS off 9 hours near a national park' }, origin_ok: false, log_ok: false, audit_ok: false, answer: 'detain', why: 'Unknown issuer, no proof and a long gap near a protected park.' }
   ] },
   boss: [
@@ -42,8 +42,8 @@ DD.PACKS = [
     { q: 'A GPS tracker shows no signal. What does that prove?', a: ['Nothing yet: missing data is not guilt', 'The shipment is illegal', 'The farm is deforested'], c: 0 },
     { q: 'What happens to a farmer if you wrongly flag their plot?', a: ['They can lose their buyer', 'Nothing at all', 'They get a bonus'], c: 0 }
   ],
-  cfShort: 'Most cocoa comes from small farms in Côte d\'Ivoire and Ghana, where farms have spread into protected forest and child labour remains widespread. Co-ops and traders mix lots, so origin is easily lost. The EUDR requires traceability to plots not deforested after 31 December 2020.',
-  cf: { title: 'COCOA & THE DEFORESTATION CUT-OFF', text: 'The EU Deforestation Regulation covers cocoa, coffee, cattle, oil palm, rubber, soya and wood. Operators must show their products were not grown on land deforested after 31 December 2020. After two delays (the latest is Regulation (EU) 2025/2650), large and medium operators must comply from 30 December 2026, and micro and small enterprises from 30 June 2027. The Commission\'s May 2026 review kept those dates.',
+  cfShort: 'Small farms in Côte d\'Ivoire and Ghana push into protected forest, and child labour is widespread. Mixed lots hide the origin.',
+  cf: { title: 'COCOA & THE DEFORESTATION CUT-OFF', text: 'The EUDR bans cocoa grown on land deforested after 2020. Large firms must comply from 30 Dec 2026.',
     links: [
       { t: 'EU Access2Markets: EUDR delay until December 2026', u: 'https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation' },
       { t: 'Regulation (EU) 2023/1115 on EUR-Lex', u: 'https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng' },
@@ -56,7 +56,7 @@ DD.PACKS = [
   d: 'M12 9a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM8 13a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM16 13a3 3 0 1 1 0-6 3 3 0 0 1 0 6zM12 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6z',
   d2: 'M7 15l5 3 5-3M12 18v4M3 21c4-2 14-2 18 0',
   region: 'GLOBAL APPAREL', risks: 'forced labour, hidden origin', rules: 'US Uyghur Forced Labor Prevention Act (UFLPA)',
-  s1: { terrain: 'cropland', title: 'Check the Field', mission: 'The supplier says this farm grew the cotton. Tap any claimed field that was never planted.', found: 'FALSE ORIGIN FOUND!', clean: 'FIELDS CHECK OUT ✓', plot: 'FARM', before: 'BEFORE · SOWING', harm: 'An honest farm was wrongly rejected' },
+  s1: { terrain: 'cropland', title: 'Check the Field', mission: 'Tap any claimed field that was never planted.', found: 'FALSE ORIGIN FOUND!', clean: 'FIELDS CHECK OUT ✓', plot: 'FARM', before: 'BEFORE · SOWING', harm: 'An honest farm was wrongly rejected' },
   s2: { from: 'GIN · FIELD STATION', to: 'SPINNING MILL', border: 'YARN BLENDING', sea: false, readings: [
     { k: 'id', t: 'BALE ID', v: 'ISSUED AFTER SHIPPING', bad: true },
     { k: 'weight', t: 'WEIGHT SENSOR', v: '+3 TONNES AT BLENDING', bad: true },
@@ -90,8 +90,8 @@ DD.PACKS = [
     { q: 'Why can a yarn-blending step hide risk?', a: ['Untraced fibre can be mixed in', 'Blending removes all fibre IDs legally', 'It changes the cotton colour'], c: 0 },
     { q: 'How will the EU Forced Labour Regulation (from Dec 2027) differ from the UFLPA?', a: ['EU authorities must build the case; there is no region-wide presumption', 'It will only cover cotton', 'Importers will never have to answer questions'], c: 0 }
   ],
-  cfShort: 'Cotton is ginned, spun and sewn in different countries and blended into one yarn, so fibre picked under state-imposed forced labour can reach a garment labelled with another origin. Under the UFLPA, goods with Xinjiang inputs are presumed tainted unless the importer proves otherwise.',
-  cf: { title: 'COTTON & THE BURDEN OF PROOF', text: 'The US Uyghur Forced Labor Prevention Act, in force since June 2022, presumes that goods made wholly or partly in Xinjiang, or by listed entities, are made with forced labour. Importers must rebut that presumption with evidence, which is why traceability down to the fibre matters.',
+  cfShort: 'Cotton picked under forced labour can be blended into yarn and sold under another country of origin.',
+  cf: { title: 'COTTON & THE BURDEN OF PROOF', text: 'Under the US UFLPA, goods with Xinjiang inputs are presumed made with forced labour. The importer must prove otherwise.',
     links: [
       { t: 'US CBP: UFLPA enforcement statistics', u: 'https://www.cbp.gov/newsroom/stats/trade/uyghur-forced-labor-prevention-act-statistics' },
       { t: 'US DHS: UFLPA strategy and Entity List', u: 'https://www.dhs.gov/uflpa' },
@@ -103,7 +103,7 @@ DD.PACKS = [
   id: 'battery', name: 'BATTERY', theme: 'VOLT CORE', c1: '#2EF2FF', c2: '#FFE14D', c3: '#3D5CFF',
   d: 'M7 5h8v16H7zM9 3h4v2M18 8l3 2-3 2 3 2-3 2', d2: 'M12 9l-2 4h3l-2 4',
   region: 'CENTRAL AFRICA → ASIA → EU', risks: 'unsafe artisanal mining, child labour', rules: 'EU Battery Regulation (battery passport)',
-  s1: { terrain: 'mining', title: 'Spot the Pits', mission: 'This concession is declared industrial only. Tap new hand-dug pits that appeared inside it.', found: 'HIDDEN PITS FOUND!', clean: 'CONCESSION CLEAN ✓', plot: 'CONC', before: 'BEFORE · LAST YEAR', harm: 'A compliant mine lost its contract' },
+  s1: { terrain: 'mining', title: 'Spot the Pits', mission: 'Tap new hand-dug pits inside the industrial-only concession.', found: 'HIDDEN PITS FOUND!', clean: 'CONCESSION CLEAN ✓', plot: 'CONC', before: 'BEFORE · LAST YEAR', harm: 'A compliant mine lost its contract' },
   s2: { from: 'MINE · KOLWEZI', to: 'PORT · DAR ES SALAAM', border: 'BORDER · KASUMBALESA', sea: true, landIcon: { d: 'M7.5 7.5L19 19M16.5 7.5L5 19', d2: 'M3 6.5l3.5-3.5 3 3-3.5 3.5zM21 6.5l-3.5-3.5-3 3 3.5 3.5z' }, readings: [
     { k: 'gps', t: 'GPS TRACKER', v: 'MINE → PORT IN 4 MIN', bad: true },
     { k: 'seal', t: 'TAMPER SEAL', v: '#A77 OPENED 03:12', bad: true },
@@ -137,8 +137,8 @@ DD.PACKS = [
     { q: 'A weight sensor jumps +4 tonnes at the port. What might it mean?', a: ['Untraced ore was added', 'The ship is faster', 'Nothing, sensors always drift that much'], c: 0 },
     { q: 'Why not simply ban all artisanal cobalt?', a: ['It could push miners into worse, hidden work', 'Artisanal cobalt is not real cobalt', 'Bans are always easy to enforce'], c: 0 }
   ],
-  cfShort: 'The DR Congo supplies about three quarters of the world\'s mined cobalt. Some is dug by hand in unsafe pits, sometimes by children, and mixed into industrial supply. The EU Battery Regulation adds due diligence for cobalt, lithium, nickel and graphite, plus a digital battery passport.',
-  cf: { title: 'BATTERIES & THE DIGITAL PASSPORT', text: 'The EU Battery Regulation (2023/1542) adds supply-chain due diligence for cobalt, natural graphite, lithium and nickel, and a digital battery passport. Battery passports for EV, light-transport and large industrial batteries become mandatory from 18 February 2027. The due diligence duties were postponed by Regulation (EU) 2025/1561 and now apply from 18 August 2027.',
+  cfShort: 'About three quarters of mined cobalt comes from the DR Congo. Some is dug by hand, sometimes by children.',
+  cf: { title: 'BATTERIES & THE DIGITAL PASSPORT', text: 'The EU Battery Regulation adds due diligence for cobalt and a digital battery passport, both due in 2027.',
     links: [
       { t: 'Regulation (EU) 2023/1542 on EUR-Lex', u: 'http://data.europa.eu/eli/reg/2023/1542/oj/eng' },
       { t: 'Regulation (EU) 2025/1561: due-diligence postponement', u: 'https://eur-lex.europa.eu/eli/reg/2025/1561/oj/eng' },
@@ -150,7 +150,7 @@ DD.PACKS = [
   id: 'seafood', name: 'SEAFOOD', theme: 'DEEP SIGNAL', c1: '#2EF2D0', c2: '#7CFFB2', c3: '#0A4A8E',
   d: 'M2 12c4-5 11-6 16-1l3-3v8l-3-3c-5 5-12 4-16-1zM6 11h.01', d2: 'M2 20c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M14 9l1-3',
   region: 'PACIFIC & INDIAN OCEAN', risks: 'illegal fishing, forced labour at sea', rules: 'EU catch certificates · US forced-labour orders',
-  s1: { terrain: 'ocean', title: 'Spot the Dark Fleet', mission: 'Radar satellites can see ships that switch off their location signal. Tap vessels inside the protected zone.', found: 'DARK VESSELS FOUND!', clean: 'ZONE CLEAR ✓', plot: 'MPA', before: 'BEFORE · LAST WEEK', harm: 'A legal fishing crew was wrongly reported' },
+  s1: { terrain: 'ocean', title: 'Spot the Dark Fleet', mission: 'Tap vessels that went dark inside the protected zone.', found: 'DARK VESSELS FOUND!', clean: 'ZONE CLEAR ✓', plot: 'MPA', before: 'BEFORE · LAST WEEK', harm: 'A legal fishing crew was wrongly reported' },
   s2: { from: 'FISHING GROUND', to: 'PORT · TRANSHIPMENT HUB', border: 'AT-SEA TRANSFER?', sea: true, lane: true, readings: [
     { k: 'ais', t: 'SHIP SIGNAL (AIS)', v: 'OFF · 14 HOURS', bad: true },
     { k: 'gps', t: 'VESSEL TRACK', v: 'MEETS REEFER AT SEA', bad: true },
@@ -184,8 +184,8 @@ DD.PACKS = [
     { q: 'What does a zero-knowledge proof let a fishing company do?', a: ['Prove it fished legally without revealing exact spots', 'Hide its catch from customs', 'Skip all certificates'], c: 0 },
     { q: 'Fish caught by crews in forced labour: what can the EU do from December 2027?', a: ['Order it off the EU market under the Forced Labour Regulation', 'Nothing, the rule only covers factories', 'Only send the captain a warning'], c: 0 }
   ],
-  cfShort: 'Vessels can stay at sea for months, switch off their trackers and pass catch to carrier ships, hiding illegal fishing and isolating crews trapped by debt. Researchers found over 55,000 suspected deliberate shut-offs in 2017–2019. The EU requires digital catch certificates; US Customs can block seafood made with forced labour.',
-  cf: { title: 'GOING DARK AT SEA', text: 'Fishing vessels can switch off their location transponders (AIS). A study of 2017–2019 data found more than 55,000 suspected deliberate shut-offs, hiding almost 5 million hours of activity. Since 10 January 2026 the EU has required digital catch certificates for imported fishery products.',
+  cfShort: 'Boats switch off their trackers and pass catch to other ships, hiding illegal fishing and trapped crews.',
+  cf: { title: 'GOING DARK AT SEA', text: 'Ships can switch off their trackers to hide illegal fishing. Since January 2026 the EU requires digital catch certificates.',
     links: [
       { t: 'Global Fishing Watch: Disabled Signals research', u: 'https://globalfishingwatch.org/research-project-disabled-signals' },
       { t: '"Hotspots of Unseen Fishing Vessels" study Q&A', u: 'https://globalfishingwatch.org/article/hotspots-of-unseen-fishing-vessels-qa/' },
@@ -199,7 +199,7 @@ DD.PACKS = [
   d: 'M12 22V10M12 10C9 5 4 6 2.5 9M12 10c3-5 8-4 9.5-1M12 10c-1-4-4-7-7-7.5M12 10c1-4 4-7 7-7.5',
   d2: 'M10 14a2 2 0 1 0 4 0 2 2 0 0 0-4 0M18 17c0 2-1 3-2 3s-2-1-2-3 2-4 2-4 2 2 2 4z',
   region: 'SOUTHEAST ASIA', risks: 'peatland clearing, land rights', rules: 'EU Deforestation Regulation (EUDR)',
-  s1: { terrain: 'forest', title: 'Spot the Clearing', mission: 'Drag the divider. Tap new clearing inside the plantation boundary after 31 Dec 2020.', found: 'NEW CLEARING FOUND!', clean: 'NO NEW CLEARING ✓', plot: 'KAL', before: 'BEFORE · DEC 2020', harm: 'A smallholder was cut from the mill' },
+  s1: { terrain: 'forest', title: 'Spot the Clearing', mission: 'Drag the divider. Tap new clearing inside the plantation after 2020.', found: 'NEW CLEARING FOUND!', clean: 'NO NEW CLEARING ✓', plot: 'KAL', before: 'BEFORE · DEC 2020', harm: 'A smallholder was cut from the mill' },
   s2: { from: 'PLANTATION', to: 'PORT · REFINERY', border: 'PALM OIL MILL', sea: true, readings: [
     { k: 'gps', t: 'TRUCK GPS', v: 'PICKUP FROM UNLISTED FARM', bad: true },
     { k: 'weight', t: 'MILL INTAKE', v: '+12 TONNES UNTRACED', bad: true },
@@ -232,8 +232,8 @@ DD.PACKS = [
     { q: 'Why do mills mixing many small farms make tracing hard?', a: ['Untraced fruit can enter the batch', 'Small farms never sell to mills', 'Mixing is illegal everywhere'], c: 0 },
     { q: 'What harm can strict rules cause smallholders?', a: ['They can be dropped if they cannot afford mapping', 'None at all', 'They always earn more'], c: 0 }
   ],
-  cfShort: 'Plantations have spread into forest, peatland and community land. Millions of smallholders with few records are easier to exclude than support. Palm oil is covered by the EUDR.',
-  cf: { title: 'PALM OIL & SMALLHOLDERS', text: 'Oil palm is one of the seven commodities in the EU Deforestation Regulation, alongside cattle, cocoa, coffee, rubber, soya and wood. Plots must be geolocated and free of deforestation after 2020, which is hard for smallholders without help to map their land.',
+  cfShort: 'Plantations spread into forest, peatland and community land. Smallholders with few records are easy to exclude.',
+  cf: { title: 'PALM OIL & SMALLHOLDERS', text: 'The EUDR bans palm oil from land deforested after 2020. Smallholders need help to map their plots.',
     links: [
       { t: 'Regulation (EU) 2023/1115 on EUR-Lex', u: 'https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng' },
       { t: 'EU Access2Markets: EUDR timeline', u: 'https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation' },
@@ -245,7 +245,7 @@ DD.PACKS = [
   id: 'cattle', name: 'CATTLE', theme: 'PAMPA DUSK', c1: '#FF6B8B', c2: '#FFC23D', c3: '#A6FF6B',
   d: 'M7 8h10v8a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3zM7 9L3 6M17 9l4-3M10 16h4', d2: 'M2 22h20M4 22v-3M8 22v-3M16 22v-3M20 22v-3M2 19.5h20',
   region: 'SOUTH AMERICA', risks: 'deforestation via indirect suppliers', rules: 'EU Deforestation Regulation (EUDR)',
-  s1: { terrain: 'forest', title: 'Spot the New Pasture', mission: 'Drag the divider. Tap forest turned into pasture inside the ranch after 31 Dec 2020.', found: 'NEW PASTURE FOUND!', clean: 'RANCH CLEAN ✓', plot: 'PA', before: 'BEFORE · DEC 2020', harm: 'A compliant rancher lost their buyer' },
+  s1: { terrain: 'forest', title: 'Spot the New Pasture', mission: 'Drag the divider. Tap new pasture inside the ranch after 2020.', found: 'NEW PASTURE FOUND!', clean: 'RANCH CLEAN ✓', plot: 'PA', before: 'BEFORE · DEC 2020', harm: 'A compliant rancher lost their buyer' },
   s2: { from: 'CALF RANCH', to: 'PORT · SANTOS', border: 'FATTENING RANCH', sea: true, readings: [
     { k: 'gps', t: 'ANIMAL TRANSIT', v: 'FROM UNLISTED RANCH', bad: true },
     { k: 'id', t: 'RANCH ID', v: 'OVERLAPS PROTECTED LAND', bad: true },
@@ -278,8 +278,8 @@ DD.PACKS = [
     { q: 'A transit permit is reused three times. Why is that suspicious?', a: ['It may be "laundering" cattle from other ranches', 'It saves paper', 'Permits never expire'], c: 0 },
     { q: 'Why map every ranch, not just the last one?', a: ['Clearing often happens earlier in the chain', 'The last ranch is always guilty', 'Maps are just for decoration'], c: 0 }
   ],
-  cfShort: 'Grazing drove about 38% of global deforestation from 2000 to 2018. Cattle pass through several ranches, so a calf raised on cleared land can be sold through a clean fattening ranch, the only one the slaughterhouse sees. The EUDR requires tracing every holding where the animal lived.',
-  cf: { title: 'CATTLE & INDIRECT SUPPLIERS', text: 'Cattle are covered by the EU Deforestation Regulation. Cattle often pass through several ranches before slaughter, so forest cleared on an early calf ranch can stay hidden unless every ranch in the chain is mapped and checked.',
+  cfShort: 'Cattle pass through several ranches, so a calf from cleared land can be sold through a clean one.',
+  cf: { title: 'CATTLE & INDIRECT SUPPLIERS', text: 'The EUDR covers cattle. Forest cleared on an early ranch stays hidden unless every ranch is checked.',
     links: [
       { t: 'Regulation (EU) 2023/1115 on EUR-Lex', u: 'https://eur-lex.europa.eu/eli/reg/2023/1115/oj/eng' },
       { t: 'EU Access2Markets: EUDR timeline', u: 'https://trade.ec.europa.eu/access-to-markets/en/news/delay-until-december-2026-and-other-developments-implementation-eudr-regulation' },
